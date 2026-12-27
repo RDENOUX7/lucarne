@@ -3,7 +3,7 @@
    T : TF frappe, VOL durée du vol, TA arrivée, TR moment où tout se joue, TG moment du geste ; f(S, e, X, t) dessine l'image à l'instant e (−1 : attente) */
 'use strict';
 
-const TOUT = 'but duel liste puces nb fr fam int ordre', SANS_BUT = 'duel liste puces nb fr fam int ordre';
+const TOUT = 'but duel liste puces nb fr fam int ordre tr', SANS_BUT = 'duel liste puces nb fr fam int ordre tr';
 const pasC = (e, f = 11) => Math.floor(e * f) % 2 ? 'course1' : 'course2';
 const pasL = (e, d, f = 11) => (d > 0 ? ['lat1', 'lat2'] : ['latg1', 'latg2'])[Math.floor(e * f) % 2];
 const lerp = (a, b, t) => a + (b - a) * t, lerp2 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
@@ -61,7 +61,7 @@ const ACTIONS = {
       else if (d < .2) S.j('moi', 'volee' + (k > 0 ? '' : 'G'), mx, sol - Math.sin(borne((d + .16) / .36) * Math.PI) * 7, { dos: 1, s: 1.25, sol, ang: -k * .34 }); else if (e < TR + .06) S.j('moi', 'suivi', mx, sol, { dos: 1, s: 1.25 }); else if (X.bon) S.fetee(e - TR - .06, mx, sol, 1.25); else S.j('moi', 'decu', mx, sol, { dos: 1, s: 1.25 });
     } },
 
-  retourne: { c: 'att', q: TOUT, ic: 'ballon', am: 1, nom: X => `Centre de ${X.ami} : tente le retourné !`, bt: 'Décoller', dit: ['Retourné acrobatique !', 'Dos au but, et but !'], T: { TF: 1.2, VOL: .36 }, force: 4,
+  retourne: { c: 'att', q: TOUT, ic: 'ballon', am: 1, nom: X => `Centre de ${X.ami} : tente le retourné !`, nom2: X => `${X.ami} centre : retourné !`, bt: 'Décoller', dit: ['Retourné acrobatique !', 'Dos au but, et but !'], T: { TF: 1.2, VOL: .36 }, force: 4,
     f(S, e, X, t) {
       const { cx, yg } = S, k = X.cote, { TF, TR } = X.T, sol = yg + 58, HB = -POSES.ciseau.hip[1] * 1.25, P = [cx + k * 15, sol - HB - 40], d = e - TF;
       centre(S, e, X, t, P, TF, 26); S.j('adv0', e < TF - .3 ? 'garde2' : e < TR ? 'joie2' : X.bon ? 'decu' : 'bras', cx - k * 34, yg + 30, { tour: k * .5 });
@@ -130,7 +130,7 @@ const ACTIONS = {
       S.elan(e, X, t, [cx - k * 66, yg + 80], [P[0] + (g ? 11 : -11), P[1] + 7], { g, deb: .45 }); S.mottes(P[0], P[1] + 4, e - TF);
     } },
 
-  dribble: { c: 'att', vue: 'B', q: SANS_BUT, ic: 'chaussure', st: 'dri', nom: X => `${X.adv} te barre la route : dribble !`, bt: 'Dribbler', dit: ['Quel dribble !', 'Il l’a mis par terre !'], T: { TF: 1.75, VOL: .42, TG: .86 }, perdu: ['Ballon perdu !', 'Le défenseur a lu ton dribble'],
+  dribble: { c: 'att', vue: 'B', q: SANS_BUT, ic: 'chaussure', st: 'dri', nom: X => `${X.adv} te barre la route : dribble !`, nom2: X => `Face à ${X.adv} : dribble !`, bt: 'Dribbler', dit: ['Quel dribble !', 'Il l’a mis par terre !'], T: { TF: 1.75, VOL: .42, TG: .86 }, perdu: ['Ballon perdu !', 'Le défenseur a lu ton dribble'],
     prep(S, X) { if (!X.bon) X.T.TR = 1.02; X.T.TC = X.T.TR; X.T.sons = [[.02, 'elan'], [.86, 'crochet'], ...(X.bon ? [[X.T.TF, 'frappe']] : [])]; },
     f(S, e, X, t) {
       const { TF, TA, TR } = X.T, sg = X.sg, bon = X.bon; if (e < 0) S.d0 = t * .5; S.dist = (e < 0 ? t : S.debut) * .5 + (bon ? 2.3 * Math.min(Math.max(0, e), TF) : 2.3 * Math.min(Math.max(0, e), 1)); const zG = bon ? suit(e, [[0, 6.6], [TF, 3.3]]) : suit(e, [[0, 6.6], [1, 5.2]]);
@@ -155,11 +155,43 @@ const ACTIONS = {
       if (e < TF - .02) S.j3('moi', pasC(e < 0 ? t : e), 1, m0, { dos: 1 }); else if (e < TF + .1) S.j3('moi', 'frappe', 1, 0, { dos: 1 }); else if (e < X.T.TR + .05) S.j3('moi', bon ? pasC(e) : 'suivi', 1, 0, { dos: 1 }); else if (bon) { const [x, y] = S.loin(1, 0); S.fetee(e - TA - .05, x, y, 1.3, 10); } else S.j3('moi', 'decu', 1, 0, { dos: 1 });
     } },
 
+  talonnade: { c: 'att', q: TOUT, ic: 'chaussure', am: 1, nom: X => `Centre de ${X.ami}, dos au but : talonnade !`, nom2: X => `${X.ami} centre : talonnade !`, bt: 'Talonner', dit: ['Quelle talonnade !', 'Du talon, sans regarder !'], T: { TF: 1.08, VOL: .34, sons: [[.3, 'passe'], [1.08, 'frappe']] }, force: 3,
+    f(S, e, X, t) {
+      const { cx, yg, W } = S, k = X.cote, { TF, TR } = X.T, sol = yg + 47, mx = cx - k * 10, P = [mx + k * 9, sol - 7], A = [cx + k * (W / 2 - 13), yg + 30], g = k > 0 ? 'G' : '', p0 = [A[0] - k * 9, A[1] + 3], d = e - TF;
+      S.j('ami0', e < 0 ? 'debout' : e < .24 ? 'arme' + g : e < .4 ? 'frappe' + g : e < TR ? 'suivi' + g : X.bon ? pasDe(e, .17, ['joie', 'joie2']) : 'decu', A[0], A[1], { dos: 1, nom: X.ami });
+      S.j('adv0', e < 0 ? 'garde2' : e < TF ? pasL(e, -k, 9) : X.bon ? 'decu' : 'joie2', suit(e, [[0, cx + k * 14], [TF - .1, cx + k * 22]]), yg + 22, { tour: -k * .5, hum: 'mechant' });
+      if (e < TF) { S.plonge('goal', -1, t, {}); const u = borne((e - .3) / (TF - .3)); S.b({ x: lerp(p0[0], P[0], u), y: lerp(p0[1], P[1], u) - Math.abs(Math.sin(u * 9)) * 5 * (1 - u), r: 4 + .5 * u, a: e > 0 ? e * 14 : .6, sol: lerp(p0[1] + 4, sol + 1, u) }, sol + 1); } else S.tir(e, X, t, P, { arc: X.haut ? 6 : 1, sol0: sol + 1, r0: 4.4 });
+      if (e < .4) S.attend('moi', mx, sol, t, { s: 1.2, p: 'hanches', nom: e < 0 ? X.moi : 0 }); else if (d < -.13) S.j('moi', pasDe(e, .15, ['garde2', 'garde']), mx, sol, { s: 1.2, tour: k * .8 }); else if (e < TR + .06) S.j('moi', 'talon' + (k > 0 ? '' : 'G'), mx, sol, { s: 1.2, tour: -k * .8, ang: k * .16 }); else if (X.bon) S.fetee(e - TR - .06, mx, sol + 4, 1.25); else S.j('moi', 'decu', mx, sol, { s: 1.2 }); S.mottes(P[0], sol + 2, d);
+    } },
+
+  foulard: { c: 'att', q: TOUT, ic: 'chaussure', nom: () => 'Mauvais pied : coup du foulard !', bt: 'Croiser', dit: ['Le coup du foulard !', 'La jambe derrière l’autre !'], T: { TF: 1.05, VOL: .5 }, force: 3,
+    f(S, e, X, t) {
+      const { cx, yg } = S, k = X.cote, { TF, TR } = X.T, P = [cx + k * 6, yg + 48], g = k > 0 ? '' : 'G', arr = [P[0] + k * 10, P[1] + 8], dep = [cx + k * 44, yg + 74], o = { dos: 1, s: 1.25 };
+      const a = suit(e, [[0, [cx - k * 22, yg + 22]], [TF - .1, [cx - k * 15, yg + 31]]]); S.j('adv0', e < 0 ? 'garde2' : e < TF - .1 ? pasL(e, k, 8) : e < TR ? 'tacle' + (k > 0 ? '' : 'G') : X.bon ? 'decu' : 'joie2', a[0], a[1], { tour: k * .5, large: 1, hum: 'mechant' });
+      if (e < TF) { S.plonge('goal', -1, t, {}); const w = suit(e, [[0, [cx + k * 30, yg + 60]], [TF - .3, [P[0] + k * 2, P[1]]], [TF, P]]); S.b({ x: w[0], y: w[1] - Math.abs(Math.sin(e * 8)) * (e > 0 ? 1.4 : 0), r: 4.5, a: e * 9, sol: w[1] + 4 }); } else S.tir(e, X, t, P, { arc: X.haut ? 17 : 8, courbe: k * 20, spin: 24 });
+      if (e < 0) S.attend('moi', dep[0], dep[1], t, o); else if (e < TF - .14) { const u = borne(e / (TF - .14)), h = Math.floor(e * 11) % 2, y = lerp(dep[1], arr[1], u); S.j('moi', pasC(e), lerp(dep[0], arr[0], u), y - h, { ...o, sol: y }); } else if (e < TR + .06) S.j('moi', 'foulard' + g, arr[0], arr[1] - (e < TF + .1 ? 0 : 1), { ...o, sol: arr[1], ang: -k * .12 }); else if (X.bon) S.fetee(e - TR - .06, arr[0], arr[1] + 2, 1.25); else S.j('moi', 'decu', arr[0], arr[1], o); S.mottes(P[0], P[1] + 4, e - TF);
+    } },
+
+  petitpont: { c: 'att', vue: 'B', q: SANS_BUT, ic: 'chaussure', st: 'dri', nom: X => `${X.adv} écarte les jambes : petit pont !`, nom2: X => `Face à ${X.adv} : petit pont !`, bt: 'Glisser', dit: ['Petit pont !', 'Entre les jambes !'], T: { TF: 1.85, VOL: .42, TG: .74 }, perdu: ['Jambes fermées !', 'Le défenseur a serré les jambes'],
+    prep(S, X) { if (!X.bon) X.T.TR = 1; X.T.TC = X.T.TR; X.T.sons = [[.02, 'elan'], [.74, 'passe'], ...(X.bon ? [[X.T.TF, 'frappe']] : [[.98, 'touche']])]; },
+    f(S, e, X, t) {
+      const { TF, TA } = X.T, sg = X.sg, bon = X.bon, v = e < 0 ? t : e; S.dist = (e < 0 ? t : S.debut) * .5 + (bon ? 2.2 * Math.min(Math.max(0, e), TF) : 1.6 * Math.min(Math.max(0, e), .95)); const zG = bon ? suit(e, [[0, 6.6], [TF, 3.3]]) : suit(e, [[0, 6.6], [1, 5.6]]);
+      S.ligne3(zG); S.ligne3(zG - 1.1, -200, 200); S.but3(zG, bon && e > TA ? [-sg * 60, 40, Math.exp(-(e - TA) * 3.4) * Math.cos((e - TA) * 13)] : null);
+      { const u = borne((e - TF) / (TA - TF)), pl = bon && e > TF; S.j3('goal', pl ? 'etire' : 'garde2', zG - .02, pl ? sg * 46 * sortie(u) : Math.sin(t * 1.4) * 12, { ang: pl ? sg * 1.3 * sortie(u) : 0, dy: pl ? 6 * u : 0, sansOmbre: 1 }); }
+      const az = suit(e, [[0, 3], [.6, 1.62], [1, 1.42], [1.4, bon ? .5 : 1.3]]), ax = suit(e, [[0, X.cote * 26], [.5, sg * 6, doux]]) + (bon ? sg * 14 * borne((e - 1.06) / .3) : 0), ouvert_ = e > .46 && (bon ? e < 1.16 : e < .86);
+      if (az > .62) S.j3('adv0', e < 0 ? pasDe(t, .3, ['garde', 'garde2']) : ouvert_ ? 'siu' : e < .46 ? pasL(e, -X.cote, 9) : bon ? 'decu' : 'mur1', az, ax + (e < 0 ? Math.sin(t * 2.2) * 9 : 0), { nom: e < .8 ? X.adv : 0, col: '#ff9a8a', hum: bon && e > .9 ? 'crie' : 'mechant', tour: bon && e > .9 ? sg * .8 : 0 });
+      const mx = suit(e, [[0, -X.cote * 20], [.5, -sg * 26, doux], [.76, -sg * 28], [1.12, bon ? -sg * 56 : -sg * 30, doux], [1.62, bon ? 6 : -sg * 30, doux]]), b0 = -sg * 27 + 7, w = Math.abs(Math.sin(v * (e < 0 ? 5 : 9)));
+      if (!bon && e > .98) S.j3('moi', 'decu', 1, mx, { dos: 1 }); else if (e < TF - .1) S.j3('moi', e > .68 && e < .82 ? 'frappe' : pasC(v, e < 0 ? 5 : 11), 1, mx, { dos: 1, dy: -Math.floor(v * 11) % 2 }); else if (e < TF - .01) S.j3('moi', 'arme', 1, mx, { dos: 1 }); else if (e < TF + .07) S.j3('moi', 'frappe', 1, mx, { dos: 1 }); else if (e < TA + .06) S.j3('moi', 'suivi', 1, mx, { dos: 1 }); else { const [x, y] = S.loin(1, mx); S.fetee(e - TA - .06, x, y, 1.3, 10); }
+      if (e < .74) S.b3(.98 + .07 * w, mx + 7 * (1 - borne((e - .5) / .2)), 0, v * 12, .5); else if (!bon) { const u = borne((e - .74) / .22), q = Math.max(0, e - .96); S.b3(q ? 1.4 - q * .2 : lerp(1, 1.42, u), lerp(b0, sg * 5, u) + sg * q * 88, q ? Math.abs(Math.sin(q * 7)) * 13 * Math.exp(-q) : 0, e * 13); }
+      else if (e < TF) { const z = suit(e, [[.74, 1], [.94, 1.5], [1.14, 2.05, sortie], [1.62, 1.02, doux], [TF, .98]]), x = suit(e, [[.74, b0], [.94, sg * 6], [1.14, sg * 12], [1.62, 13], [TF, 14]]); S.b3(z, x, 0, e * 14, e > 1.45 ? .5 : -z + .02); }
+      else { const u = borne((e - TF) / (TA - TF)), q = e - TA, z = lerp(.95, zG - .03, u), h = u < 1 ? Math.sin(u * 1.9) * 52 : Math.max(0, 40 - 260 * q * q); S.b3(z, lerp(14, -sg * 60, u), h, e * 17, u < 1 ? undefined : -zG - .01); }
+    } },
+
   /* =============== EN DÉFENSE =============== */
-  arret: { c: 'def', q: TOUT, ic: 'gant', st: 'arr', nom: X => `Penalty pour ${X.adv} : à toi les gants !`, bt: 'Plonger', dit: ['Quel arrêt !', 'Tu l’as sorti !'], T: { TF: 1, VOL: .42 },
+  arret: { c: 'def', q: TOUT, ic: 'gant', st: 'arr', nom: X => `Penalty pour ${X.adv} : à toi les gants !`, nom2: X => `Penalty de ${X.adv} : arrête-le !`, bt: 'Plonger', dit: ['Quel arrêt !', 'Tu l’as sorti !'], T: { TF: 1, VOL: .42 },
     f(S, e, X, t) { const { cx, yg } = S, g = X.cote < 0, k = g ? -1 : 1, s = yg + 62; gardeMoi(S, e, X, t, [cx, yg + 46]); S.elan(e, X, t, [cx - 44 * k, s + 13], [cx - 11 * k, s - 9], { role: 'adv0', g, nom: e < 0 ? X.adv : 0, col: '#ff9a8a' }); S.mottes(cx, yg + 50, e - X.T.TF); } },
 
-  reflexe: { c: 'def', q: TOUT, ic: 'gant', st: 'arr', nom: X => `Corner pour eux : ${X.adv} va sauter !`, bt: 'Parer', dit: ['Réflexe énorme !', 'Une claquette de folie !'], T: { TF: 1.15, VOL: .34 },
+  reflexe: { c: 'def', q: TOUT, ic: 'gant', st: 'arr', nom: X => `Corner pour eux : ${X.adv} va sauter !`, nom2: X => `Corner : ${X.adv} va sauter !`, bt: 'Parer', dit: ['Réflexe énorme !', 'Une claquette de folie !'], T: { TF: 1.15, VOL: .34 },
     prep(S, X) { X.claquette = 1; },
     f(S, e, X, t) {
       const { cx, yg } = S, k = X.cote, { TF, TR } = X.T, sol = yg + 40, ax = cx - k * 8, P = [ax + k * 3, sol - 74], d = e - TF, v = d > -.3 && d < .3 ? Math.sin((d + .3) / .6 * Math.PI) * 17 : 0;
@@ -168,7 +200,7 @@ const ACTIONS = {
       if (e > TR + .1) S.reagit('adv0', e, ax, sol, !X.bon, { dos: X.bon }); else S.j('adv0', v > 1 ? 'detente' : e < 0 ? 'debout' : pasC(e), ax - k * 16 * (1 - borne(e / (TF - .3))), sol - v, { sol, dos: 1, nom: e < TF ? X.adv : 0, col: '#ff9a8a' });
     } },
 
-  face: { c: 'def', q: SANS_BUT, ic: 'gant', st: 'arr', nom: X => `${X.adv} file seul au but : sors !`, bt: 'Sortir', dit: ['Quelle sortie !', 'Tu as tout fermé !'], T: { TF: 1.1, VOL: .24 }, force: 3,
+  face: { c: 'def', q: SANS_BUT, ic: 'gant', st: 'arr', nom: X => `${X.adv} file seul au but : sors !`, nom2: X => `${X.adv} est seul : sors !`, bt: 'Sortir', dit: ['Quelle sortie !', 'Tu as tout fermé !'], T: { TF: 1.1, VOL: .24 }, force: 3,
     prep(S, X) { X.zb = 'B' + X.zb[1]; X.c = S.zone(X.zb); },
     f(S, e, X, t) {
       const { cx, yg } = S, k = X.cote, { TF, TA, TR } = X.T, bon = X.bon, P = [cx + k * 6, yg + 44], y = suit(e, [[.15, yg - 1], [TF, yg + 17, doux]]), v = e - TF;
@@ -178,6 +210,19 @@ const ACTIONS = {
       else if (bon) { const u = borne(v / (TA - TF)), q = Math.max(0, e - TA), c = [cx + X.sg * 13, yg - 12]; S.b({ x: lerp(P[0], c[0], u) + X.sg * q * 105, y: lerp(P[1], c[1], u) - (q ? Math.sin(Math.min(1, q * 1.5) * 3.14) * 20 - q * 34 : 0), r: 4.4, a: e * 15, sol: lerp(P[1] + 4, yg + 18, u) + q * 26 }, yg + 30); }
       else S.frappe(e, { p0: P, c: X.c, TF, TA: TA + .1, arc: 0, but: 1, sg: X.sb, a0: X.a0 });
       if (bon) S.mottes(cx + X.sg * 13, yg - 6, e - TA, ['#fffdf2', '#ffd23e'], 7, 1.2);
+    } },
+
+  poings: { c: 'def', q: TOUT, ic: 'gant', st: 'arr', nom: X => `Centre pour ${X.adv} : sors aux poings !`, nom2: () => 'Centre pour eux : sors aux poings !', bt: 'Boxer', dit: ['Boxé loin du danger !', 'Quelle sortie aérienne !'], T: { TF: 1.12, VOL: .3, sons: [[.3, 'passe']] }, force: 3,
+    prep(S, X) { X.T.TG = X.T.TF; if (X.bon) { X.T.TA = X.T.TF + .02; X.T.TR = X.T.TF + .04; } else { X.T.TT = X.T.TF + .3; X.T.TA = X.T.TT + .26; X.T.TR = X.T.TA; X.T.sons = [[.3, 'passe'], [X.T.TT, 'frappe']]; X.zb = 'B' + (X.cote > 0 ? 'G' : 'D'); X.sb = -X.cote; X.c = S.zone(X.zb); X.haut = false; } },
+    f(S, e, X, t) {
+      const { cx, yg } = S, k = X.cote, { TF, TT, TA, TR } = X.T, bon = X.bon, sol = yg + 27, mx = cx + k * 6, P = [mx - k * 2, sol - 76], d = e - TF, h = d > -.24 && d < .3 ? Math.sin((d + .24) / .54 * Math.PI) * 20 : 0, y = suit(e, [[.42, yg - 1], [TF - .2, sol, doux]]);
+      corner(S, e, X, t, P, bon ? TF : TF + .01);
+      S.j('adv0', e > TR + .1 && !bon ? pasDe(e, .17, ['joie', 'joie2']) : h > 2 ? 'detente' : e < 0 ? 'debout' : e < TF - .24 ? pasC(e) : bon ? 'decu' : 'garde2', suit(e, [[0, cx - k * 34], [TF - .26, cx - k * 17]]), sol + 12 - h * .75, { sol: sol + 12, dos: 1, nom: e < TF ? X.adv : 0, col: '#ff9a8a' });
+      S.j('ami0', e < 0 || h < 2 ? 'garde2' : 'detente', cx + k * 34, sol + 8 - h * .5, { sol: sol + 8 });
+      const ax = cx - k * 52, ay = sol + 4; S.j('adv1', !bon && e > TT - .16 && e < TT + .14 ? 'detente' : !bon && e > TR + .06 ? 'joie' : e < 0 ? 'hanches' : 'garde2', ax, ay - (!bon && e > TT - .16 && e < TT + .14 ? 6 : 0), { sol: ay, dos: 1, nom: !bon && e > TF ? X.adv1 : 0, col: '#ff9a8a' });
+      if (e < .42) S.plonge('moiG', -1, t, { nom: X.moi }); else if (bon && e > TF + .7) S.j('moiG', pasDe(e, .22, ['poing', 'muscles']), mx, sol, { hum: 'crie', nom: X.moi }); else S.j('moiG', d < -.24 ? pasC(e) : h > 1 ? 'boxeur' : bon ? 'garde2' : 'decu', mx - (d < -.24 ? k * 6 * (1 - borne((e - .42) / .4)) : 0), y - h, { sol: y, hum: 'crie', large: 1 });
+      if (bon) { if (d >= 0) { const a = [mx + k * 8, 0]; S.b({ x: P[0] + k * d * 118, y: P[1] - 74 * d + 150 * d * d, r: 4.1 + d * 4.6, a: e * 18, sol: sol + 16 + d * 60 }, yg + 70); void a; S.mottes(P[0], P[1], d, ['#fffdf2', '#ffd23e'], 8, 1.4); } }
+      else if (d >= 0) { const Q = [ax + k * 2, ay - 66]; if (e < TT) { const u = d / (TT - TF); S.b({ x: lerp(P[0], Q[0], u), y: lerp(P[1], Q[1], u) - Math.sin(u * Math.PI) * 9, r: 4.1, a: e * 13, sol: lerp(sol + 6, ay + 3, u) }, ay + 2); } else S.frappe(e, { p0: Q, c: X.c, TF: TT, TA, arc: 0, but: 1, sg: X.sb, a0: X.a0, r0: 4, sol0: ay }); }
     } },
 
   ligne: { c: 'def', q: SANS_BUT, ic: 'bouclier', st: 'tac', nom: X => `Ton gardien est battu : reviens !`, bt: 'Sauver', dit: ['Sauvé sur la ligne !', 'Quel retour !'], T: { TF: .6, VOL: .8 },
@@ -190,7 +235,7 @@ const ACTIONS = {
       if (bon) S.mottes(c[0], c[1], v, ['#fffdf2', '#ffd23e'], 7, 1.2);
     } },
 
-  mur: { c: 'def', q: SANS_BUT, ic: 'bouclier', am: 1, st: 'tac', nom: X => `Coup franc de ${X.adv} : tu es dans le mur`, bt: 'Bloquer', dit: ['Contré !', 'Le mur a tenu !'], T: { TF: 1, VOL: .56 },
+  mur: { c: 'def', q: SANS_BUT, ic: 'bouclier', am: 1, st: 'tac', nom: X => `Coup franc de ${X.adv} : tu es dans le mur`, nom2: () => 'Coup franc pour eux : tu es dans le mur', bt: 'Bloquer', dit: ['Contré !', 'Le mur a tenu !'], T: { TF: 1, VOL: .56 },
     prep(S, X) { X.zb = 'H' + X.zb[1]; X.haut = true; X.c = S.zone(X.zb); if (X.bon) X.T.TA = X.T.TF + .27; X.T.TG = X.T.TF + .14; },
     f(S, e, X, t) {
       const { cx, yg } = S, k = X.cote, { TF, TA } = X.T, bon = X.bon, p0 = [cx + k * 24, yg + 56], v = e - TF, h = v > -.03 && v < .52 ? Math.sin((v + .03) / .55 * Math.PI) : 0, mx = cx + k * 18, g = k < 0;
@@ -209,7 +254,7 @@ const ACTIONS = {
       if (bon && e > .98) { const q = e - .98; S.b3(1.02 + Math.min(.1, q * .3), cote * 1.2 - sg * Math.min(24, q * 60), Math.abs(Math.sin(q * 6)) * 24 * Math.exp(-q * 2.4), e * 9, 3); } else if (z > .6) S.b3(z - .1, ax + 8 * Math.sin((e < 0 ? t : e) * 11), 0, (e < 0 ? t : e) * 12, -z + .12); if (bon && e > .98) { const [x, y] = S.loin(1.02, cote * 1.1); S.mottes(x, y, e - .98, null, 9, 1.5); }
     } },
 
-  interception: { c: 'def', vue: 'B', q: SANS_BUT, ic: 'chaussure', st: 'tac', nom: X => `${X.adv} cherche ${X.adv1} : coupe la passe`, bt: 'Couper', dit: ['Ballon volé !', 'Tu avais tout lu !'], T: { TF: .55, VOL: .5, TG: .9, TA: .95, TR: 1, sons: [[.55, 'passe'], [.95, 'glisse']] },
+  interception: { c: 'def', vue: 'B', q: SANS_BUT, ic: 'chaussure', st: 'tac', nom: X => `${X.adv} cherche ${X.adv1} : coupe la passe`, nom2: X => `Passe pour ${X.adv1} : coupe-la !`, bt: 'Couper', dit: ['Ballon volé !', 'Tu avais tout lu !'], T: { TF: .55, VOL: .5, TG: .9, TA: .95, TR: 1, sons: [[.55, 'passe'], [.95, 'glisse']] },
     f(S, e, X, t) {
       const k = X.cote, bon = X.bon, { TF } = X.T; S.dist = t * .12 + (bon && e > 1.25 ? (e - 1.25) * 2 : 0); S.ligne3(6.8); S.but3(6.8); S.j3('goal', 'garde2', 6.78, Math.sin(t) * 10, { sansOmbre: 1 });
       const A = [2.7, -k * 104], B = [2.2, k * 92], M = [2.3, k * 22]; S.j3('adv0', e < 0 ? 'hanches' : e < TF - .02 ? 'garde2' : e < TF + .1 ? 'frappe' : bon && e > 1 ? 'decu' : 'suivi', A[0], A[1], { tour: k, nom: e < 1 ? X.adv : 0, col: '#ff9a8a' }); S.j3('adv1', e < .4 ? pasDe(t, .3, ['garde', 'garde2']) : bon ? (e > 1 ? 'decu' : 'garde2') : e > 1.1 ? pasC(e) : 'garde2', B[0] - (bon ? 0 : Math.max(0, e - 1.1) * 1.6), B[1] - k * (bon ? 0 : Math.max(0, e - 1.1) * 30), { tour: -k, nom: e < 1 ? X.adv1 : 0, col: '#ff9a8a' });
@@ -233,4 +278,4 @@ function gardeMoi(S, e, X, t, p0, o = {}) {
 }
 /** l'annonce qui suit une action : [cri, titre de la fiche] */
 const issueAction = (A, X, gardien) => X.bon ? [A.dit[Math.floor(X.r[7] * A.dit.length)], ''] : A.c === 'def' ? ['But encaissé', X.advB || 'Ils ont marqué'] : A.perdu || [NOMS_ISSUE[X.issue][0], NOMS_ISSUE[X.issue][1](gardien)];
-(window.LV = window.LV || []).push(3);
+(window.LV = window.LV || []).push(4);

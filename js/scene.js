@@ -19,6 +19,8 @@ const PEAU_BALLON = {
   lune: (x, y, z) => { for (const [a, b, c, r] of [[.6, .5, .62, .93], [-.7, .2, .68, .95], [.1, -.75, .65, .9], [-.3, .7, -.65, .92], [.8, -.3, -.5, .94], [-.6, -.5, -.6, .9], [.1, .1, -.99, .95], [.2, .1, .97, .975]]) if (x * a + y * b + z * c > r) return 1; return 0; },
   flammes: (x, y, z) => { const a = y + Math.sin(Math.atan2(z, x) * 5) * .22; return a > .25 ? 0 : a > -.3 ? 2 : 1; },
   damier: (x, y, z) => ((Math.floor((Math.atan2(z, x) / Math.PI + 1) * 4) + Math.floor((y + 1) * 3)) % 2 + 2) % 2,
+  disque: (x, y, z) => { const q = Math.hypot(x, y); return Math.abs(z) < .2 ? 0 : q < .34 ? 1 : (q * 9) % 1 < .3 ? 2 : 0; },
+  spirale: (x, y, z) => { const q = Math.hypot(x, y), t = Math.atan2(y, x * Math.sign(z || 1)) / 6.2832; return ((q * 3.1 - t) % 1 + 1) % 1 < .34 ? 1 : 0; },
   racine: (x, y, z) => { for (const s of [1, -1]) { const a = x * s, b = y; if (z * s > .2) { const q = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((a - x0) * dx + (b - y0) * dy) / (dx * dx + dy * dy))); return Math.hypot(a - x0 - t * dx, b - y0 - t * dy); }; if (Math.min(q(-.62, .05, -.42, -.02), q(-.42, -.02, -.18, .5), q(-.18, .5, .06, -.45), q(.06, -.45, .66, -.45)) < .085) return 1; } } return 0; }
 };
 /** ballon : centre, rayon en pixels du jeu, angle, couleurs {c: [..], m: motif} (ou une simple liste de couleurs) */
@@ -130,7 +132,7 @@ class Scene {
     lig(x0 + 4.6, yt + 4, x0 + 4.6, yg - 3, 1); lig(x0 + 7.3, yt + 5.6, x0 + 7.3, yg - 5, 1); lig(x1 - 4.6, yt + 4, x1 - 4.6, yg - 3, 1); lig(x1 - 7.3, yt + 5.6, x1 - 7.3, yg - 5, 1);
   }
   dessinePoteaux(B) {
-    const { x0, x1, yt } = this.but, yg = this.yg, base = STADES[this.niv].base || this.niv, bois = base === 1 ? '#e8ecea' : base === 5 ? '#e9b84c' : '#fbfaf2', r = rampe(bois, 'm'), rr = rampe('#d8493a', 'm'), raye = base === 1;
+    const { x0, x1, yt } = this.but, yg = this.yg, base = STADES[this.niv].base || this.niv, bois = base === 1 ? '#e8ecea' : base === 5 ? '#e9b84c' : base === 7 ? '#ffd23e' : base === 9 ? '#d9b45a' : '#fbfaf2', r = rampe(bois, 'm'), rr = rampe('#d8493a', 'm'), raye = base === 1;
     const po = x => { B.rect(x - .5, yt - 1, 4, yg - yt + 2.5, '#161226'); for (let i = 0; i < 6; i++) for (let y = yt - .5; y < yg + 1; y += .5) { const R = raye && ((y - yt) % 16) >= 8 && y < yg - 6 ? rr : r; B.rect(x + i / 2, y, .5, .5, R[[3, 4, 2, 2, 1, 1][i]]); } };
     B.rect(x0 - 1.5, yt - 1.5, x1 - x0 + 3, 4, '#161226'); po(x0 - 1); po(x1 - 2);
     for (let i = 0; i < 6; i++) for (let x = x0 - 1; x < x1 + 1; x += .5) { const R = raye && ((x - x0) % 24) >= 10 && ((x - x0) % 24) < 22 ? rr : r; B.rect(x, yt - 1 + i / 2, .5, .5, R[[4, 3, 2, 2, 1, 0][i]]); }
@@ -214,9 +216,16 @@ class Scene {
     if (G && e - G.e < .4) { const q = (e - G.e) / .4; g.globalAlpha = 1 - q; rond(R0 + q * 16, ['#c3ccd6', '#8fe0b0', '#ffd23e'][G.n], 4); g.globalAlpha = 1; if (G.n === 2) for (let i = 0; i < 8; i++) { const a = i * .785, r = (R0 + 4 + q * 22) * FIN; g.fillStyle = '#ffd23e'; g.fillRect(Math.round(p.x * FIN + Math.cos(a) * r) - 2, Math.round(p.y * FIN + Math.sin(a) * r) - 2, 4, 4); } }
     if (G && G.n && e - G.e < .9) { const m = motGros(G.n === 2 ? 'PARFAIT !' : 'BIEN !', G.n === 2 ? '#ffd23e' : '#8fe0b0', 2); this.im(m, Math.max(2, Math.min(this.W - m.lw - 2, p.x - m.lw / 2)), Math.max(this.but.yt * .5, p.y - 34 - (e - G.e) * 16)); }
   }
+  /** un éclair au loin, de temps en temps : le ciel s'allume, jamais au moment du geste, et pas quand le téléphone demande moins d'animations */
+  eclair(t) {
+    if (window.__calme) return; const n = Math.floor(t / 6.5), u = t - n * 6.5 - 2 - graineCase(n, 7) * 3; if (u < 0 || u > .62 || (this.etat === 'jeu' && this.X && t - this.debut < this.X.T.TR + .3)) return;
+    const g = this.g, F = FIN, x0 = (.12 + graineCase(n, 3) * .76) * this.W, y1 = this.but.yt - 18, a = u < .09 ? 1 : u < .2 ? .35 : u < .28 ? .8 : 1 - (u - .28) / .34; g.globalAlpha = a * .2; g.fillStyle = '#dfe9ff'; g.fillRect(0, 0, this.W * F, (this.yg - 9) * F);
+    if (u < .3) { g.globalAlpha = a; let x = x0, y = 0, i = 0; const P = [[x, y]]; while (y < y1 && i < 14) { y += 6 + graineCase(n, i + 20) * 12; x += (graineCase(n, i + 50) - .5) * 20; P.push([x, y]); i++; } for (const [w, c] of [[4, 'rgba(160,190,255,.45)'], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach(([p, q], k) => (k ? g.lineTo : g.moveTo).call(g, Math.round(p * F), Math.round(q * F))); g.stroke(); } if (!this.tonne || this.tonne !== n) { this.tonne = n; if (typeof Son !== 'undefined') setTimeout(() => Son.joue('boum', .28), 420); } }
+    g.globalAlpha = 1;
+  }
   /** la pluie, la neige : quelques traits qui tombent devant tout le reste */
   dessineMeteo(t, dt) {
-    const m = STADES[this.niv].meteo, g = this.g, W = this.W * FIN, H = this.H * FIN, neige = m === 'neige'; if (!this.meteo) this.meteo = Array.from({ length: neige ? 90 : 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6 }));
+    const m = STADES[this.niv].meteo, g = this.g, W = this.W * FIN, H = this.H * FIN, neige = m === 'neige'; if (m === 'orage') this.eclair(t); if (!this.meteo) this.meteo = Array.from({ length: neige ? 90 : 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6 }));
     if (window.__calme) dt = 0; g.fillStyle = neige ? '#ffffff' : '#cfe4f2'; for (const p of this.meteo) { if (neige) { p.y += p.v * 62 * dt; p.x += (Math.sin(t * 1.3 + p.p) * 20 + 6) * dt; g.globalAlpha = .55 + p.v * .35; const s = p.v > .95 ? 3 : 2; g.fillRect(p.x | 0, p.y | 0, s, s); } else { p.y += p.v * 860 * dt; p.x -= p.v * 130 * dt; g.globalAlpha = .2 + p.v * .22; const L = Math.round(p.v * 15); for (let i = 0; i < 3; i++) g.fillRect(Math.round(p.x) - i, Math.round(p.y) + i * L / 3 | 0, 1, Math.ceil(L / 3)); } if (p.y > H) { p.y = -10; p.x = Math.random() * W * 1.15; } if (p.x < -4) p.x += W + 8; if (p.x > W + 60) p.x -= W + 60; } g.globalAlpha = 1;
   }
   /** boucle d'affichage : lente au repos, fluide pendant l'action */
@@ -244,4 +253,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(3);
+(window.LV = window.LV || []).push(4);

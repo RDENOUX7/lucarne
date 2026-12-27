@@ -1,5 +1,5 @@
 /* LUCARNE, saison 1 : Nombres et calculs.
-   Ce fichier : la liste des chapitres et des épisodes, et tout le chapitre 1. Le chapitre 2 est dans chapitre2.js.
+   Ce fichier : la liste des chapitres et des épisodes, et tout le chapitre 1. Les autres sont dans chapitre2.js et chapitre3.js.
    Une question est une recette : elle tire ses nombres au hasard, donc elle change à chaque partie.
    t : 'but' (4 zones du but), 'duel' (2 zones), 'liste', 'nb' (clavier), 'fr' (fraction), 'puces' (plusieurs réponses), 'ordre' (étapes)
    q énoncé · g ligne en grand · s petite note · c choix {t, ok, e: pourquoi c'est faux} · r réponse
@@ -9,7 +9,7 @@
 const CHAPITRES = [
   { n: 1, titre: 'Arithmétique', stat: 'ARI', pret: true, eps: [1, 2, 3], fin: 'x', cop: 'F', boss: 'euclide', lieu: 'Alexandrie', stade: 5, stades: { f: 1, m: 2, d: 3, l: 4 }, lieux: { f: 'Le city', m: 'Le municipal', d: 'Le grand stade', l: 'Le chaudron' }, mot: 'Dix actions sur les trois épisodes, et deux buts de retard au coup d’envoi. Euclide écrivait déjà sur les diviseurs il y a 2 300 ans.' },
   { n: 2, titre: 'Réels et intervalles', stat: 'INT', pret: true, eps: [4, 5, 6, 7, 8], fin: 'y', cop: 'G', boss: 'pythagore', lieu: 'Crotone', stade: 10, stades: { f: 6, m: 7, d: 8, l: 9 }, lieux: { f: 'Le city, la nuit', m: 'Le municipal, sous la pluie', d: 'Le grand stade, sous la neige', l: 'Le chaudron en feu' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. Pour les disciples de Pythagore, tout nombre était une fraction. Toi, tu connais √2.' },
-  { n: 3, titre: 'Puissances, racines et fractions', stat: 'PUI' },
+  { n: 3, titre: 'Puissances, racines et fractions', stat: 'PUI', pret: true, eps: [9, 10, 11, 12], fin: 'z', cop: 'H', boss: 'archimede', lieu: 'Syracuse', stade: 15, stades: { f: 11, m: 12, d: 13, l: 14 }, lieux: { f: 'La plage', m: 'Le port', d: 'Le grand stade, sous l’orage', l: 'Le chaudron, soir de tifo' }, mot: 'Dix actions sur les quatre épisodes, et deux buts de retard au coup d’envoi. Pour compter les grains de sable de l’univers, Archimède se servait déjà de ta règle : je multiplie, donc j’ajoute les exposants.' },
   { n: 4, titre: 'Calcul littéral', stat: 'LIT' },
   { n: 5, titre: 'Équations', stat: 'EQU' },
   { n: 6, titre: 'Inégalités et signes', stat: 'INE' }
@@ -31,7 +31,11 @@ const EPISODES = [
   { n: 5, ch: 2, titre: 'L’enquête √2', sujet: 'Prouver par l’absurde', video: 'e05a', duree: 403, parties: [{ video: 'e05a', duree: 403, titre: 'L’alibi' }, { video: 'e05b', duree: 411, titre: 'L’enquête √2' }], promesse: 'Prouver que [1/3] n’est pas un décimal, et que √2 n’est pas une fraction.' },
   { n: 6, ch: 2, titre: 'Le filtre à joueurs', sujet: 'Les intervalles', video: 'e06', duree: 527, promesse: 'Écrire un intervalle, puis trouver une intersection ou une réunion.' },
   { n: 7, ch: 2, titre: 'Dans la zone', sujet: 'La valeur absolue', video: 'e07', duree: 448, promesse: 'Voir |x − a| comme une distance, et en faire un intervalle.' },
-  { n: 8, ch: 2, titre: 'Arrondir sans mentir', sujet: 'Encadrer et arrondir', video: 'e08', duree: 495, promesse: 'Encadrer un nombre, puis choisir et justifier un arrondi.' }
+  { n: 8, ch: 2, titre: 'Arrondir sans mentir', sujet: 'Encadrer et arrondir', video: 'e08', duree: 495, promesse: 'Encadrer un nombre, puis choisir et justifier un arrondi.' },
+  { n: 9, ch: 3, titre: 'Devenir viral', sujet: 'Les puissances', video: 'e09', duree: 454, promesse: 'Multiplier et diviser des puissances, même avec un exposant négatif.' },
+  { n: 10, ch: 3, titre: 'Un milliard d’écoutes', sujet: 'L’écriture scientifique', video: 'e10', duree: 494, promesse: 'Écrire un nombre géant ou minuscule, et calculer avec.' },
+  { n: 11, ch: 3, titre: 'Le côté du carré', sujet: 'Les racines carrées', video: 'e11a', duree: 423, parties: [{ video: 'e11a', duree: 423, titre: 'Le côté du carré' }, { video: 'e11b', duree: 412, titre: 'La preuve et le piège' }], promesse: 'Simplifier une racine, et prouver que √a × √b = √{ab}.' },
+  { n: 12, ch: 3, titre: 'L’aller-retour', sujet: 'Des fractions avec des lettres', video: 'e12', duree: 412, promesse: 'Écrire une somme de fractions avec x en une seule fraction.' }
 ];
 
 const Q = {}; // toutes les recettes, rangées par clé : épisode + niveau
@@ -578,4 +582,4 @@ const REPERES = {
 };
 
 if (typeof module !== 'undefined') module.exports = { CHAPITRES, NIVEAUX, FINALE, EPISODES, Q, COPIES, FICHES, REPERES };
-(window.LV = window.LV || []).push(3);
+(window.LV = window.LV || []).push(4);

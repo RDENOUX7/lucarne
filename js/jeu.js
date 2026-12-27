@@ -57,7 +57,7 @@ const sousPieces = (n, e = 1) => `<span class="sous">${nb(n)}${imgIcone('piece',
 function typo(el) { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const v = n.nodeValue; if (/ [:;?!»]|« /.test(v)) n.nodeValue = v.replace(/ ([:;?!»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); } return el; }
 
 /** petit message qui passe */
-let minBulle; function bulle(t, d = 2600, ou = '') { const b = $('#bulle'); b.innerHTML = `<div class="pan">${t}</div>`; typo(b); b.className = 'on ' + ou; vueBulle = performance.now(); clearTimeout(minBulle); minBulle = setTimeout(() => { b.className = ''; }, d); }
+let minBulle; function bulle(t, d = 2600, ou = '') { const b = $('#bulle'); b.innerHTML = `<div class="pan">${t}</div>`; typo(b); b.style.bottom = ''; b.className = 'on ' + ou; vueBulle = performance.now(); clearTimeout(minBulle); minBulle = setTimeout(() => { b.className = ''; }, d); }
 
 /** boîte de dialogue ; renvoie la valeur du bouton choisi */
 function dialogue(titre, corps, boutons, o = {}) {
@@ -91,7 +91,7 @@ const ECRANS = {};
 /* ---------- titre ---------- */
 ECRANS.titre = s => {
   s.innerHTML = `<canvas class="scene"></canvas><h1 class="sr">Lucarne</h1><div class="logo"></div><p class="saison"><span class="pan">Saison 1 : Nombres et calculs</span></p><button class="invite"><span>Touche pour tirer</span></button>`;
-  const sc = new Scene($('.scene', s)), W = Math.ceil(LJ() / PX()), j = E.joueur || JOUEUR0; sc.ballonCol = ballonDe(j.ballon); sc.fete = j.fete; sc.prepare(E.chv === 2 ? 8 : 3, distribue(dessinJoueur(), equipeDe(E), 'barca'), LJ(), HJ(), Math.max(206, HJ() * .32)); sc.demarre(); sc.chauffe();
+  const sc = new Scene($('.scene', s)), W = Math.ceil(LJ() / PX()), j = E.joueur || JOUEUR0; sc.ballonCol = ballonDe(j.ballon); sc.fete = j.fete; sc.prepare({ 2: 8, 3: 11 }[E.chv] || 3, distribue(dessinJoueur(), equipeDe(E), 'barca'), LJ(), HJ(), Math.max(206, HJ() * .32)); sc.demarre(); sc.chauffe();
   $('.logo', s).append(poseToile(peintLogo(Math.min(1, (W - 8) / 187)))); let tire = 0;
   const suite = () => va(E.joueur && E.joueur.nom ? 'terrain' : 'vestiaire', E.joueur && E.joueur.nom ? undefined : 'premier');
   $('.invite', s).addEventListener('click', async () => { if (tire++) { if (tire > 2) suite(); return; } $('.invite span', s).hidden = true; await attend(60); sc.joue(1, { z: 'HD' }, { elan: () => Son.joue('elan', .7), frappe: () => { Son.joue('frappe'); vibre(18); }, bien: () => Son.joue('but') }).then(suite); });
@@ -101,7 +101,8 @@ ECRANS.titre = s => {
 /* ---------- le terrain : la carte du chapitre ---------- */
 const NOEUDS = {
   1: [{ u: -.52, v: .86, ep: 1 }, { u: .5, v: .6, ep: 2 }, { u: -.56, v: .37, ep: 3 }, { u: 0, v: .07, finale: 1 }],
-  2: [{ u: -.55, v: .94, ep: 4 }, { u: .52, v: .785, ep: 5 }, { u: -.57, v: .62, ep: 6 }, { u: .56, v: .425, ep: 7 }, { u: -.62, v: .2, ep: 8 }, { u: 0, v: .06, finale: 1 }]
+  2: [{ u: -.55, v: .94, ep: 4 }, { u: .52, v: .785, ep: 5 }, { u: -.57, v: .62, ep: 6 }, { u: .56, v: .425, ep: 7 }, { u: -.62, v: .2, ep: 8 }, { u: 0, v: .06, finale: 1 }],
+  3: [{ u: -.55, v: .93, ep: 9 }, { u: .54, v: .73, ep: 10 }, { u: -.58, v: .5, ep: 11 }, { u: .58, v: .26, ep: 12 }, { u: 0, v: .06, finale: 1 }]
 };
 const COUL = { f: '#6cc067', m: '#4fb3e8', d: '#f79a4c', c: '#fbf3dc', l: '#e0412f', v: '#ffd23e' };
 /** 0 fermé, 1 ouvert, 2 gagné */
@@ -117,7 +118,7 @@ ECRANS.terrain = s => {
   const et = ch.pret ? N.map(n => etatNoeud(n, ch)) : N.map(() => 0); const deca = ch.pret && decrassageDispo(E); if (deca) { const d = document.createElement('button'); d.className = 'pan decra'; d.innerHTML = `${imgIcone('ballon', 1.4)}<span><b>Décrassage du jour</b><small>3 actions sur ce que tu as déjà vu</small></span><em>▶</em>`; $('.nav', s).before(d); d.addEventListener('click', () => { Son.joue('touche'); va('match', { ep: 0, c: 'deca' }); }); }
   const fragile = !deca && ch.pret && E.tirs > 0 && partieFragile(); if (fragile) { const d = document.createElement('button'); d.className = 'pan decra'; d.innerHTML = `${imgIcone('cadenas', 1.4)}<span><b>Copie ta sauvegarde</b><small>Ici, la partie s’efface quand tu fermes le navigateur</small></span><em>▶</em>`; $('.nav', s).before(d); d.addEventListener('click', () => envoie(exporte(E), 'Sauvegarde')); }
   c.prepare(LJ(), HJ(), h0 - 6, basse + 4 + (deca || fragile ? $('.decra', s).offsetHeight + 4 : 0), N, et, dessinJoueur(), ch.n, ch.boss || 'mur'); c.ballonCol = ballonDe(E.joueur.ballon); Son.ambiance('menu', .32);
-  if (!ch.pret) { c.rend(0); s.classList.add('bientot'); $('.noeuds', s).innerHTML = `<div class="pan chantier"><h2>Bientôt</h2><p>Les vidéos de ce chapitre sont déjà prêtes. Ses matchs arrivent.</p>${bouton('Revenir au chapitre 2', 'or', 'data-un')}</div>`; $('[data-un]', s).addEventListener('click', () => { Son.joue('touche'); E.chv = 2; garde(); va('terrain'); }); return { redim: 1 }; }
+  if (!ch.pret) { c.rend(0); s.classList.add('bientot'); $('.noeuds', s).innerHTML = `<div class="pan chantier"><h2>Bientôt</h2><p>Les vidéos de ce chapitre sont déjà prêtes. Ses matchs arrivent.</p>${bouton(`Revenir au chapitre ${PRETS.length}`, 'or', 'data-un')}</div>`; $('[data-un]', s).addEventListener('click', () => { Son.joue('touche'); E.chv = PRETS.length; garde(); va('terrain'); }); return { redim: 1 }; }
   c.courant = aFaire(ch); c.demarre(); const serre = N.length > 4;
   $('.noeuds', s).classList.toggle('serre', serre);
   $('.noeuds', s).innerHTML = N.map((n, i) => {
@@ -135,14 +136,16 @@ ECRANS.terrain = s => {
     if (!et[i]) { Son.joue('non'); bulle(n.finale ? `Gagne le match Moyen des ${['', '', '', 'trois', 'quatre', 'cinq'][ch.eps.length]} épisodes pour défier ${nomBoss(ch)}.` : n.ep === ch.eps[0] ? `Gagne le match Moyen de l’épisode ${n.ep - 1} pour ouvrir ce chapitre.` : `Gagne le match Moyen de l’épisode ${n.ep - 1} pour ouvrir celui-ci.`); return; }
     Son.joue('touche'); if (n.finale) va('finale', ch.n); else va('episode', n.ep);
   });
-  if (E.nouv < 3) setTimeout(() => { if (ecran && ecran.s === s) nouveautes_(); }, 500);
+  if (E.nouv < 4) setTimeout(() => { if (ecran && ecran.s === s) nouveautes_(); }, 500);
   else if (!E.ep[1].vu && !E.tirs) setTimeout(() => { if (ecran && ecran.s === s) bulle('Bienvenue sur le terrain. Touche l’épisode 1 pour commencer.', 5200, 'haute'); }, 700);
   return { ferme: () => c.arrete(), redim: 1 };
 };
-/** une seule fois, à la première ouverture après la mise à jour : ce qui a changé */
+/** une seule fois, à la première ouverture après la mise à jour : ce qui a changé depuis la version qu'il avait */
 async function nouveautes_() {
-  const v1 = E.nouv < 2; E.nouv = 3; garde(); Son.joue('ouvre'); const o = episodeOuvert(E, 4), k = Object.keys(ACTIONS).filter(k => ACTIONS[k].c !== 'fin').length;
-  const r = await dialogue('Du nouveau !', `<ul class="neufs">${v1 ? `<li>${imgIcone('terrain', 1.4)}<span><b>Le chapitre 2</b>${o ? 'Il est ouvert : flèche ▶ en haut du terrain.' : 'Il s’ouvre quand tu gagnes le Moyen de l’épisode 3.'}</span></li>` : ''}<li>${imgIcone('ballon', 1.4)}<span><b>${k} actions de match</b>Passes, arrêts, tacles, retournés. Et le score est vrai : un but encaissé, ça compte.</span></li><li>${imgIcone('fete', 1.4)}<span><b>${GESTES.length} fêtes de but</b>Du SIUUU au selfie. Certaines sont très dures à avoir.</span></li><li>${imgIcone('copain', 1.4)}<span><b>40 joueurs à recruter</b>Ils jouent avec toi : ils centrent, tu leur fais des passes.</span></li><li>${imgIcone('coupe', 1.4)}<span><b>De vraies finales</b>Un couloir, une coupe, des tirs au but, et la une du journal.</span></li></ul>`, [['Au vestiaire', 'nu', 1], ['C’est parti', 'or', 2]]);
+  const v = E.nouv, k = Object.keys(ACTIONS).filter(k => ACTIONS[k].c !== 'fin').length; E.nouv = 4; garde(); Son.joue('ouvre');
+  const li = (ic, t, d) => `<li>${imgIcone(ic, 1.4)}<span><b>${t}</b>${d}</span></li>`, chap = n => { const C = CHAPITRES[n - 1]; return li('terrain', `Le chapitre ${n}`, episodeOuvert(E, C.eps[0]) ? 'Il est ouvert : flèche ▶ en haut du terrain.' : `Il s’ouvre quand tu gagnes le Moyen de l’épisode ${C.eps[0] - 1}.`); };
+  const L = [...(v < 2 ? [chap(2)] : []), chap(3), ...(v < 3 ? [li('ballon', `${k} actions de match`, 'Passes, arrêts, tacles, retournés. Et le score est vrai : un but encaissé, ça compte.'), li('fete', `${GESTES.length} fêtes de but`, 'Du SIUUU au selfie. Certaines sont très dures à avoir.'), li('copain', `${RECRUES.filter(o => o.ok || o.prix).length} joueurs à recruter`, 'Ils jouent avec toi : ils centrent, tu leur fais des passes.'), li('coupe', 'De vraies finales', 'Un couloir, une coupe, des tirs au but, et la une du journal.')] : [li('ballon', '4 actions de plus', 'Le petit pont, la talonnade, le coup du foulard, la sortie aux poings.'), li('coupe', 'La finale de Syracuse', 'Archimède dans les buts, au pied de l’Etna. Et Roberto Baggio à recruter.'), li('fete', '4 fêtes de plus', 'Dont une avec une baignoire.')])];
+  const r = await dialogue('Du nouveau !', `<ul class="neufs">${L.join('')}</ul>`, [['Au vestiaire', 'nu', 1], ['C’est parti', 'or', 2]]);
   if (r === 1) { ongletVestiaire = 'fete'; va('vestiaire'); }
 }
 
@@ -205,4 +208,4 @@ ECRANS.video = (s, a) => {
 };
 /** la vidéo par-dessus un match ou un résultat, au bon passage. v : [épisode, seconde, partie] */
 function passage([ep, t, part = 0], sujet, retour = 'Revenir au match') { const d = document.createElement('div'); d.className = 'pardessus'; d.innerHTML = `<header class="haut"><div class="pan titre"><h1>${sujet}</h1><p>Épisode ${ep}${videosDe(ep).length > 1 ? `, partie ${part + 1}` : ''}, à ${duree(t)}</p></div></header><div class="defile"></div><div class="bas fixe">${bouton(retour, 'or grand', 'data-ret')}</div>`; const l = lecteur(ep, { depuis: t, part }), am = Son.veut; $('.defile', d).append(l.d); boite.append(d); l.lance(); return new Promise(ok => { const fin = () => { l.ferme(); d.remove(); if (am) Son.ambiance(am.n, am.v); ok(); }; $('[data-ret]', d).addEventListener('click', () => { Son.joue('touche'); fin(); }); d.fin = fin; }); }
-(window.LV = window.LV || []).push(3);
+(window.LV = window.LV || []).push(4);
