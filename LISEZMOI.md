@@ -1,6 +1,10 @@
 # Lucarne
 
-Le jeu de révision de maths de seconde où chaque question est un tir au but. Saison 1 : les chapitres 1 (arithmétique) et 2 (nombres réels et intervalles) sont jouables en entier.
+Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique) et 2 (nombres réels et intervalles) sont jouables en entier.
+
+La bonne réponse décide toujours de l'action. Il y a vingt actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre.
+
+Les joueurs et les clubs cités existent, les matchs sont imaginaires. Tout est dessiné en pixels : pas de logo, pas de photo, pas de statistique.
 
 ## L'installer sur le téléphone
 
@@ -21,7 +25,8 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 
 - `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` : celles du chapitre 2, avec les copies, les fiches et les repères des vidéos.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
-- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/objets.js` : la collection du vestiaire.
+- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.
+- `js/actions.js` : les vingt actions de match. `js/fetes.js` : les célébrations. `js/finale.js` : le couloir, la remise de la coupe, la une du journal.
 - `js/pixel.js`, `js/joueurs.js`, `js/stades.js`, `js/decor.js`, `js/scene.js`, `js/terrain.js` : tout ce qui est dessiné.
 - `js/jeu.js`, `js/match.js`, `js/coach.js`, `js/depart.js` : les écrans.
 

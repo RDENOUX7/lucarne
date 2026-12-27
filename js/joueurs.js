@@ -63,6 +63,8 @@ const ACC = {
   lunettes: (u, v, d, c) => { const a = Math.abs(u); if (d) return Math.abs(v + .25) < .4 && a < 4.1 ? rampe(c)[1] : 0; if (a > 3.1 && a < 4.2 && Math.abs(v - .05) < .36) return rampe(c)[1]; const q = Math.max(Math.abs(a - 1.66) / 1.52, Math.abs(v - .12) / 1.06) + Math.min(Math.abs(a - 1.66) / 1.52, Math.abs(v - .12) / 1.06) * .22; if (q < 1.12 && q > .84) return rampe(c)[v < -.5 ? 3 : 2]; if (q <= .84) return -1; if (a < .4 && Math.abs(v + .15) < .3) return rampe(c)[2]; return 0; },
   soleil: (u, v, d, c) => { const a = Math.abs(u); if (d) return a > 3.6 && a < 4.2 && Math.abs(v + .1) < .3 ? K('#15161f') : 0; if (a > 3 && a < 4.1 && Math.abs(v + .3) < .26) return K('#15161f'); const q = Math.max(Math.abs(a - 1.66) / 1.5, Math.abs(v - .1 - (a - 1.66) * .06) / .98); if (q < 1 && !(v > .7 && Math.abs(a - 1.66) > 1.15)) return Math.abs((u > 0 ? u - 1.4 : u + 1.9) + v * .8) < .22 && v < .4 ? melange(c, '#ffffff', .65) : v > .35 ? melange('#15161f', c, .55) : melange('#15161f', c, .22); if (a < .4 && Math.abs(v + .3) < .24) return K('#15161f'); return 0; },
   masque: (u, v, d, c) => { const a = Math.abs(u); if (d) return Math.abs(v + .6) < .34 && a < 4 || (Math.abs(v - 1.1) < .28 && a < 3.9) ? rampe(c, 'm')[1] : 0; if (((a - 1.62) / 1.02) ** 2 + ((v - .15) / .74) ** 2 < 1) return 0; if (v > -1.75 + .06 * a * a && v < 1.75 - .1 * a + (a < .9 ? .35 : 0) && a < 3.72) return tonB(rampe(c, 'm'), dome(u, v, 0, 0, 4.6, 4.6) + (Math.abs(v + 1.25) < .2 ? .25 : 0)); if (a >= 3.72 && a < 4.1 && Math.abs(v + .5) < .3) return rampe(c, 'm')[1]; return 0; },
+  heros: (u, v, d, c, c2) => { const a = Math.abs(u); if (d) return Math.abs(v + .3) < .55 && a < 4.1 ? rampe(c)[1] : 0; if (a > .95 && a < 2.4 && Math.abs(v - .12 + (a - 1.62) * .16) < .62 - .16 * (a - 1.62) ** 2) return K('#ffffff'); if (v > -2.7 + (a < 1.4 ? (1.4 - a) * .5 : 0) - (a > 2.6 ? (a - 2.6) * .75 : 0) && v < 1.5 - (a < 1.1 ? (1.1 - a) * .7 : 0) - (a > 2.6 ? (a - 2.6) * .4 : 0) && a < 4.1) return (a > 2.5 && Math.abs(v + .6 + (a - 2.5) * .5) < .28) || (a < .28 && v < -.9) ? rampe(c2 || '#ffd23e')[2] : tonB(rampe(c), dome(u, v, 0, -.4, 4.5, 5)); return 0; },
+  maindevant: (u, v, d, c) => { if (d) return 0; const a = Math.abs(u), w = 3.75 - .12 * (v - 1) ** 2; if (v < .95 + .05 * u * u || v > 3.95 - .06 * u * u || a > w) return 0; const r = rampe(c, 'p'); return tri((v - .95) * .5 + .02) < .1 ? r[0] : ton(r, .72 - u * .07 - (tri((v - .95) * .5) < .3 ? .22 : 0)); },
   casque: (u, v, d, c) => { const a = Math.abs(u), l = dome(u, v, u > 0 ? 4.55 : -4.55, .45, 1.15, 1.85); if (l > -1) return tonB(rampe(c, 'm'), l + (Math.hypot(a - 4.6, v - .45) < .5 ? .3 : 0)); const r = Math.hypot(u, v + .7); if (v < -.6 && r > 5.05 && r < 5.95) return tonB(rampe(c, 'm'), .5 + (r > 5.6 ? .35 : 0) - u * .06); return 0; },
   couronne: (u, v, d, c) => { const b = v + .05 * u * u; if (Math.abs(u) > 3.75) return 0; if (b > -4.45 && b < -3.3) return Math.abs(b + 3.9) < .34 && tri(u * .5 + .5) > .72 ? K(['#e0412f', '#4fb3e8', '#6cc067'][Math.abs(Math.round(u / 2)) % 3]) : tonB(rampe('#f5c02e', 'm'), .62 - u * .1 + (b < -4.1 ? .25 : b > -3.6 ? -.3 : 0)); if (b <= -4.45 && b > -4.45 - 2.2 * tri(u * .4 + .5)) return tonB(rampe('#f5c02e', 'm'), .66 - u * .1); if (tri(u * .4 + .5) > .86 && Math.abs(b + 6.7) < .42) return K('#fff6cf'); return 0; },
   peinture: (u, v, d, c, c2) => { const a = Math.abs(u); if (d || a < 1.75 || a > 3.35 - Math.max(0, v - 1.6) * .3) return 0; return v > 1.2 && v < 1.66 ? K(c) : v > 1.9 && v < 2.36 ? K(c2 || '#fffdf2') : 0; },
@@ -76,13 +78,15 @@ const ACC = {
 /** demi-largeur du visage à la hauteur v */
 const joue = v => { if (v < -.4) { const q = 1 - ((v + .9) / 4.25) ** 2; return q <= 0 ? 0 : 3.8 * Math.sqrt(q); } const t = (v + .4) / 5.25; return t >= 1 ? 0 : 3.74 * (1 - t ** 2.7) ** .53; };
 const NOIR = '#20182a';
+/** ce qui suit le visage quand la tête tourne (le reste suit le crâne) */
+const VISIERE = { lunettes: 1, soleil: 1, masque: 1, peinture: 1, heros: 1, maindevant: .8 };
 function couleurTete(u, v, X, Y, T) {
-  const { d, rp, rc, coupe, hum, barbe, accs, ca, sa, k } = T, B4 = (BAYER[(Y & 3) * 4 + (X & 3)] + .5) / 16; let verre = 0;
-  for (const a of accs) { const c = ACC[a.id](u, v, d, a.c, a.c2); if (c === -1) verre = a.v || '#8fd0ee'; else if (c) return c; }
+  const { d, rp, rc, coupe, hum, barbe, accs, ca, sa, k, tour } = T, B4 = (BAYER[(Y & 3) * 4 + (X & 3)] + .5) / 16, u0 = u, dt = d ? 0 : tour * 1.35; let verre = 0;
+  for (const a of accs) { const c = ACC[a.id](u - dt * (VISIERE[a.id] || .35), v, d, a.c, a.c2); if (c === -1) verre = a.v || '#8fd0ee'; else if (c) return c; }
   const cache = T.coiffant && v < -2.2; // les cheveux qui dépasseraient d'un chapeau
   const lum = (x, y, z) => (x * ca - y * sa) * LX + (x * sa + y * ca) * LY + z * LZ;
   // cheveux
-  let h = cache ? 0 : coupe(u, v, d);
+  let h = cache ? 0 : coupe(u - dt * .35, v, d);
   let rase = 0; if (h && h[1] < 1) { rase = Math.min(4, Math.floor(h[1] * 4 + B4)) / 4 * .86; h = 0; }
   if (h) {
     if (h[0] === 9) return K('#f6c945'); if (h[0] === 8) return K(T.lien);
@@ -90,17 +94,19 @@ function couleurTete(u, v, X, Y, T) {
     const m = Math.hypot((u + 1.7) / 1.9, (v + 4.4) / .8); if (m < 1 && h[1] === 1 && k > 1.5) l += .3 * (1 - m); return tonB(rc, l);
   }
   // oreilles
-  const w = joue(v), a = Math.abs(u);
-  if (a > w - .1 && ((a - 3.95) / .82) ** 2 + ((v - .35) / 1.25) ** 2 < 1 && !T.long) return Math.hypot(a - 4.05, v - .4) < .42 && k > 1.6 ? rp[0] : u > 0 ? rp[1] : rp[2];
+  const w = joue(v); let a = Math.abs(u);
+  if (a > w - .1 && ((a - 3.95) / .82) ** 2 + ((v - .35) / 1.25) ** 2 < 1 && !T.long && !(tour && u * tour > 0)) return Math.hypot(a - 4.05, v - .4) < .42 && k > 1.6 ? rp[0] : u > 0 ? rp[1] : rp[2];
   if (w <= 0 || a > w || v < -5.15) return 0;
   // la peau du visage, en volume
   const nx = u / Math.max(.6, w) * .95, ny = v < -.9 ? (v + .9) / 4.6 : (v + .6) / 5.4 * .78, nz = Math.sqrt(Math.max(.05, 1 - nx * nx - ny * ny)); let l = lum(nx, ny, nz) + .1;
   if (rase && v < (d ? 9 : 1) && a <= w) return melange(ton(rp, l), ton(rc, l), rase);
   if (d) return ton(rp, v > 2.6 ? l - .22 : l);
-  if (!cache && v < 1) { const o = coupe(u - .28, v - .62, d); if (o && o[1] === 1) l -= .26; }
-  let c;
+  if (!cache && v < 1) { const o = coupe(u - dt * .35 - .28, v - .62, d); if (o && o[1] === 1) l -= .26; }
+  if (dt) { u = (u - dt) / (u * tour > dt * tour ? .86 : 1.06); a = Math.abs(u); if (tour && Math.hypot((u0 + tour * 3.1) / .78, (v - .3) / 1.2) < 1 && !T.long) return Math.hypot(u0 + tour * 3.05, v - .35) < .42 && k > 1.6 ? rp[0] : rp[1]; }
+  let c; const clos = T.yeux === 'clos' || (T.yeux === 'clin' && u > 0);
   const e = a - 1.62, oeil = v - .12;
-  if (k < 1.5) { if (Math.abs(e) < .66 && oeil > -.75 && oeil < .85) return K(NOIR); }
+  if (clos) { if (Math.abs(e) < 1.02 && Math.abs(oeil - .16 + .3 * e * e) < (k < 1.5 ? .34 : .2)) return melange(NOIR, rp[0], .1); }
+  else if (k < 1.5) { if (Math.abs(e) < .66 && oeil > -.75 && oeil < .85) return K(NOIR); }
   else {
     if (oeil > -.92 && oeil < .72 && Math.abs(e) < 1.12) {
       const p = e * (1), haut = -.62 + .34 * p * p + (p > 0 ? -.04 : .08), bas = .56 - .42 * p * p;
@@ -109,11 +115,15 @@ function couleurTete(u, v, X, Y, T) {
     }
   }
   // sourcils
-  const inc = hum === 'mechant' ? -.55 : hum === 'content' ? .12 : .06, sv = -1.42 + inc * (a - 1.6) - (hum === 'content' ? .18 : 0) - .1 * (1 - e * e);
+  const inc = hum === 'mechant' ? -.55 : hum === 'content' || hum === 'crie' ? .12 : .06, sv = -1.42 + inc * (a - 1.6) - (hum === 'content' ? .18 : hum === 'crie' ? .42 : hum === 'fier' && u > 0 ? .5 : 0) - .1 * (1 - e * e);
   if (a > .62 && a < 2.85 && Math.abs(v - sv) < (k < 1.5 ? .5 : .32 - (a > 2.3 ? .1 : 0))) return T.sourcil;
   // bouche
   const by = v - 2.92;
-  if (hum === 'content') { const ht = -.42 - .07 * u * u, ba = .66 - .4 * u * u; if (a < 1.72 && by > ht - .2 && by < ba) return by < ht + .1 ? melange(rp[0], NOIR, .4) : by > ba - .3 ? melange(rp[1], '#c04a42', .5) : K('#fffdf6'); if (k > 3 && Math.abs(a - 1.98) < .2 && Math.abs(by + .62) < .4) return rp[1]; }
+  if (hum === 'crie') { const q = (u / 1.5) ** 2 + ((by - .12) / 1.12) ** 2; if (q < 1) return by < -.42 ? K('#fffdf6') : by > .5 ? K('#d8605a') : K('#5a1822'); if (q < 1.35) return melange(rp[0], NOIR, .35); }
+  else if (hum === 'langue') { if (a < 1.6 && by > -.35 && by < .1) return melange(rp[0], NOIR, .45); if (a < .82 && by >= .1 && by < 1.5 - .5 * a * a) return Math.abs(u) < .14 ? K('#c0424a') : K('#ea7a7a'); }
+  else if (hum === 'bisou') { if (Math.hypot(u / .72, (by - .05) / .62) < 1) return by < -.02 ? melange(rp[1], '#b8463f', .5) : melange(rp[2], '#c8524a', .5); }
+  else if (hum === 'fier') { if (a < 1.5 && Math.abs(by + .16 * u - .02) < (k < 1.5 ? .42 : .17)) return melange(rp[0], NOIR, .3); if (k > 1.5 && a < 1 && by + .16 * u > .12 && by + .16 * u < .5) return melange(rp[2], '#b8463f', .32); }
+  else if (hum === 'content') { const ht = -.42 - .07 * u * u, ba = .66 - .4 * u * u; if (a < 1.72 && by > ht - .2 && by < ba) return by < ht + .1 ? melange(rp[0], NOIR, .4) : by > ba - .3 ? melange(rp[1], '#c04a42', .5) : K('#fffdf6'); if (k > 3 && Math.abs(a - 1.98) < .2 && Math.abs(by + .62) < .4) return rp[1]; }
   else { const cb = hum === 'mechant' ? .11 * u * u - .06 : -.05 * u * u; if (a < 1.35 && Math.abs(by - cb + .02) < (k < 1.5 ? .42 : .17)) return melange(rp[0], NOIR, .3); if (k > 1.5 && a < 1.02 && by - cb > .12 && by - cb < .52) return melange(rp[2], '#b8463f', .32); }
   // barbe et moustache
   if (barbe) { const b = barbe.c, rb = rampe(b, 'c');
@@ -299,6 +309,7 @@ function figure(o) {
     }
     if (o.toge) return;
     if (!dos) { // l'écusson et le sponsor maison
+      if (o.message) { const L = o.message, po = { ...CH35, ...AL, '?': ['110', '001', '010', '000', '010'], '!': ['1', '1', '1', '0', '1'] }, gr = L.every(m => largeurEn(m, L57P) <= 10.8 * k) && k >= 3.4, P_ = gr ? L57P : po, hl = gr ? 9 : 6; L.forEach((m, i) => { const c = loc(cou, 0, -7.6); ecrisFin(B, m, Math.round(c[0] - largeurEn(m, P_) / 2), Math.round(c[1] + (i - L.length / 2) * hl), 1, cNum, P_, 1); }); return; }
       const c = loc(cou, 3.35, -4.3), ce = t.ecusson || (clairC1 ? '#e0412f' : '#ffd23e'); if (t.ecusson !== false) { const R = fin ? 1.05 : .8; for (let Y = Math.floor(c[1] - 1.3 * k); Y <= c[1] + 1.4 * k; Y++) for (let X = Math.floor(c[0] - 1.2 * k); X <= c[0] + 1.2 * k; X++) { const a = (X + .5 - c[0]) / k, b = (Y + .5 - c[1]) / k; if (Math.abs(a) < R - Math.max(0, b) * .62 && b > -R && b < R * 1.25) { const i = Y * BW + X; if (D[i]) D[i] = fin && Math.hypot(a, b + .05) < .42 ? K('#fffdf2') : fin && Math.abs(Math.abs(a) - R + Math.max(0, b) * .62) < .22 ? K(plusSombre(ce, .4)) : K(ce); } } }
       if (fin && droit && t.sponsor !== false) { const m = 'LUCARNE', la = largeurEn(m, L57), c = loc(cou, 0, -7); if (la <= 9.4 * k) ecrisFin(B, m, Math.round(c[0] - la / 2), Math.round(c[1] - 3), 1, cNum, L57, 1); }
     }
@@ -320,7 +331,9 @@ function figure(o) {
   const main = (c, m, sg) => {
     const dx = m[0] - c[0], dy = m[1] - c[1], dl = Math.hypot(dx, dy) || 1, d = [dx / dl, dy / dl], n = [-d[1], d[0]], en = (a, b) => [m[0] + (d[0] * a + n[0] * b) * k, m[1] + (d[1] * a + n[1] * b) * k];
     if (rg) { const r2 = rampe(o.gants2 || '#20202c'); tube(en(-2.4, 0), en(-1.1, 0), () => 1.95, (q, lat, l) => ton(r2, l), { p0: 1, p1: 1, R: 2.6 }); tube(en(.1, 1.5 * sg), en(1.4, 2.5 * sg), () => .82, (q, lat, l) => tonB(rg, l), { R: 1.2 }); tube(en(-.7, 0), en(2, 0), q => 1.95 + .3 * q, (q, lat, l) => q > .5 && fin && Math.abs(tri(lat * 1.1 + .5) - 1) < .16 ? rg[1] : q < .32 && Math.abs(lat) < .7 ? ton(r2, l + .2) : tonB(rg, l), { R: 2.9 }); return; }
-    if (J.doigt && sg > 0) { tube(en(-.4, 0), en(.6, 0), () => 1.2, (q, lat, l) => ton(rp, l), { R: 2 }); tube(en(.4, 0), en(2.7, .1), () => .5, (q, lat, l) => ton(rp, l + .1), { R: 1 }); return; }
+    if (J.trois && sg * J.trois > 0) { tube(en(-.4, 0), en(.6, 0), () => 1.25, (q, lat, l) => ton(rp, l), { R: 2 }); for (const i of [-1, 0, 1]) tube(en(.5, i * .8), en(2.7 - Math.abs(i) * .25, i * 1.15), () => .42, (q, lat, l) => ton(rp, l + .08), { R: 1 }); return; }
+    if (J.el && (J.el === 2 || J.el * sg > 0)) { tube(en(-.4, 0), en(.6, 0), () => 1.2, (q, lat, l) => ton(rp, l), { R: 2 }); tube(en(.4, -.3 * sg), en(2.8, -.3 * sg), () => .46, (q, lat, l) => ton(rp, l + .1), { R: 1 }); const pc = J.pouce || 1; tube(en(.1, .6 * sg * pc), en(.3, 2.5 * sg * pc), () => .46, (q, lat, l) => ton(rp, l + .05), { R: 1 }); return; }
+    if (J.doigt && (J.doigt === 2 || J.doigt * sg > 0)) { tube(en(-.4, 0), en(.6, 0), () => 1.2, (q, lat, l) => ton(rp, l), { R: 2 }); tube(en(.4, 0), en(2.7, .1), () => .5, (q, lat, l) => ton(rp, l + .1), { R: 1 }); return; }
     tube(en(-.1, .7 * sg), en(1, 1.5 * sg), () => .56, (q, lat, l) => ton(rp, l), { R: 1 });
     tube(en(-.6, 0), en(1.5, 0), q => 1.2 + .22 * Math.sin(Math.PI * q), (q, lat, l) => ton(rp, l + (fin && q > .55 && Math.abs(tri(lat * 1.4) - .5) < .1 ? -.35 : 0)), { R: 2 });
     if (J.micro && sg > 0) { tube(en(.2, 1.4), en(.6, -2.4), () => .5, (q, lat, l) => rampe('#2a2f3d', 'm')[l > .5 ? 3 : 1], { R: 1 }); boule(en(.7, -3.1), 1.15, (q, lat, l) => tonB(rampe('#aab4c2', 'm'), l), {}); }
@@ -341,7 +354,7 @@ function figure(o) {
 
   /* ---- tête ---- */
   const cen = P(J.tete), q0 = o.coiffe || {}, style = COUPE[q0.s] ? q0.s : 'court', cch = q0.c || '#23191a', accs = (o.accs || []).filter(a => a && ACC[a.id]);
-  const T = { d: dos, rp, rc: rampe(cch, 'c'), coupe: COUPE[style], long: style === 'long' || style === 'locks', hum: o.humeur, barbe: o.barbe, accs, coiffant: accs.some(a => ['casquette', 'envers', 'bonnet', 'turban', 'viking'].includes(a.id)), ca: Math.cos(ang), sa: Math.sin(ang), k, lien: o.lien || '#e0412f', iris: o.iris || (lumi(cch) > .5 ? '#3b6a8f' : '#3a2218'), sourcil: ['rase', 'aucun', 'couronne'].includes(style) && !o.barbe ? melange(rp[0], NOIR, .35) : lumi(cch) > .7 ? melange(cch, rp[0], .45) : rampe(['ciel', 'rouge'].some(n => CHEVEUX[n] === cch) || q0.fantaisie ? '#3a2a24' : cch, 'c')[1] };
+  const T = { d: dos, rp, rc: rampe(cch, 'c'), coupe: COUPE[style], long: style === 'long' || style === 'locks', hum: o.humeur, tour: o.tour || 0, yeux: o.yeux || '', barbe: o.barbe, accs, coiffant: accs.some(a => ['casquette', 'envers', 'bonnet', 'turban', 'viking'].includes(a.id)), ca: Math.cos(ang), sa: Math.sin(ang), k, lien: o.lien || '#e0412f', iris: o.iris || (lumi(cch) > .5 ? '#3b6a8f' : '#3a2218'), sourcil: ['rase', 'aucun', 'couronne'].includes(style) && !o.barbe ? melange(rp[0], NOIR, .35) : lumi(cch) > .7 ? melange(cch, rp[0], .45) : rampe(['ciel', 'rouge'].some(n => CHEVEUX[n] === cch) || q0.fantaisie ? '#3a2a24' : cch, 'c')[1] };
   const cou_ = () => tube(loc(cou, 0, -.9), mel(cou, cen, .72), () => 1.98 * Math.sqrt(carr), (q, lat, l) => ton(rp, l - (q > .3 ? .34 : .12)), { R: 2.6, net: 1 });
   const tete = () => {
     const cx = Math.round(cen[0] * 2) / 2, cy = Math.round(cen[1] * 2) / 2, kt = k * TETE, R = 10.6 * kt, ca = Math.cos(-ang), sa = Math.sin(-ang), sil = new Map();
@@ -374,4 +387,4 @@ const GARDIENS = {
   euclide: { nom: 'Euclide', s: 1.04, peau: 1, coiffe: { s: 'couronne', c: '#ece6d6' }, accs: [{ id: 'lauriers' }], barbe: { t: 'pleine', c: '#f4efe2' }, barbeLongue: 1, gants: '#e0a43a', gants2: '#8a5a34', toge: 1, tenue: { c1: '#f7f1de', c2: '#e0a43a', short: '#f7f1de', bas: '#e6b48a', pieds: '#8a5a34' } },
   pythagore: { nom: 'Pythagore', s: 1.08, peau: 1, carrure: 1.05, humeur: 'mechant', coiffe: { s: 'mulet', c: '#5a4a40' }, accs: [{ id: 'turban', c: '#fbf6e6' }], barbe: { t: 'pleine', c: '#5f4d42' }, barbeLongue: 2, gants: '#7a3fa0', gants2: '#e0a43a', toge: 1, tenue: { c1: '#f3ecd6', c2: '#7a3fa0', short: '#f3ecd6', bas: '#e6b48a', pieds: '#6b4423' } }
 };
-(window.LV = window.LV || []).push(2);
+(window.LV = window.LV || []).push(3);

@@ -87,4 +87,4 @@ function vignetteStade(niv, kit, w = 46, h = 44) {
   if (Z.neige) for (let i = 0; i < 30; i++) B.rect(g() * w, g() * h, 1, 1, '#ffffff'); if (Z.pluie) for (let i = 0; i < 26; i++) { const x = g() * w, yy = g() * h; B.seg(x, yy, x - 1, yy + 3, '#dcebf5', .6, 1); }
   return B;
 }
-(window.LV = window.LV || []).push(2);
+(window.LV = window.LV || []).push(3);

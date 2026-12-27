@@ -7,8 +7,8 @@
 'use strict';
 
 const CHAPITRES = [
-  { n: 1, titre: 'Arithmétique', stat: 'ARI', pret: true, eps: [1, 2, 3], fin: 'x', cop: 'F', boss: 'euclide', lieu: 'Alexandrie', stade: 5, stades: { f: 1, m: 2, d: 3, l: 4 }, lieux: { f: 'Le city', m: 'Le municipal', d: 'Le grand stade', l: 'Le chaudron' }, mot: 'Dix tirs sur les trois épisodes, de plus en plus durs. Il faut 8 buts. En face, Euclide : il écrivait déjà sur les diviseurs il y a 2 300 ans.' },
-  { n: 2, titre: 'Réels et intervalles', stat: 'INT', pret: true, eps: [4, 5, 6, 7, 8], fin: 'y', cop: 'G', boss: 'pythagore', lieu: 'Crotone', stade: 10, stades: { f: 6, m: 7, d: 8, l: 9 }, lieux: { f: 'Le city, la nuit', m: 'Le municipal, sous la pluie', d: 'Le grand stade, sous la neige', l: 'Le chaudron en feu' }, mot: 'Dix tirs, deux par épisode, puis de plus en plus durs. Il faut 8 buts. En face, Pythagore : pour ses disciples, tout nombre était une fraction. Toi, tu connais √2.' },
+  { n: 1, titre: 'Arithmétique', stat: 'ARI', pret: true, eps: [1, 2, 3], fin: 'x', cop: 'F', boss: 'euclide', lieu: 'Alexandrie', stade: 5, stades: { f: 1, m: 2, d: 3, l: 4 }, lieux: { f: 'Le city', m: 'Le municipal', d: 'Le grand stade', l: 'Le chaudron' }, mot: 'Dix actions sur les trois épisodes, et deux buts de retard au coup d’envoi. Euclide écrivait déjà sur les diviseurs il y a 2 300 ans.' },
+  { n: 2, titre: 'Réels et intervalles', stat: 'INT', pret: true, eps: [4, 5, 6, 7, 8], fin: 'y', cop: 'G', boss: 'pythagore', lieu: 'Crotone', stade: 10, stades: { f: 6, m: 7, d: 8, l: 9 }, lieux: { f: 'Le city, la nuit', m: 'Le municipal, sous la pluie', d: 'Le grand stade, sous la neige', l: 'Le chaudron en feu' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. Pour les disciples de Pythagore, tout nombre était une fraction. Toi, tu connais √2.' },
   { n: 3, titre: 'Puissances, racines et fractions', stat: 'PUI' },
   { n: 4, titre: 'Calcul littéral', stat: 'LIT' },
   { n: 5, titre: 'Équations', stat: 'EQU' },
@@ -578,4 +578,4 @@ const REPERES = {
 };
 
 if (typeof module !== 'undefined') module.exports = { CHAPITRES, NIVEAUX, FINALE, EPISODES, Q, COPIES, FICHES, REPERES };
-(window.LV = window.LV || []).push(2);
+(window.LV = window.LV || []).push(3);

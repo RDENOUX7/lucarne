@@ -173,4 +173,4 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
   const image = (idx, exc) => { const b = B.copie(); if (tr.length) { poseTribunes(b, idx, exc); { const e = b.e, i0 = yb * e * b.W; b.d.set(B.d.subarray(i0, Math.min(b.H, (yb + 8) * e) * b.W), i0); } } if (B.avant) B.avant(b); pubs(b); return b; };
   return { niv, W, H, yg, yb, image, S };
 }
-(window.LV = window.LV || []).push(2);
+(window.LV = window.LV || []).push(3);

@@ -23,6 +23,8 @@ const ICONES = {
   chaussure: ['.KKKK...........', '.KRRRKK.........', '.KRRRRRK........', '.KRRRRRRKKK.....', '.KRRRWRRRRRKK...', '.KRRWRRWRRRRRK..', 'KRRRRRWRRWRRRRK.', 'KRRRRRRRWRRRRRRK', 'KrrrrrrrrrrrrrrK', 'KWWWWWWWWWWWWWWK', '.KKWKKKWKKKWKKK.', '..KKK.KKK.KKK...'],
   visage: ['...KKKKKKK...', '..KOOOOOOOK..', '.KOOOOOOOOOK.', '.KOOOOOOOOOK.', '.KOMMMMMMMOK.', 'KKMMMMMMMMMKK', 'KMMKMMMMKMMMK', '.KMKMMMMKMMK.', '.KMMMMMMMMMK.', '.KMMMKKKMMMK.', '..KMMMMMMMK..', '...KKKKKKK...'],
   fete: ['..K......K...', '.KYK.KK.KRK..', '..K.KBBK.K...', '.....KK......', '...KKKKKK.K..', '.KKRRRRRRKKYK', '..KWRRRRRK.K.', '...KRWRRRK...', '...KRRWRRK...', '....KRRWRK...', '....KRRRWK...', '.....KRRRK...', '......KKK....'],
+  bouclier: ['KKKKKKKKKKKK', 'KBBBBBBbbbbK', 'KBWWWWWWWWbK', 'KBWBBBBbbWbK', 'KBWBBBBbbWbK', 'KBWBBBBbbWbK', 'KBWWBBBbWWbK', '.KBWWBbWWbK.', '..KBWWWWbK..', '...KBWWbK...', '....KBbK....', '.....KK.....'],
+  gant: ['...KKKKKK...', '..KWKWKWKK..', '..KWKWKWKWK.', '..KWKWKWKWK.', 'KKKWWWWWWWK.', 'KWKWWWWWWWK.', 'KWWWBBBBWWK.', '.KWWBBBBWWK.', '.KWWWWWWWK..', '..KWWWWWWK..', '..KRRRRRRK..', '..KKKKKKKK..'],
   copain: ['...KKKK......', '..KooooK.....', '..KoMMMK.KKKK', '..KMKMKK.KWWK', '..KMMMMK.KKKK', '...KMMK..KWWK', '.KKBBBBKKMKKK', 'KBBBBBBBBMK..', 'KBKBBBBKKK...', 'KMKBBBBK.....', '.KKBBBBK.....', '..KNNNNK.....', '..KNKKNK.....', '..KKK.KKK....']
 };
 const _ic = {};
@@ -97,26 +99,26 @@ class Carte {
 /* ---------- trophées, 26 x 26 ---------- */
 const TROPHEES = [
   { id: 'debut', nom: 'Coup d’envoi', t: 'Termine ton premier match.' },
-  { id: 'cinq', nom: 'Sans-faute', t: 'Marque les 5 tirs au niveau Moyen ou plus.' },
-  { id: 'remontada', nom: 'Remontada', t: 'Rate ton premier tir, et gagne quand même le match.' },
+  { id: 'cinq', nom: 'Sans-faute', t: 'Réussis les 5 actions au niveau Moyen ou plus.' },
+  { id: 'remontada', nom: 'Remontada', t: 'Rate ta première action, et gagne quand même le match.' },
   { id: 'tetu', nom: 'Têtu', t: 'Perds un match, puis reviens le gagner.' },
   { id: 'aveugle', nom: 'Sans filet', t: 'Gagne un match Difficile sans demander d’indice.' },
-  { id: 'serie', nom: 'Série de 15', t: 'Marque 15 buts d’affilée.' },
+  { id: 'serie', nom: 'Série de 15', t: 'Réussis 15 actions d’affilée.' },
   { id: 'elephant', nom: 'Mémoire d’éléphant', t: 'Réussis 3 sur 3 à cinq décrassages.' },
   { id: 'jours', nom: 'Toujours là', t: 'Joue 5 jours différents.' },
   { id: 'stylo', nom: 'Stylo rouge', t: 'Fais valider ta première copie.' },
   { id: 'cqfd', nom: 'CQFD', t: 'Fais valider la copie de démonstration de l’épisode 2.' },
   { id: 'mur', nom: 'Le Mur est tombé', t: 'Gagne un match au niveau Légende.' },
-  { id: 'lucarne', nom: 'Pleine lucarne', t: 'Marque les 5 tirs au niveau Légende.' },
+  { id: 'lucarne', nom: 'Pleine lucarne', t: 'Réussis les 5 actions au niveau Légende.' },
   { id: 'euclide', nom: 'Euclide battu', t: 'Gagne la finale à Alexandrie.' },
   { id: 'platine', nom: 'Platine', t: 'Termine le chapitre 1 à 100 %.' },
   // deuxième étagère
-  { id: 'cent', nom: 'Centenaire', t: 'Marque 100 buts en tout.' },
-  { id: 'serieb', nom: 'Série de 25', t: 'Marque 25 buts d’affilée.' },
+  { id: 'cent', nom: 'Centenaire', t: 'Réussis 100 actions en tout.' },
+  { id: 'serieb', nom: 'Série de 25', t: 'Réussis 25 actions d’affilée.' },
   { id: 'fidele', nom: 'Pilier du club', t: 'Joue 15 jours différents.' },
   { id: 'meteo', nom: 'Tout-terrain', t: 'Gagne un match de nuit, un sous la pluie et un sous la neige.' },
   { id: 'legendes', nom: 'Trois légendes', t: 'Gagne le niveau Légende de trois épisodes.' },
-  { id: 'dixdix', nom: 'Dix sur dix', t: 'Marque les 10 tirs d’une finale.' },
+  { id: 'dixdix', nom: 'Dix sur dix', t: 'Réussis les 10 actions d’une finale.' },
   { id: 'plume', nom: 'Belle plume', t: 'Fais valider cinq copies.' },
   { id: 'sherlock', nom: 'Sherlock', t: 'Fais valider la copie de l’épisode 5, celle de l’enquête √2.' },
   { id: 'dandy', nom: 'Dandy', t: 'Réunis 25 objets au vestiaire.' },
@@ -124,7 +126,22 @@ const TROPHEES = [
   { id: 'collection', nom: 'Collectionneur', t: 'Réunis 60 objets au vestiaire.' },
   { id: 'forteresse', nom: 'Roi de la neige', t: 'Gagne les cinq matchs Difficile du chapitre 2.' },
   { id: 'pythagore', nom: 'Pythagore battu', t: 'Gagne la finale à Crotone.' },
-  { id: 'platineb', nom: 'Double platine', t: 'Termine le chapitre 2 à 100 %.' }
+  { id: 'platineb', nom: 'Double platine', t: 'Termine le chapitre 2 à 100 %.' },
+  // troisième étagère
+  { id: 'passeur', nom: 'Passeur décisif', t: 'Réussis 10 passes décisives.' },
+  { id: 'mains', nom: 'Mains fermes', t: 'Fais 15 arrêts.' },
+  { id: 'verrou', nom: 'Le verrou', t: 'Gagne 3 matchs sans prendre de but.' },
+  { id: 'acrobate', nom: 'Acrobate', t: 'Marque un but sur un retourné.' },
+  { id: 'metronome', nom: 'Métronome', t: 'Réussis 25 gestes parfaits.' },
+  { id: 'invincible', nom: 'Invincible', t: 'Gagne 5 matchs d’affilée.' },
+  { id: 'tour', nom: 'Tour d’Europe', t: 'Bats 6 équipes différentes.' },
+  { id: 'monde', nom: 'Tour du monde', t: 'Bats toutes les équipes au moins une fois.' },
+  { id: 'sangfroid', nom: 'Sang-froid', t: 'Gagne une finale aux tirs au but.' },
+  { id: 'revanche', nom: 'La revanche', t: 'Perds une finale, puis reviens la gagner.' },
+  { id: 'coupes', nom: 'Deux coupes', t: 'Gagne les finales des chapitres 1 et 2.' },
+  { id: 'galactique', nom: 'Galactique', t: 'Recrute 10 joueurs.' },
+  { id: 'fetard', nom: 'Fêtard', t: 'Réunis 20 fêtes de but.' },
+  { id: 'piecerare', nom: 'Pièces rares', t: 'Possède 3 objets légendaires.' }
 ];
 function peintTrophee(id, ok) {
   const B = new Buf(28, 28), or = ['#ffd23e', '#d08e1c', '#fff3bf'], ar = ['#dfe6ee', '#9aa7b6', '#ffffff'], socle = () => { B.rect(7, 23, 14, 3, '#7a4a24'); B.rect(7, 23, 14, 1, '#b0713a'); };
@@ -161,8 +178,25 @@ function peintTrophee(id, ok) {
     pythagore: () => { B.poly([[8, 19], [20, 19], [8, 10]], or[0]); B.rect(8, 19, 12, 7.4, '#e0412f'); B.rect(1.4, 10, 6.6, 9, '#4fb3e8'); B.poly([[8, 10], [20, 19], [26.4, 10.6], [14.4, 1.6]], '#8a4fd0'); B.rect(8, 16.4, 2.6, 2.6, '#7a4a12'); B.rect(8.6, 17, 1.4, 1.4, or[2]); },
     platineb: () => { D.platine(); B.disc(22, 21, 5.4, ar[1]); B.disc(21.6, 20.6, 4.4, '#8fd0ee'); mot(B, '2', 20.2, 18.2, '#1c3a78'); }
   });
+  const mini = (x, y, c1, c2) => { B.poly([[x - 5, y], [x + 5, y], [x + 4, y + 5], [x + 1.4, y + 8], [x - 1.4, y + 8], [x - 4, y + 5]], c1); B.rect(x - 3.4, y + 1, 1.4, 4, c2); B.rect(x - 1, y + 8, 2, 3, c1); B.rect(x - 3, y + 11, 6, 2, '#7a4a24'); };
+  Object.assign(D, {
+    passeur: () => { B.spr(ICONES.chaussure, PAL, 1, 12); B.poly([[9, 8], [19, 8], [19, 4], [26, 9.6], [19, 15], [19, 11.4], [9, 11.4]], or[0]); dessineBallon(B, 5.4, 7, 3.8, .5); },
+    mains: () => { for (const [x, d] of [[9, 1], [19.4, -1]]) { B.rect(x - 4, 9, 8, 11, '#fffaea'); for (let i = 0; i < 4; i++) B.rect(x - 4 + i * 2.1, 5 + Math.abs(i - 1.5) * 1.2, 1.7, 6, '#fffaea'); B.rect(x + (d > 0 ? 3.4 : -5.4), 11, 2, 5, '#fffaea'); B.rect(x - 4, 20, 8, 3.6, '#e0412f'); B.rect(x - 2.6, 12, 5.2, 5, '#4fb3e8'); } },
+    verrou: () => { B.poly([[4, 3], [24, 3], [24, 14], [14, 26], [4, 14]], '#2b5fd9'); B.poly([[6, 5], [14, 5], [14, 23], [6, 13]], '#4f86f0'); B.spr(ICONES.cadenas, PAL, 8, 6); },
+    acrobate: () => { B.cap(10, 24, 17, 14, 2.6, 2.4, '#fffaea'); B.disc(8.4, 25, 0.1, ENCRE); B.disc(8, 23.6, 3, '#c98f62'); B.cap(17, 14, 15, 7, 1.7, 1.4, '#c98f62'); B.cap(17, 14, 23, 9, 1.7, 1.4, '#c98f62'); B.cap(11, 21, 19, 24, 1.3, 1.1, '#c98f62'); B.rect(14, 4.6, 3, 2.4, '#e0412f'); dessineBallon(B, 8.4, 6, 4.2, .5); },
+    metronome: () => { B.rect(12, 1, 4, 4, ar[1]); B.disc(14, 15, 10.6, ar[1]); B.disc(13.6, 14.6, 9.4, ar[0]); B.disc(13.6, 14.6, 7.6, '#fffaea'); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; B.rect(13.4 + Math.cos(a) * 6.4 - .5, 14.4 + Math.sin(a) * 6.4 - .5, 1, 1, ENCRE); } B.cap(13.6, 14.6, 13.6, 9.6, .7, .5, ENCRE); B.cap(13.6, 14.6, 17.6, 12, .8, .5, '#e0412f'); },
+    invincible: () => { B.poly([[4, 3], [24, 3], [24, 14], [14, 26], [4, 14]], or[1]); B.poly([[6, 5], [22, 5], [22, 13], [14, 23], [6, 13]], or[0]); ecrisFin(B, '5', 23, 14, 2, ENCRE, L57); },
+    tour: () => { B.rect(3, 5, 22, 18, '#8fd0ee'); B.poly([[5, 9], [11, 6], [16, 8], [21, 7], [23, 13], [19, 18], [13, 21], [9, 17], [6, 16]], '#5fae4a'); for (const [x, y] of [[9, 11], [15, 10], [19, 13], [12, 16], [17, 16], [8, 14]]) { B.disc(x, y, 1.3, '#e0412f'); } B.rect(3, 5, 22, 1.4, '#fffaea'); B.rect(3, 21.6, 22, 1.4, '#fffaea'); },
+    monde: () => { B.disc(14, 13, 10.4, '#2b7fd0'); B.disc(13.2, 12.2, 9, '#4f9ff0'); B.poly([[8, 6], [13, 5], [14, 10], [10, 13], [6, 11]], '#5fae4a'); B.poly([[15, 13], [21, 11], [22, 16], [17, 21], [14, 18]], '#5fae4a'); B.disc(10, 9, 1.8, '#8fd68a'); B.rect(7, 24, 14, 2.4, or[1]); B.rect(12.6, 22.6, 3, 2, or[0]); },
+    sangfroid: () => { B.poly([[4, 9], [14, 4], [24, 9], [24, 20], [14, 26], [4, 20]], '#8fd8f8'); B.poly([[4, 9], [14, 13.6], [14, 26], [4, 20]], '#bfeafb'); B.poly([[4, 9], [14, 4], [24, 9], [14, 13.6]], '#e8faff'); dessineBallon(B, 14, 16, 5, .5); B.rect(6.4, 11.6, 1.4, 6, '#ffffff'); },
+    revanche: () => { for (let i = 0; i < 40; i++) { const a = .6 + i / 40 * 4.9; B.disc(14 + Math.cos(a) * 9.6, 14 + Math.sin(a) * 9.6, 2, '#e0412f'); } B.poly([[17, 1], [25, 5.6], [17.4, 10.6]], '#e0412f'); mini(14, 9, or[0], or[2]); },
+    coupes: () => { mini(8.4, 6, or[0], or[2]); mini(19.6, 6, '#b78af0', '#e8d8ff'); B.rect(3, 19, 22, 4, '#7a4a24'); B.rect(3, 19, 22, 1.2, '#b0713a'); B.rect(5, 23, 18, 2.4, '#5b3820'); },
+    galactique: () => { B.disc(14, 14, 12, '#20264a'); for (const [x, y] of [[6, 9], [21, 7], [23, 17], [7, 20], [14, 4.6]]) B.rect(x, y, 1, 1, '#ffffff'); B.poly([[8, 9], [12, 8], [16, 8], [20, 9], [23, 13], [20, 15], [19.4, 13.6], [19.4, 22], [8.6, 22], [8.6, 13.6], [8, 15], [5, 13]], '#fffaea'); etoile(14, 15.4, 4.4, or[0], or[1]); },
+    fetard: () => { B.poly([[4, 25], [8, 10], [18, 20]], '#8a4fd0'); B.poly([[6, 18], [7.6, 12], [15, 19.6], [11, 21.6]], or[0]); for (const [x, y, c] of [[13, 5, '#e0412f'], [19, 8, '#4fb3e8'], [22, 14, or[0]], [16, 12, '#6cc067'], [23, 4, '#ff9ec2'], [10, 3, '#4fb3e8'], [25, 9, '#e0412f']]) B.rect(x, y, 2.4, 2.4, c); B.seg(14, 9, 18, 3, '#6cc067'); B.seg(19, 17, 25, 19, '#e0412f'); },
+    piecerare: () => { B.poly([[8, 5], [20, 5], [26, 12], [14, 26], [2, 12]], '#ff9a2e'); B.poly([[8, 5], [14, 12], [2, 12]], '#ffd88a'); B.poly([[20, 5], [26, 12], [14, 12]], '#e0701c'); B.poly([[8, 5], [20, 5], [14, 12]], '#fff0c4'); B.poly([[2, 12], [14, 12], [14, 26]], '#ffb84a'); }
+  });
   (D[id] || D.platine)(); B.contour(ENCRE);
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-(window.LV = window.LV || []).push(2);
+(window.LV = window.LV || []).push(3);

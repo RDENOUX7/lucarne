@@ -1,7 +1,7 @@
 /* LUCARNE : le coup d'envoi */
 'use strict';
 (function () {
-  const VERSION = 2;
+  const VERSION = 3;
   // tous les fichiers doivent être de la même version : sinon (mise à jour prise en cours de route), on les redemande, une seule fois
   const css = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--version'), 10), L = [...document.querySelectorAll('script[src]')].map(x => x.getAttribute('src'));
   if (window.INDEX_V !== VERSION || css !== VERSION || !window.LV || LV.length !== L.length - 1 || LV.some(v => v !== VERSION)) {

@@ -1,6 +1,15 @@
 /* LUCARNE : la collection. Tout se gagne en jouant : par un exploit (si, ok) ou avec les pièces gagnées en marquant (prix).
-   Jamais de hasard, jamais d'argent. Une clé = lettre du rayon + ':' + id. */
+   Jamais de hasard, jamais d'argent. Une clé = lettre du rayon + ':' + id.
+   rar : 0 commun, 1 rare, 2 épique, 3 légendaire ; va(E) : [où on en est, le but] ; secret : l'indice d'un objet caché */
 'use strict';
+
+/* ---------- les compteurs d'exploits ---------- */
+const PAS = ['passe', 'contre', 'unedeux'], ARR = ['arret', 'reflexe', 'face'], TAC = ['tacle', 'interception', 'ligne', 'mur'], AIR = ['volee', 'retourne', 'tete'], COUPS = ['coupfranc', 'frappe'];
+const total = (E, L) => L.reduce((t, k) => t + ((E.st || {})[k] || 0), 0);
+const gagnes = (E, L, c) => L.filter(n => E.ep[n][c].ok).length;
+const battue = (E, k, niv = 0) => { const b = (E.bat || {})[k]; return b && b[1] >= niv ? 1 : 0; };
+/** un exploit qui se compte : le texte, la mesure, le nombre à atteindre */
+const exploit = (si, f, n = 1) => ({ si, va: E => [Math.min(n, f(E)), n], ok: E => f(E) >= n });
 
 const TENUES = [
   { id: 'domicile', nom: 'Domicile', k: { c1: '#fbfbf4', c2: '#4fb3e8', m: 'manches', short: '#fbfbf4', bas: '#fbfbf4', bas2: '#4fb3e8', pieds: '#f0512d', c3: '#4fb3e8', manche: '#4fb3e8', short2: '#4fb3e8' } },
@@ -36,12 +45,12 @@ const TENUES = [
 const BALLONS = [
   { id: 'blanc', nom: 'Classique', c: ['#fffdf5', '#2a3040'] },
   { id: 'orange', nom: 'Neige', c: ['#ff8a3c', '#5a2410'], si: 'Réussis un décrassage à 3 sur 3', ok: E => E.deca.parfait > 0 },
-  { id: 'ciel', nom: 'Grand bleu', c: ['#7cc9f2', '#1c4a78'], si: 'Marque 8 buts d’affilée', ok: E => E.serieMax >= 8 },
-  { id: 'nuit', nom: 'Nocturne', c: ['#3a4470', '#ffd23e'], si: 'Marque 50 buts en tout', ok: E => E.buts >= 50 },
+  { id: 'ciel', nom: 'Grand bleu', c: ['#7cc9f2', '#1c4a78'], si: 'Réussis 8 actions d’affilée', ok: E => E.serieMax >= 8 },
+  { id: 'nuit', nom: 'Nocturne', c: ['#3a4470', '#ffd23e'], si: 'Réussis 50 actions en tout', ok: E => E.buts >= 50 },
   { id: 'rose', nom: 'Bonbon', c: ['#ff9ec2', '#8a2450'], si: 'Fais valider deux copies', ok: E => nbCopies(E) >= 2 },
-  { id: 'or', nom: 'Doré', c: ['#ffd23e', '#7a4a12'], si: 'Marque les 5 tirs au niveau Légende', ok: E => EPS.some(n => E.ep[n].l.m >= 5) },
+  { id: 'or', nom: 'Doré', c: ['#ffd23e', '#7a4a12'], si: 'Réussis les 5 actions au niveau Légende', ok: E => EPS.some(n => E.ep[n].l.m >= 5) },
   { id: 'racine', nom: 'Irrationnel', c: ['#2f5746', '#eef4e6'], m: 'racine', si: 'Gagne le Difficile de l’épisode 5', ok: E => E.ep[5].d.ok },
-  { id: 'lune', nom: 'Pleine lune', c: ['#e9e4d2', '#b9b19a'], m: 'lune', si: 'Marque 200 buts en tout', ok: E => E.buts >= 200 },
+  { id: 'lune', nom: 'Pleine lune', c: ['#e9e4d2', '#b9b19a'], m: 'lune', si: 'Réussis 200 actions en tout', ok: E => E.buts >= 200 },
   { id: 'bandes', nom: 'Vieux cuir', c: ['#b0713a', '#6b4020'], m: 'bandes', prix: 20 },
   { id: 'damier', nom: 'Grand prix', c: ['#fbfbf4', '#20202c'], m: 'damier', prix: 25 },
   { id: 'etoiles', nom: 'Étoilé', c: ['#fbfbf4', '#2b5fd9'], m: 'etoiles', prix: 30 },
@@ -51,13 +60,13 @@ const BALLONS = [
 ];
 const COUPES_ = [
   { id: 'degrade', nom: 'Dégradé' }, { id: 'court', nom: 'Court' }, { id: 'boucles', nom: 'Boucles' }, { id: 'afro', nom: 'Afro' }, { id: 'tresses', nom: 'Tresses' }, { id: 'crete', nom: 'Crête' }, { id: 'long', nom: 'Long' }, { id: 'rase', nom: 'Rasé' },
-  { id: 'eclair', nom: 'Dégradé éclair', si: 'Marque 10 buts d’affilée', ok: E => E.serieMax >= 10 },
+  { id: 'eclair', nom: 'Dégradé éclair', si: 'Réussis 10 actions d’affilée', ok: E => E.serieMax >= 10 },
   { id: 'frange', nom: 'Raie au milieu', prix: 25 }, { id: 'vagues', nom: 'Vagues', prix: 30 }, { id: 'mulet', nom: 'Mulet', prix: 35 }, { id: 'queue', nom: 'Queue de cheval', prix: 35 }, { id: 'chignon', nom: 'Chignon', prix: 45 }, { id: 'locks', nom: 'Locks', prix: 60 }, { id: 'pics', nom: 'Pointes', prix: 85 }
 ];
 const TEINTES = [
   ...Object.entries(CHEVEUX).map(([id, c]) => ({ id, c, nom: { noir: 'Noir', brun: 'Brun', chatain: 'Châtain', blond: 'Blond', roux: 'Roux', platine: 'Platine', ciel: 'Bleu ciel', rouge: 'Rouge' }[id] })),
   { id: 'marine', nom: 'Bleu nuit', c: '#2b4a9c', prix: 15 }, { id: 'vert', nom: 'Vert', c: '#4fc06a', prix: 15 }, { id: 'rose', nom: 'Rose', c: '#f07ab0', prix: 15 }, { id: 'violet', nom: 'Violet', c: '#8a4fd0', prix: 15 }, { id: 'argent', nom: 'Argent', c: '#b9c4d2', prix: 25 },
-  { id: 'dore', nom: 'Or', c: '#ffcf3a', si: 'Marque 100 buts en tout', ok: E => E.buts >= 100 }
+  { id: 'dore', nom: 'Or', c: '#ffcf3a', si: 'Réussis 100 actions en tout', ok: E => E.buts >= 100 }
 ];
 const BARBES = [{ id: 'rien', nom: 'Sans barbe' }, { id: 'ombre', nom: 'Barbe de 3 jours' }, { id: 'bouc', nom: 'Bouc', prix: 15 }, { id: 'moustache', nom: 'Moustache', prix: 20 }, { id: 'collier', nom: 'Collier', prix: 25 }, { id: 'pleine', nom: 'Grosse barbe', prix: 35 }];
 const CHAPEAUX = [
@@ -73,22 +82,48 @@ const VISAGES = [
 const CRAMPONS = [
   { id: 'kit', nom: 'Assortis à la tenue' }, { id: 'noirs', nom: 'Cuir noir', c: '#20202c', c2: '#fffdf2', s: '#fffdf2' }, { id: 'blancs', nom: 'Tout blancs', c: '#fbfbf4', c2: '#c3ccd6', s: '#c3ccd6' },
   { id: 'fluo', nom: 'Fluo', c: '#c8f03a', c2: '#20202c', s: '#20202c', prix: 15 }, { id: 'rubis', nom: 'Rubis', c: '#c2183a', c2: '#ffd7de', s: '#fffdf2', prix: 15 }, { id: 'menthe', nom: 'Menthe', c: '#6fe0c0', c2: '#0f5a4c', s: '#fffdf2', prix: 20 }, { id: 'minuit', nom: 'Minuit', c: '#24307a', c2: '#ffd23e', s: '#ffd23e', prix: 30 }, { id: 'lave', nom: 'Lave', c: '#ff5a2c', c2: '#ffd23e', s: '#2a1418', prix: 40 },
-  { id: 'fusee', nom: 'Fusée', c: '#8a4fd0', c2: '#7ff0e0', s: '#7ff0e0', si: 'Marque 12 buts d’affilée', ok: E => E.serieMax >= 12 }, { id: 'boue', nom: 'Tout-terrain', c: '#6b5a3a', c2: '#a8c86a', s: '#3a2a1c', si: 'Gagne un match sous la pluie', ok: E => epsDe(2).some(n => E.ep[n].m.ok) },
-  { id: 'or', nom: 'Soulier d’or', c: '#ffd23e', c2: '#fff6cf', s: '#b8801c', si: 'Marque 150 buts en tout', ok: E => E.buts >= 150 }, { id: 'diamant', nom: 'Diamant', c: '#aee6f8', c2: '#ffffff', s: '#5fb0d8', prix: 95 }
+  { id: 'fusee', nom: 'Fusée', c: '#8a4fd0', c2: '#7ff0e0', s: '#7ff0e0', si: 'Réussis 12 actions d’affilée', ok: E => E.serieMax >= 12 }, { id: 'boue', nom: 'Tout-terrain', c: '#6b5a3a', c2: '#a8c86a', s: '#3a2a1c', si: 'Gagne un match sous la pluie', ok: E => epsDe(2).some(n => E.ep[n].m.ok) },
+  { id: 'or', nom: 'Soulier d’or', c: '#ffd23e', c2: '#fff6cf', s: '#b8801c', si: 'Réussis 150 actions en tout', ok: E => E.buts >= 150 }, { id: 'diamant', nom: 'Diamant', c: '#aee6f8', c2: '#ffffff', s: '#5fb0d8', prix: 95 }
 ];
 const GESTES = [
   { id: 'saut', nom: 'Bras au ciel' }, { id: 'avion', nom: 'L’avion' },
-  { id: 'glissade', nom: 'La glissade', si: 'Marque 20 buts en tout', ok: E => E.buts >= 20 }, { id: 'silence', nom: 'Chut !', si: 'Gagne un Difficile sans demander d’indice', ok: E => !!E.tro.aveugle }, { id: 'salto', nom: 'Le salto', si: 'Marque les 5 tirs d’un match Difficile', ok: E => EPS.some(n => E.ep[n].d.m >= 5) }, { id: 'patron', nom: 'Le patron', si: 'Gagne une finale', ok: E => !!(E.x.ok || E.y.ok) },
-  { id: 'oreille', nom: 'J’entends rien', prix: 25 }, { id: 'muscles', nom: 'Gros bras', prix: 30 }, { id: 'coeur', nom: 'Avec le cœur', prix: 35 }, { id: 'danse', nom: 'Pas de danse', prix: 45 }, { id: 'robot', nom: 'Le robot', prix: 55 }, { id: 'freestyle', nom: 'Freestyle au micro', prix: 70 }, { id: 'dj', nom: 'Le DJ', prix: 70 }
+  { id: 'glissade', nom: 'La glissade', ...exploit('Réussis 20 actions en tout', E => E.buts, 20) }, { id: 'silence', nom: 'Chut !', rar: 1, si: 'Gagne un Difficile sans demander d’indice', ok: E => !!E.tro.aveugle }, { id: 'salto', nom: 'Le salto', rar: 1, si: 'Réussis les 5 actions d’un match Difficile', ok: E => EPS.some(n => E.ep[n].d.m >= 5) }, { id: 'patron', nom: 'Le patron', rar: 1, si: 'Gagne une finale', ok: E => !!(E.x.ok || E.y.ok) },
+  { id: 'oreille', nom: 'J’entends rien', prix: 25 }, { id: 'muscles', nom: 'Gros bras', prix: 30 }, { id: 'danse', nom: 'Pas de danse', prix: 45 }, { id: 'freestyle', nom: 'Freestyle au micro', prix: 70, rar: 1 }, { id: 'dj', nom: 'Le DJ', prix: 70, rar: 1 },
+  // celles des grands joueurs
+  { id: 'brasleve', nom: 'Le bras levé', de: 'Alan Shearer', prix: 20 }, { id: 'tempe', nom: 'Le doigt sur la tempe', de: 'Marcus Rashford', prix: 30 }, { id: 'coeur', nom: 'Le cœur', de: 'Gareth Bale', prix: 35 }, { id: 'yoga', nom: 'La pose de yoga', de: 'Mohamed Salah', prix: 35 }, { id: 'sourd', nom: 'Les doigts dans les oreilles', de: 'Memphis Depay', prix: 35 }, { id: 'giroud', nom: 'Les deux index au ciel', de: 'Olivier Giroud', prix: 40 }, { id: 'chiesa', nom: 'Genoux au sol, poing levé', de: 'Federico Chiesa', prix: 40 }, { id: 'baiser', nom: 'Le baiser sur les doigts', de: 'Luis Suárez', prix: 45 }, { id: 'mdemira', nom: 'Le M avec les doigts', de: 'Mesut Özil', prix: 45 },
+  { id: 'robot', nom: 'Le robot', de: 'Peter Crouch', prix: 55, rar: 1 }, { id: 'dimaria', nom: 'Le cœur au-dessus de la tête', de: 'Ángel Di María', prix: 60, rar: 1 }, { id: 'samba', nom: 'La samba', de: 'Neymar', prix: 70, rar: 1 }, { id: 'bling', nom: 'Hotline Bling', de: 'Antoine Griezmann', prix: 75, rar: 1 }, { id: 'james', nom: 'La danse de la Colombie', de: 'James Rodríguez', prix: 80, rar: 1 }, { id: 'vini', nom: 'La danse au drapeau', de: 'Vinícius Júnior', prix: 85, rar: 1 }, { id: 'photo', nom: 'L’appareil photo', de: 'Son Heung-min', prix: 90, rar: 1 }, { id: 'takel', nom: 'Take the L', de: 'Antoine Griezmann', prix: 100, rar: 1 },
+  { id: 'henry', nom: 'La glissade, poings serrés', de: 'Thierry Henry', rar: 1, ...exploit('Gagne un match sans prendre de but', E => E.cs) }, { id: 'mbappe', nom: 'Les bras croisés', de: 'Kylian Mbappé', rar: 1, ...exploit('Gagne 3 matchs d’affilée', E => E.vsMax, 3) }, { id: 'corner', nom: 'La danse du poteau de corner', de: 'Roger Milla', rar: 1, ...exploit('Marque 5 buts sur un centre ou un corner', E => total(E, AIR), 5) }, { id: 'drogba', nom: 'Les bras écartés', de: 'Didier Drogba', rar: 1, ...exploit('Gagne un match après avoir été mené', E => E.rem1) }, { id: 'banc', nom: 'La course vers Kolo Touré', de: 'Mamadou Sakho', rar: 1, ...exploit('Réussis 10 passes décisives', E => total(E, PAS), 10) }, { id: 'adebayor', nom: 'La traversée du terrain', de: 'Emmanuel Adebayor', rar: 1, ...exploit('Bats Arsenal', E => battue(E, 'arsenal')) }, { id: 'glissebras', nom: 'Glissade, bras croisés', de: 'Kylian Mbappé', rar: 1, ...exploit('Bats Paris', E => battue(E, 'psg')) },
+  { id: 'siu', nom: 'SIUUU', de: 'Cristiano Ronaldo', rar: 2, ...exploit('Réussis 7 gestes parfaits', E => E.gp, 7) }, { id: 'arc', nom: 'Le tir à l’arc', de: 'Edinson Cavani', rar: 2, ...exploit('Marque 5 coups francs', E => total(E, ['coupfranc']), 5) }, { id: 'roue', nom: 'La roue et la mitraillette', de: 'Robbie Keane', rar: 2, ...exploit('Marque 3 retournés', E => total(E, ['retourne']), 3) }, { id: 'ko', nom: 'Le KO de boxe', de: 'Wayne Rooney', rar: 2, ...exploit('Marque 5 buts dans le même match', E => E.b5) }, { id: 'heros', nom: 'Le masque de super-héros', de: 'Pierre-Emerick Aubameyang', rar: 2, ...exploit('Fais 20 arrêts', E => total(E, ARR), 20) }, { id: 'froid', nom: 'Le frisson', de: 'Cole Palmer', rar: 2, prix: 150 },
+  { id: 'cantona', nom: 'Le regard immobile', de: 'Éric Cantona', rar: 2, ...exploit('Bats Manchester United', E => battue(E, 'united')) }, { id: 'dybala', nom: 'Le masque de gladiateur', de: 'Paulo Dybala', rar: 2, ...exploit('Bats la Juventus', E => battue(E, 'juve')) }, { id: 'selfie', nom: 'Le selfie', de: 'Francesco Totti', rar: 2, ...exploit('Bats l’AS Rome', E => battue(E, 'rome')) }, { id: 'bebe', nom: 'Le bébé', de: 'Bebeto, avec Romário et Mazinho', rar: 2, ...exploit('Bats le Brésil', E => battue(E, 'bresil')) }, { id: 'panthere', nom: 'La panthère', de: 'Bafétimbi Gomis', rar: 2, ...exploit('Gagne un match Légende sans prendre de but', E => E.csl) },
+  { id: 'zen', nom: 'La méditation', de: 'Erling Haaland', rar: 3, ...exploit('Gagne 9 matchs d’affilée', E => E.vsMax, 9) }, { id: 'maillot', nom: 'Le maillot face au Bernabéu', de: 'Lionel Messi', rar: 3, ...exploit('Bats le Real Madrid au niveau Difficile ou plus', E => battue(E, 'real', 2)) }, { id: 'kaka', nom: 'I Belong to Jesus', de: 'Kaká', rar: 3, si: 'Gagne une finale sans une seule erreur', ok: E => E.x.m >= 10 || E.y.m >= 10 },
+  { id: 'why', nom: 'Why Always Me ?', de: 'Mario Balotelli', rar: 2, secret: 'Toujours lui. Il perd, il revient, il gagne. Trois fois.', ...exploit('Perds un match puis reviens le gagner, trois fois', E => E.ret, 3) }, { id: 'dentiste', nom: 'La chaise du dentiste', de: 'Paul Gascoigne', rar: 3, secret: 'Une finale qui se joue aux tirs au but, ça donne soif.', ...exploit('Gagne une finale aux tirs au but', E => E.tab) }
 ];
+/** les coéquipiers : quatre de départ, quarante à recruter */
+const R_ = (id, rar, o) => ({ id, nom: VEDETTES[id][0], rar, ...o });
+const RECRUES = [
+  R_('greenwood', 0, {}), R_('paixao', 0, {}), R_('gouiri', 0, {}), R_('nnadi', 0, {}),
+  R_('rooney', 0, { prix: 45 }), R_('suarez', 0, { prix: 45 }), R_('totti', 0, { prix: 50 }), R_('gerrard', 0, { prix: 50 }), R_('griezmann', 0, { prix: 50 }), R_('etoo', 0, { prix: 50 }), R_('drogba', 0, { prix: 55 }),
+  R_('lewandowski', 1, { prix: 80 }), R_('debruyne', 1, { prix: 85 }), R_('ramos', 1, { prix: 85 }), R_('salah', 1, { prix: 90 }), R_('kaka', 1, { prix: 90 }), R_('modric', 1, { prix: 95 }), R_('vandijk', 1, { prix: 95 }), R_('benzema', 1, { prix: 100 }), R_('beckham', 1, { prix: 100 }), R_('vinicius', 1, { prix: 110 }), R_('neymar', 1, { prix: 120 }), R_('haaland', 1, { prix: 120 }),
+  R_('best', 2, exploit('Réussis 7 dribbles', E => total(E, ['dribble']), 7)), R_('vanbasten', 2, exploit('Marque 9 buts sur un centre ou un corner', E => total(E, AIR), 9)), R_('xavi', 2, exploit('Réussis 20 passes décisives', E => total(E, PAS), 20)), R_('robertocarlos', 2, exploit('Marque 10 coups francs ou frappes de loin', E => total(E, COUPS), 10)), R_('maldini', 2, exploit('Récupère 15 ballons : tacles, contres, sauvetages', E => total(E, TAC), 15)), R_('buffon', 2, exploit('Fais 30 arrêts', E => total(E, ARR), 30)),
+  R_('iniesta', 2, exploit('Gagne 8 matchs sans demander d’indice', E => E.si, 8)), R_('mbappe', 2, exploit('Gagne 10 matchs', E => E.mg, 10)), R_('ronaldinho', 2, exploit('Joue 10 jours différents', E => E.jours.length, 10)), R_('henry', 2, exploit('Bats 8 équipes différentes', E => Object.keys(E.bat).length, 8)), R_('zico', 2, exploit('Fais valider 3 copies', E => nbCopies(E), 3)), R_('platini', 2, exploit('Gagne les trois Difficile du chapitre 1', E => gagnes(E, epsDe(1), 'd'), 3)), R_('distefano', 2, exploit('Gagne les cinq Difficile du chapitre 2', E => gagnes(E, epsDe(2), 'd'), 5)),
+  R_('beckenbauer', 3, { si: 'Gagne la finale d’Alexandrie', ok: E => !!E.x.ok }), R_('zidane', 3, { si: 'Gagne la finale de Crotone', ok: E => !!E.y.ok }), R_('cruyff', 3, exploit('Réussis 14 actions d’affilée', E => E.serieMax, 14)), R_('ronaldo', 3, exploit('Gagne les trois Légende du chapitre 1', E => gagnes(E, epsDe(1), 'l'), 3)), R_('maradona', 3, exploit('Gagne les cinq Légende du chapitre 2', E => gagnes(E, epsDe(2), 'l'), 5)), R_('cristiano', 3, exploit('Réussis 300 actions en tout', E => E.buts, 300)), R_('messi', 3, { si: 'Termine les chapitres 1 et 2 à 100 %', ok: E => pourcent(E, 1) === 100 && pourcent(E, 2) === 100 }), R_('pele', 3, { si: 'Gagne les six finales de la saison', va: E => [PRETS.filter(C => E[C.fin].ok).length, 6], ok: E => PRETS.length >= 6 && PRETS.every(C => E[C.fin].ok) })
+];
+const EQUIPE0 = ['greenwood', 'paixao', 'gouiri'];
 const BRASSARDS = [{ id: 'rien', nom: 'Sans brassard' }, { id: 'jaune', nom: 'Capitaine', c: '#ffd23e', si: 'Gagne tous les Moyen du chapitre 1', ok: E => epsDe(1).every(n => E.ep[n].m.ok) }, { id: 'rouge', nom: 'Capitaine de la saison', c: '#e0412f', si: 'Gagne tous les Moyen du chapitre 2', ok: E => epsDe(2).every(n => E.ep[n].m.ok) }, { id: 'violet', nom: 'Brassard violet', c: '#8a4fd0', prix: 20 }];
 
 /** les rayons : lettre, nom, liste, champ du joueur */
-const RAYONS = { t: { nom: 'Nouvelle tenue', L: TENUES, ch: 'tenue', ic: 'maillot' }, b: { nom: 'Nouveau ballon', L: BALLONS, ch: 'ballon', ic: 'ballon' }, h: { nom: 'Nouvelle coupe', L: COUPES_, ch: 'coupe', ic: 'visage' }, c: { nom: 'Nouvelle couleur', L: TEINTES, ch: 'teinte', ic: 'visage' }, r: { nom: 'Nouvelle barbe', L: BARBES, ch: 'barbe', ic: 'visage' }, a: { nom: 'Nouvel accessoire', L: CHAPEAUX, ch: 'chapeau', ic: 'visage' }, v: { nom: 'Nouvel accessoire', L: VISAGES, ch: 'visage', ic: 'visage' }, p: { nom: 'Nouveaux crampons', L: CRAMPONS, ch: 'crampons', ic: 'chaussure' }, f: { nom: 'Nouvelle fête', L: GESTES, ch: 'fete', ic: 'fete' }, s: { nom: 'Nouveau brassard', L: BRASSARDS, ch: 'brassard', ic: 'maillot' } };
+const RAYONS = { t: { nom: 'Nouvelle tenue', L: TENUES, ch: 'tenue', ic: 'maillot' }, b: { nom: 'Nouveau ballon', L: BALLONS, ch: 'ballon', ic: 'ballon' }, h: { nom: 'Nouvelle coupe', L: COUPES_, ch: 'coupe', ic: 'visage' }, c: { nom: 'Nouvelle couleur', L: TEINTES, ch: 'teinte', ic: 'visage' }, r: { nom: 'Nouvelle barbe', L: BARBES, ch: 'barbe', ic: 'visage' }, a: { nom: 'Nouvel accessoire', L: CHAPEAUX, ch: 'chapeau', ic: 'visage' }, v: { nom: 'Nouvel accessoire', L: VISAGES, ch: 'visage', ic: 'visage' }, p: { nom: 'Nouveaux crampons', L: CRAMPONS, ch: 'crampons', ic: 'chaussure' }, f: { nom: 'Nouvelle fête', L: GESTES, ch: 'fete', ic: 'fete' }, s: { nom: 'Nouveau brassard', L: BRASSARDS, ch: 'brassard', ic: 'maillot' }, j: { nom: 'Nouveau coéquipier', L: RECRUES, ch: 'equipe', ic: 'copain' } };
+const RARETES = [{ nom: 'Commun', c: '#9fb0c2' }, { nom: 'Rare', c: '#4f9ff0' }, { nom: 'Épique', c: '#b06af0' }, { nom: 'Légendaire', c: '#ffb52e' }];
+const FORTS = { 't:toge': 2, 't:or': 3, 't:togep': 2, 't:platine': 3, 't:racine': 2, 't:mur': 2, 'b:or': 2, 'b:lune': 2, 'c:dore': 1, 'a:couronne': 3, 'a:lauriers': 2, 'a:turban': 2, 'a:bonnet': 1, 'p:or': 2, 'p:fusee': 2, 's:rouge': 2, 's:jaune': 1, 'h:eclair': 1 };
+const rarete = (r, o) => o.rar ?? FORTS[r + ':' + o.id] ?? (o.prix ? (o.prix >= 90 ? 2 : o.prix >= 55 ? 1 : 0) : o.ok ? 1 : 0);
+/** un objet secret reste caché tant qu'on ne l'a pas */
+const cache_ = (E, r, o) => !!o.secret && !possede(E, r, o);
 const objet = cle => { const R = RAYONS[cle[0]]; return R && R.L.find(o => o.id === cle.slice(2)); };
 const possede = (E, r, o) => o.ok ? !!o.ok(E) : o.prix ? !!E.ach[r + ':' + o.id] : true;
 /** ce qui se gagne : ni les objets de départ, ni les cases « rien » */
 const COLLECTION = Object.entries(RAYONS).flatMap(([r, R]) => R.L.filter(o => o.ok || o.prix).map(o => [r, o]));
+/** les trois coéquipiers choisis, parmi ceux qu'on a */
+const equipeDe = E => { const L = (E.eq || []).filter((id, i, T) => T.indexOf(id) === i && RECRUES.some(o => o.id === id && possede(E, 'j', o))); for (const id of [...EQUIPE0, 'nnadi']) if (L.length < 3 && !L.includes(id)) L.push(id); return L.slice(0, 3); };
 const nbObjets = E => COLLECTION.filter(([r, o]) => possede(E, r, o)).length;
 const trouve = (L, id) => L.find(o => o.id === id) || L[0];
 const tenueDe = id => trouve(TENUES, id).k;
@@ -99,5 +134,5 @@ function habille(j) {
   return { peau: j.peau, num: j.num, nom: j.nom, coiffe: { ...j.coiffe, fantaisie: !naturel }, tenue: te.toge ? te : tn, accs, barbe: j.barbe && j.barbe !== 'rien' ? { t: j.barbe, c: naturel ? j.coiffe.c : '#3a2a24' } : null, brassard: te.toge ? null : br.c };
 }
 
-if (typeof module !== 'undefined') module.exports = { TENUES, BALLONS, COLLECTION, RAYONS, objet, possede, nbObjets };
-(window.LV = window.LV || []).push(2);
+if (typeof module !== 'undefined') module.exports = { TENUES, BALLONS, COLLECTION, RAYONS, RECRUES, GESTES, objet, possede, nbObjets, rarete, equipeDe, exploit };
+(window.LV = window.LV || []).push(3);

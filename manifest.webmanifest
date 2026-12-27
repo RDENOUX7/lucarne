@@ -1,7 +1,7 @@
 {
   "name": "Lucarne",
   "short_name": "Lucarne",
-  "description": "Le jeu de révision de maths de seconde où chaque question est un tir au but.",
+  "description": "Le jeu de révision de maths de seconde où chaque question est une action de match.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
