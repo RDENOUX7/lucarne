@@ -1,0 +1,178 @@
+/* LUCARNE : les écrans */
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const boite = $('#jeu'), hote = $('#ecran');
+let E = charge(), ecran = null, enRoute = false;
+window.__calme = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const LJ = () => boite.clientWidth, HJ = () => boite.clientHeight, PX = () => taillePixel(LJ());
+const attend = ms => new Promise(ok => setTimeout(ok, ms));
+const garde = () => { sauve(E); };
+const dessinJoueur = (j = E.joueur || JOUEUR0) => ({ peau: j.peau, num: j.num, coiffe: j.coiffe, tenue: tenueDe(j.tenue) });
+const nomJoueur = () => (E.joueur && E.joueur.nom) || 'Toi';
+const figureJoueur = (o = {}) => { const J = dessinJoueur(); return figure({ s: 1, pose: POSES.debout, tenue: J.tenue, peau: J.peau, coiffe: J.coiffe, num: J.num, toge: J.tenue.toge, lauriers: J.tenue.toge, ...o }); };
+const duree = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const pluriel = (n, m, p = m + 's') => `${n} ${n > 1 ? p : m}`;
+
+/* ---------- une toile posée dans la page, à la taille des pixels du jeu ---------- */
+function poseToile(buf, cl = '', e = 1) { const c = buf.toile ? buf.toile() : buf; c.className = cl; c.style.width = `calc(var(--p)*${c.width * e})`; c.style.height = `calc(var(--p)*${c.height * e})`; c.setAttribute('aria-hidden', 'true'); return c; }
+function fond(nom, ...a) { const p = PX(), c = FONDS[nom](Math.ceil(LJ() / p), Math.ceil(HJ() / p), ...a).toile(); c.className = 'scene'; c.style.width = c.width * p + 'px'; c.style.height = c.height * p + 'px'; c.setAttribute('aria-hidden', 'true'); return c; }
+
+/* ---------- transition : des carrés qui ferment puis ouvrent l'écran ---------- */
+const Volet = {
+  t: $('#volet'),
+  async joue(ferme) {
+    const p = PX() * 1, c = 14, W = Math.ceil(LJ() / p), H = Math.ceil(HJ() / p), t = this.t; if (t.width !== W || t.height !== H) { t.width = W; t.height = H; t.style.width = W * p + 'px'; t.style.height = H * p + 'px'; }
+    const g = t.getContext('2d'), nx = Math.ceil(W / c) + 1, ny = Math.ceil(H / c) + 1, d0 = performance.now(), D = window.__calme ? 1 : 230;
+    await new Promise(ok => { const pas = () => { const k = Math.min(1, (performance.now() - d0) / D), u = ferme ? k : 1 - k; g.clearRect(0, 0, W, H); g.fillStyle = ENCRE; for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const r = Math.min(1, Math.max(0, u * 2 - (i / nx * .4 + j / ny * .6))) * c; if (r > 0) { const s = Math.ceil(r / 2) * 2; g.fillRect(i * c - (s >> 1), j * c - (s >> 1), s, s); } } if (k < 1) requestAnimationFrame(pas); else ok(); }; pas(); });
+  }
+};
+
+/* ---------- aller d'un écran à l'autre ---------- */
+const PARENT = { video: 'episode', copie: 'episode', corrige: 'coach' }; // les autres écrans reviennent au terrain
+async function va(nom, arg) {
+  if (enRoute) return; enRoute = true;
+  try { await Volet.joue(true); monte(nom, arg); await Volet.joue(false); } finally { enRoute = false; }
+  if (ecran && ecran.apres) ecran.apres();
+}
+function monte(nom, arg) {
+  if (ecran && ecran.ferme) ecran.ferme(); fermeDialogue(); $$('.pardessus').forEach(p => p.fin && p.fin()); $('#bulle').className = ''; hote.textContent = ''; ecran = { nom, arg };
+  const s = document.createElement('section'); s.className = `ecran on e-${nom}`; hote.append(s); ecran.s = s;
+  try { Object.assign(ecran, ECRANS[nom](s, arg) || {}); } catch (e) { console.error(e); if (nom === 'terrain' || !(E.joueur && E.joueur.nom)) throw e; monte('terrain'); } // un écran qui coince ne bloque pas le jeu
+}
+const refais = () => { if (ecran) monte(ecran.nom, ecran.arg); };
+
+/* ---------- morceaux communs ---------- */
+const bouton = (txt, cl = '', attrs = '') => `<button class="pan btn ${cl}" ${attrs}>${txt}</button>`;
+const btSon = () => `<button class="pan carre" data-son aria-label="${E.reg.son ? 'Couper le son' : 'Remettre le son'}">${imgIcone(E.reg.son ? 'son' : 'muet')}</button>`;
+const haut = (titre, sous, retour) => `<header class="haut">${retour ? `<button class="pan carre" data-va="${retour}" aria-label="Retour">${imgIcone('retour')}</button>` : ''}<div class="pan titre"><h1>${titre}</h1>${sous ? `<p>${sous}</p>` : ''}</div>${btSon()}</header>`;
+const nav = ici => `<nav class="nav" aria-label="Menu">${[['terrain', 'Terrain', 'terrain'], ['vestiaire', 'Vestiaire', 'maillot'], ['trophees', 'Trophées', 'coupe'], ['coach', 'Coach', 'coach']].map(([v, n, i]) => `<button class="pan ${v === ici ? 'ici' : ''}" data-va="${v}"${v === ici ? ' aria-current="page"' : ''}>${imgIcone(i)}<span>${n}</span>${v === 'vestiaire' && nouveauxObjets().length ? '<i class="pt"></i>' : ''}</button>`).join('')}</nav>`;
+const nouveauxObjets = () => [...TENUES.map(t => ['t:' + t.id, t]), ...BALLONS.map(t => ['b:' + t.id, t])].filter(([k, t]) => t.ok && aTenue(E, t) && !E.montre.includes(k)).map(x => x[0]);
+
+/** petit message qui passe */
+let minBulle; function bulle(t, d = 2600, ou = '') { const b = $('#bulle'); b.innerHTML = `<div class="pan">${t}</div>`; b.className = 'on ' + ou; vueBulle = performance.now(); clearTimeout(minBulle); minBulle = setTimeout(() => { b.className = ''; }, d); }
+
+/** boîte de dialogue ; renvoie la valeur du bouton choisi */
+function dialogue(titre, corps, boutons, o = {}) {
+  fermeDialogue(); return new Promise(ok => {
+    const v = document.createElement('div'); v.id = 'dialogue'; v.innerHTML = `<div class="pan" role="dialog" aria-modal="true" aria-label="${brut(titre)}"><h2>${titre}</h2><div class="corps">${corps}</div><div class="pied">${boutons.map(([t, c], i) => bouton(t, c || '', `data-i="${i}"`)).join('')}</div></div>`;
+    boite.append(v); v.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { const r = boutons[b.dataset.i][2]; Son.joue('touche'); if (o.verifie && !o.verifie(r, v)) return; v.remove(); ok(r); } }); if (o.pret) o.pret(v); const f = $('input,textarea,.pied button', v); if (f && !o.sansFocus) f.focus({ preventScroll: true });
+  });
+}
+function fermeDialogue() { const d = $('#dialogue'); if (d) { if (d.fin) d.fin(); else d.remove(); } }
+
+async function copieTexte(t) {
+  try { await navigator.clipboard.writeText(t); return true; } catch (e) { /* on essaie autrement */ }
+  const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;left:0;top:0;opacity:0'; document.body.append(a); a.select(); a.setSelectionRange(0, t.length); let ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; } a.remove(); return ok;
+}
+async function envoie(t, quoi = 'Message') { if (await copieTexte(t)) { Son.joue('ok'); bulle(`${quoi} ${quoi === 'Sauvegarde' ? 'copiée. Colle-la' : 'copié. Colle-le'} dans un SMS ou sur WhatsApp.`, 3400); } else dialogue(quoi, `<p>Appuie longtemps sur le texte pour le copier.</p><textarea class="long" readonly>${t.replace(/</g, '&lt;')}</textarea>`, [['Fermer', 'or', 1]], { sansFocus: 1 }); }
+
+/* ---------- gestes valables partout ---------- */
+let vueBulle = 0; boite.addEventListener('pointerdown', () => { Son.reveille(); if (performance.now() - vueBulle > 350) $('#bulle').className = ''; }, { capture: true });
+for (const g of ['pointerup', 'click', 'keydown']) document.addEventListener(g, () => Son.reveille(), { capture: true }); // l'iPhone ne réveille le son que sur ces gestes
+boite.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if ('son' in b.dataset) { E.reg.son = E.reg.musique = E.reg.son ? 0 : 1; garde(); Son.regle(E.reg); $$('[data-son]').forEach(x => { x.innerHTML = imgIcone(E.reg.son ? 'son' : 'muet'); x.setAttribute('aria-label', E.reg.son ? 'Couper le son' : 'Remettre le son'); }); Son.joue('touche'); return; }
+  if (b.dataset.va) { Son.joue('touche'); if (b.getAttribute('aria-current')) return; const [n, a] = b.dataset.va.split(':'); va(n, a && +a ? +a : a); }
+});
+
+/* =====================================================================================
+   LES ÉCRANS
+   ===================================================================================== */
+const ECRANS = {};
+
+/* ---------- titre ---------- */
+ECRANS.titre = s => {
+  s.innerHTML = `<canvas class="scene"></canvas><h1 class="sr">Lucarne</h1><div class="logo"></div><p class="saison"><span class="pan">Saison 1 : Nombres et calculs</span></p><button class="invite"><span>Touche pour tirer</span></button>`;
+  const sc = new Scene($('.scene', s)), W = Math.ceil(LJ() / PX()); sc.prepare(3, dessinJoueur(), LJ(), HJ(), Math.max(206, HJ() * .32)); sc.ballonCol = ballonDe((E.joueur || JOUEUR0).ballon); sc.demarre();
+  $('.logo', s).append(poseToile(peintLogo(Math.min(1, (W - 8) / 187)))); let tire = 0;
+  const suite = () => va(E.joueur && E.joueur.nom ? 'terrain' : 'vestiaire', E.joueur && E.joueur.nom ? undefined : 'premier');
+  $('.invite', s).addEventListener('click', async () => { if (tire++) { if (tire > 2) suite(); return; } $('.invite span', s).hidden = true; await attend(60); sc.tire('HD', 'but', sonsTir()).then(suite); });
+  return { ferme: () => sc.arrete(), redim: 1 };
+};
+const sonsTir = () => ({ elan: () => Son.joue('elan', .7), frappe: () => { Son.joue('frappe'); vibre(18); }, but: () => { Son.joue('but'); vibre([30, 40, 60]); }, arret: () => { Son.joue('arret'); vibre(60); }, poteau: () => { Son.joue('poteau'); vibre(60); }, dehors: () => Son.joue('dehors') });
+
+/* ---------- le terrain : la carte du chapitre ---------- */
+let chapitreVu = 1;
+const NOEUDS = [{ u: -.52, v: .86 }, { u: .5, v: .6 }, { u: -.56, v: .37 }, { u: 0, v: .07, finale: 1 }];
+const COUL = { f: '#6cc067', m: '#4fb3e8', d: '#f79a4c', c: '#fbf3dc', l: '#e0412f', v: '#ffd23e' };
+const etatsTerrain = () => [1, 2, 3].map(n => E.ep[n].m.ok ? 2 : episodeOuvert(E, n) ? 1 : 0).concat(E.x.ok ? 2 : finaleOuverte(E) ? 1 : 0);
+/** l'épisode à jouer maintenant : le premier dont le Moyen n'est pas gagné, sinon la finale, sinon ce qui manque aux 100 % */
+function aFaire() { for (const n of [1, 2, 3]) if (!E.ep[n].m.ok) return n - 1; if (!E.x.ok) return 3; for (const n of [1, 2, 3]) if (pourcentEp(E, n) < 100) return n - 1; return 3; }
+const pastilles = n => `<span class="past" aria-label="${pourcentEp(E, n)} %">${['f', 'm', 'd', 'c', 'l'].map(c => { const ok = c === 'c' ? copieOk(E, n) : E.ep[n][c].ok; return `<i style="--c:${COUL[c]}" class="${ok ? 'ok' : ''}"></i>`; }).join('')}</span>`;
+ECRANS.terrain = s => {
+  const ch = CHAPITRES[chapitreVu - 1], pc = pourcent(E);
+  s.innerHTML = `<canvas class="scene"></canvas><header class="haut chap"><div class="pan titre"><button data-ch="-1" aria-label="Chapitre précédent"${chapitreVu < 2 ? ' disabled' : ''}>◀</button><div><p>Chapitre ${ch.n}</p><h1 class="${ch.titre.length > 16 ? 'long' : ''}">${ch.titre}</h1></div>${ch.pret ? `<b>${pc}<small>%</small></b>` : ''}<button data-ch="1" aria-label="Chapitre suivant"${chapitreVu > 5 ? ' disabled' : ''}>▶</button></div>${btSon()}</header><div class="noeuds"></div>${nav('terrain')}`;
+  const c = new Carte($('.scene', s)), basse = $('.nav', s).offsetHeight, h0 = $('.haut', s).offsetHeight; $('.haut', s).addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b && !b.disabled) { Son.joue('touche'); chapitreVu += +b.dataset.ch; va('terrain'); } });
+  const et = ch.pret ? etatsTerrain() : [0, 0, 0, 0]; const deca = ch.pret && decrassageDispo(E); if (deca) { const d = document.createElement('button'); d.className = 'pan decra'; d.innerHTML = `${imgIcone('ballon', 1.4)}<span><b>Décrassage du jour</b><small>3 tirs sur ce que tu as déjà vu</small></span><em>▶</em>`; $('.nav', s).before(d); d.addEventListener('click', () => { Son.joue('touche'); va('match', { ep: 0, c: 'deca' }); }); }
+  const fragile = !deca && ch.pret && E.tirs > 0 && partieFragile(); if (fragile) { const d = document.createElement('button'); d.className = 'pan decra'; d.innerHTML = `${imgIcone('cadenas', 1.4)}<span><b>Copie ta sauvegarde</b><small>Ici, la partie s’efface quand tu fermes le navigateur</small></span><em>▶</em>`; $('.nav', s).before(d); d.addEventListener('click', () => envoie(exporte(E), 'Sauvegarde')); }
+  c.prepare(LJ(), HJ(), h0 - 6, basse + 4 + (deca || fragile ? $('.decra', s).offsetHeight + 4 : 0), NOEUDS, et, dessinJoueur(), ch.n); c.ballonCol = ballonDe(E.joueur.ballon); Son.ambiance('menu', .32);
+  if (!ch.pret) { c.rend(0); s.classList.add('bientot'); $('.noeuds', s).innerHTML = `<div class="pan chantier"><h2>Bientôt</h2><p>Les vidéos de ce chapitre sont déjà prêtes. Ses matchs arrivent.</p>${bouton('Revenir au chapitre 1', 'or', 'data-un')}</div>`; $('[data-un]', s).addEventListener('click', () => { Son.joue('touche'); chapitreVu = 1; va('terrain'); }); return { redim: 1 }; }
+  c.courant = aFaire(); c.demarre();
+  $('.noeuds', s).innerHTML = NOEUDS.map((n, i) => {
+    const [x, y, k] = c.pos(i), e = EPISODES[i], o = et[i], p = c.px;
+    if (n.finale) return `<button class="noeud fin ${o ? 'va' : 'clos'} ${c.courant === 3 ? 'ici' : ''}" style="left:${x}px;top:${y - 46 * p}px;--h:${42 * p}px" data-n="3"><span class="pan">${o ? '' : imgIcone('cadenas')}<b>La finale</b><small>${o === 2 ? `Euclide battu, ${E.x.m} à ${FINALE.tirs - E.x.m}` : 'contre Euclide'}</small></span></button>`;
+    return `<button class="noeud ${o ? 'va' : 'clos'} ${c.courant === i ? 'ici' : ''}" style="left:${Math.min(LJ() - 78, Math.max(78, x))}px;top:${y - 44 * k * p}px;--h:${46 * k * p}px" data-n="${i}"><span class="pan"><b>${o ? `${e.n}. ` : imgIcone('cadenas')}${e.titre}</b>${o ? pastilles(e.n) : `<small>épisode ${e.n}</small>`}</span></button>`;
+  }).join('');
+  $('.noeuds', s).addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (!b) return; const i = +b.dataset.n; if (!et[i]) { Son.joue('non'); bulle(i === 3 ? 'Gagne le match Moyen des trois épisodes pour défier Euclide.' : `Gagne le match Moyen de l’épisode ${i} pour ouvrir celui-ci.`); return; } Son.joue('touche'); if (i === 3) va('finale'); else va('episode', i + 1); });
+  if (!E.montre.includes('aide1') && !E.ep[1].vu) setTimeout(() => { if (ecran && ecran.s === s) bulle('Bienvenue sur le terrain. Touche l’épisode 1 pour commencer.', 5200, 'haute'); }, 700);
+  return { ferme: () => c.arrete(), redim: 1 };
+};
+
+/* ---------- un épisode : la vidéo, puis les matchs ---------- */
+const FERME = { f: 'Regarde la vidéo d’abord', m: 'Gagne le Facile', d: 'Gagne le Moyen', c: 'Gagne le Difficile', l: 'Fais valider ta copie' };
+function billet(ep, n) {
+  const o = ouvert(E, ep, n.c), L = E.ep[ep][n.c], cle = ep + n.c, faites = Q[cle].map(q => E.q[q.id] && E.q[q.id][0] > 0), tout = faites.every(Boolean);
+  return `<button class="pan billet ${o ? '' : 'clos'} ${L.ok ? 'ok' : ''}" style="--c:${COUL[n.c]}" data-niv="${n.c}"><span class="vue"></span><span class="mil"><b>${n.nom}</b><small>${o ? `${n.lieu}, ${n.seuil} sur ${n.tirs}` : FERME[n.c]}</small>${o ? `<span class="faites" aria-label="${faites.filter(Boolean).length} questions réussies sur ${faites.length}">${faites.map(f => `<i class="${f ? 'ok' : ''}"></i>`).join('')}</span>` : ''}</span><span class="talon">${!o ? imgIcone('cadenas') : L.j ? `<b>${L.m}<i>/${n.tirs}</i></b>${L.ok ? (tout ? imgIcone('etoile') : '<small>gagné</small>') : '<small>à gagner</small>'}` : '<b class="jouer">▶</b><small>jouer</small>'}</span></button>`;
+}
+ECRANS.episode = (s, ep) => {
+  const e = EPISODES[ep - 1], p = E.ep[ep], oc = ouvert(E, ep, 'c'), co = E.copies[ep];
+  s.append(fond('tribune', tenueDe(E.joueur.tenue)));
+  s.insertAdjacentHTML('beforeend', `${haut(e.titre, `Épisode ${ep}`, 'terrain')}<div class="defile"><button class="ecrangeant" aria-label="Voir la vidéo, ${duree(e.duree)}"><span class="cadre"><img src="img/${e.video}.png" alt="" draggable="false"><span class="pan dur"><i></i>${p.vu ? 'Revoir' : duree(e.duree)}</span></span><i></i><i></i></button><div class="promesse pan"><p><b>${e.sujet}.</b> ${e.promesse}</p><button class="pan btn petit" data-fiche>${imgIcone('feuille')}La fiche</button></div><div class="billets">${NIVEAUX.slice(0, 3).map(n => billet(ep, n)).join('')}<button class="pan billet papier ${oc ? '' : 'clos'} ${copieOk(E, ep) ? 'ok' : ''}" data-copie><span class="vue">${imgIcone('feuille', 2)}</span><span class="mil"><b>La copie</b><small>${oc ? 'À rédiger sur feuille, corrigée par ton coach' : FERME.c}</small></span><span class="talon">${!oc ? imgIcone('cadenas') : copieOk(E, ep) ? imgIcone('stylo') + '<small>validée</small>' : co ? '<small>en attente</small>' : '<b class="jouer">▶</b><small>écrire</small>'}</span></button>${billet(ep, NIVEAUX[3])}</div></div>`);
+  $$('.billet[data-niv]', s).forEach(b => $('.vue', b).append(poseToile(vignetteStade(NIV[b.dataset.niv].stade, tenueDe(E.joueur.tenue)))));
+  $('.ecrangeant', s).addEventListener('click', () => { Son.joue('touche'); va('video', ep); }); $('[data-fiche]', s).addEventListener('click', () => { Son.joue('papier'); ouvreFiche(ep); });
+  $('.billets', s).addEventListener('click', x => { const b = x.target.closest('.billet'); if (!b) return; const c = b.dataset.niv || 'c'; if (!ouvert(E, ep, c)) { Son.joue('non'); bulle(FERME[c] + (c === 'f' ? '.' : ' pour l’ouvrir.')); return; } Son.joue('touche'); if (c === 'c') va('copie', String(ep)); else va('match', { ep, c }); });
+  Son.ambiance('menu', .26); return { redim: 1 };
+};
+
+/** la fiche : l'essentiel de l'épisode sur une feuille */
+function ouvreFiche(ep) {
+  const d = document.createElement('div'); d.className = 'pardessus'; d.append(fond('table'));
+  d.insertAdjacentHTML('beforeend', `<header class="haut"><div class="pan titre"><h1>La fiche</h1><p>Épisode ${ep}, l’essentiel à savoir</p></div></header><div class="defile"><article class="bristol"><h2>${EPISODES[ep - 1].sujet}</h2>${FICHES[ep].map(([t, L]) => `<h3>${t}</h3><ul>${L.map(x => `<li>${M(x)}</li>`).join('')}</ul>`).join('')}</article></div><div class="bas fixe">${bouton('Ranger la fiche', 'or grand', 'data-ret')}</div>`);
+  d.fin = () => d.remove(); $('[data-ret]', d).addEventListener('click', () => { Son.joue('touche'); d.fin(); }); boite.append(d);
+}
+
+/* ---------- la finale ---------- */
+ECRANS.finale = s => {
+  const T = tenueDe(E.joueur.tenue), W = Math.ceil(LJ() / PX()), H = Math.ceil(HJ() / PX()), st = peintStade(5, W, H, Math.round(H * .62), T), c = st.image(0, 0), G = GARDIENS.euclide, f = figure({ s: 2.1, pose: POSES.bras, tenue: G.tenue, peau: G.peau, coiffe: G.coiffe, gants: G.gants, barbe: G.barbe, barbeLongue: 1, lauriers: 1, toge: 1 }); c.colle(f.b, W * .3 - f.ox, H * .62 + 24 - f.oy); const j = figureJoueur({ s: 2.1, pose: POSES.hanches }); c.colle(j.b, W * .7 - j.ox, H * .62 + 24 - j.oy); const t = c.toile(); t.className = 'scene'; t.style.width = W * PX() + 'px'; t.style.height = H * PX() + 'px'; s.append(t);
+  const oF = ouvert(E, 0, 'F'), F = E.copies.F; s.dataset.niv = 5;
+  s.insertAdjacentHTML('beforeend', `${haut('La finale', 'Alexandrie', 'terrain')}<div class="affiche"><p class="contre"><span>Euclide</span><i>contre</i><span>${nomJoueur()}</span></p></div><div class="bas fixe"><p class="pan promesse">Dix tirs sur les trois épisodes, de plus en plus durs. Il faut 8 buts. En face, Euclide : il écrivait déjà sur les diviseurs il y a 2&nbsp;300&nbsp;ans.</p>${bouton(E.x.ok ? `Rejouer (record ${E.x.m} sur 10)` : 'Entrer sur le terrain', 'or grand', 'data-go')}${oF ? bouton(copieOk(E, 'F') ? 'Copie du chapitre validée' : 'La copie du chapitre', copieOk(E, 'F') ? 'vert' : '', 'data-cop') : `<p class="mini pan">${imgIcone('cadenas')} Après la victoire : la copie du chapitre, comme un vrai contrôle.</p>`}</div>`);
+  $('[data-go]', s).addEventListener('click', () => { Son.joue('touche'); va('match', { ep: 0, c: 'x' }); }); if (oF) $('[data-cop]', s).addEventListener('click', () => { Son.joue('touche'); va('copie', 'F'); }); void F;
+  Son.ambiance('menu', .26); return { redim: 1 };
+};
+
+/* ---------- la vidéo ---------- */
+/** lecteur : depuis (seconde de départ), note (sujet), fini() ; suit ce qui a été vraiment regardé */
+function lecteur(ep, o = {}) {
+  const e = EPISODES[ep - 1], R = REPERES[ep], d = document.createElement('div'); d.className = 'lecteur'; document.body.classList.add('film');
+  d.innerHTML = `<div class="tele"><video playsinline controls preload="metadata" poster="img/${e.video}.jpg" controlslist="nodownload"><source src="videos/${e.video}.mp4" type="video/mp4"></video></div><div class="outils">${bouton('Plein écran', 'petit nu', 'data-plein')}${bouton('Sous-titres', 'petit nu', 'data-st')}</div><p class="souci cache"></p><div class="reperes">${R.map(([t, n], i) => `<button class="pan" data-t="${t}" data-i="${i}"><small>${duree(t)}</small>${n}</button>`).join('')}</div>`;
+  const v = $('video', d), N = Math.ceil(e.duree / 10); let seg = (E.ep[ep].seg || '').padEnd(N, '0').slice(0, N).split(''), dern = -1;
+  const vu = () => { E.ep[ep].seg = seg.join(''); if (!E.ep[ep].vu && seg.filter(x => x === '1').length >= N * .75) { E.ep[ep].vu = 1; garde(); if (o.vu) o.vu(); } };
+  v.addEventListener('timeupdate', () => { const t = v.currentTime, i = Math.min(N - 1, Math.floor(t / 10)); if (!v.paused && !v.seeking) { seg[i] = '1'; if (i !== dern) { dern = i; vu(); garde(); } } let k = 0; R.forEach(([a], j) => { if (t >= a - .3) k = j; }); $$('.reperes button', d).forEach((b, j) => b.classList.toggle('ici', j === k)); });
+  v.addEventListener('play', () => Son.ambiance(null)); v.addEventListener('ended', vu);
+  const souci = t => { const p = $('.souci', d); p.textContent = t; p.classList.remove('cache'); }; $('source', v).addEventListener('error', () => souci('La vidéo ne se charge pas. Vérifie ta connexion, puis recharge la page.')); v.addEventListener('error', () => souci('La vidéo ne se charge pas. Vérifie ta connexion, puis recharge la page.'));
+  const saute = t => { const f = () => { v.currentTime = t; const p = v.play(); if (p && p.catch) p.catch(() => {}); }; if (v.readyState >= 1) f(); else { v.addEventListener('loadedmetadata', f, { once: true }); v.load(); } };
+  $('.reperes', d).addEventListener('click', x => { const b = x.target.closest('[data-t]'); if (b) { Son.joue('touche'); saute(+b.dataset.t); } });
+  const piste = v.addTextTrack('subtitles', 'Français', 'fr'); try { for (const [a, b, t] of SOUS_TITRES[ep]) { const c = new VTTCue(a, b, t); c.line = 88; c.snapToLines = false; piste.addCue(c); } } catch (err) { /* pas de sous-titres sur ce navigateur */ } piste.mode = 'disabled';
+  $('[data-st]', d).addEventListener('click', x => { const t = piste, m = t.mode === 'showing'; t.mode = m ? 'disabled' : 'showing'; x.currentTarget.classList.toggle('bleu', !m); x.currentTarget.classList.toggle('nu', m); });
+  const pl = $('[data-plein]', d), possible = document.fullscreenEnabled || document.webkitFullscreenEnabled || v.webkitSupportsFullscreen !== undefined; if (!possible) pl.remove(); else pl.addEventListener('click', async () => { try { if (v.requestFullscreen) await v.requestFullscreen(); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen(); if (screen.orientation && screen.orientation.lock) await screen.orientation.lock('landscape'); } catch (err) { /* le téléphone décide */ } });
+  if (o.depuis) { const f = () => { v.currentTime = o.depuis; }; if (v.readyState >= 1) f(); else v.addEventListener('loadedmetadata', f, { once: true }); }
+  return { d, v, lance: () => { const p = v.play(); if (p && p.catch) p.catch(() => {}); }, ferme: () => { document.body.classList.remove('film'); v.pause(); vu(); garde(); v.removeAttribute('poster'); $$('source', v).forEach(x => x.remove()); v.load(); } };
+}
+ECRANS.video = (s, ep) => {
+  const e = EPISODES[ep - 1]; s.append(fond('nuit', tenueDe(E.joueur.tenue))); s.insertAdjacentHTML('beforeend', `${haut(e.titre, `Épisode ${ep}, ${e.sujet}`, 'episode:' + ep)}<div class="defile"></div><div class="bas fixe"></div>`);
+  const pied = () => { const b = $('.bas', s), o = ouvert(E, ep, 'f'); b.innerHTML = o ? bouton(E.ep[ep].f.ok ? 'Retour aux matchs' : 'Au match', 'or grand', `data-va="episode:${ep}"`) : `<p class="mini pan">Regarde la vidéo, et le premier match s’ouvre.</p>${bouton('Je l’ai déjà vue', 'nu', 'data-deja')}`; const d = $('[data-deja]', b); if (d) d.addEventListener('click', async () => { Son.joue('touche'); if (await dialogue('Déjà vue ?', '<p>Si tu te souviens bien de la vidéo, passe au match. Tu pourras y revenir quand tu veux.</p>', [['Pas encore', 'nu', 0], ['Oui, au match', 'or', 1]])) { E.ep[ep].vu = 1; garde(); va('episode', ep); } }); };
+  const l = lecteur(ep, { vu: () => { pied(); Son.joue('ouvre'); bulle('Vidéo vue. Le match Facile est ouvert.', 3600); } }); $('.defile', s).append(l.d); pied(); Son.ambiance(null); return { ferme: l.ferme };
+};
+/** la vidéo par-dessus un match ou un résultat, au bon passage */
+function passage(ep, t, sujet, retour = 'Revenir au match') { const d = document.createElement('div'); d.className = 'pardessus'; d.innerHTML = `<header class="haut"><div class="pan titre"><h1>${sujet}</h1><p>Épisode ${ep}, à ${duree(t)}</p></div></header><div class="defile"></div><div class="bas fixe">${bouton(retour, 'or grand', 'data-ret')}</div>`; const l = lecteur(ep, { depuis: t }), am = Son.veut; $('.defile', d).append(l.d); boite.append(d); l.lance(); return new Promise(ok => { const fin = () => { l.ferme(); d.remove(); if (am) Son.ambiance(am.n, am.v); ok(); }; $('[data-ret]', d).addEventListener('click', () => { Son.joue('touche'); fin(); }); d.fin = fin; }); }

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Lucarne</title>
+<meta name="claude:search" content="Jeu de révision de maths pour la classe de seconde, en pixels : chaque question est un tir au but. Chapitre 1, arithmétique : multiples et diviseurs, nombres pairs et impairs, fractions irréductibles. Vidéos, matchs de plus en plus durs, copies corrigées par un coach, trophées.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Le jeu de révision de maths de seconde où chaque question est un tir au but.">
+<meta name="theme-color" content="#1a2233">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lucarne">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="img/icone-32.png">
+<link rel="apple-touch-icon" href="img/icone-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="dehors" aria-hidden="true"></canvas>
+<main id="jeu">
+  <div id="ecran"></div>
+  <div id="bulle" role="status"></div>
+  <canvas id="volet" aria-hidden="true"></canvas>
+  <div id="tourne"><p>Remets ton téléphone debout pour jouer.</p></div>
+  <div id="attente"><i></i></div>
+</main>
+<noscript>Lucarne a besoin de JavaScript pour fonctionner.</noscript>
+<script src="js/pixel.js"></script>
+<script src="js/joueurs.js"></script>
+<script src="js/stades.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/decor.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/saison1.js"></script>
+<script src="js/sous-titres.js"></script>
+<script src="js/etat.js"></script>
+<script src="js/sons.js"></script>
+<script src="js/jeu.js"></script>
+<script src="js/match.js"></script>
+<script src="js/coach.js"></script>
+<script src="js/depart.js"></script>
+</body>
+</html>
