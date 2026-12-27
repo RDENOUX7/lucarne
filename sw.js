@@ -1,10 +1,34 @@
-/* LUCARNE : garde le jeu sous la main quand la connexion est mauvaise. Les vidéos passent toujours par le réseau. */
-const RESERVE = 'lucarne-1';
-const FICHIERS = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'fonts/jersey10.woff2', 'fonts/jersey10-ext.woff2', 'fonts/jersey15.woff2', 'fonts/jersey15-ext.woff2', 'fonts/signes.woff2', 'js/pixel.js', 'js/joueurs.js', 'js/stades.js', 'js/scene.js', 'js/terrain.js', 'js/decor.js', 'js/questions.js', 'js/saison1.js', 'js/sous-titres.js', 'js/etat.js', 'js/sons.js', 'js/jeu.js', 'js/match.js', 'js/coach.js', 'js/depart.js', 'img/e01.png', 'img/e02.png', 'img/e03.png', 'img/icone-32.png', 'img/icone-180.png', 'img/icone-192.png', 'sons/arret.mp3', 'sons/but.mp3', 'sons/dehors.mp3', 'sons/elan.mp3', 'sons/fin.mp3', 'sons/frappe.mp3', 'sons/gagne.mp3', 'sons/lucarne.mp3', 'sons/menu.mp3', 'sons/non.mp3', 'sons/ok.mp3', 'sons/ouvre.mp3', 'sons/papier.mp3', 'sons/perd.mp3', 'sons/poteau.mp3', 'sons/serie.mp3', 'sons/sifflet.mp3', 'sons/stade.mp3', 'sons/tampon.mp3', 'sons/tic.mp3', 'sons/touche.mp3'];
-self.addEventListener('install', e => { e.waitUntil(caches.open(RESERVE).then(c => c.addAll(FICHIERS)).then(() => self.skipWaiting())); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(L => Promise.all(L.filter(n => n !== RESERVE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
+/* LUCARNE : garde le jeu sous la main quand la connexion est mauvaise. Les vidéos passent toujours par le réseau.
+   La réserve contient une version complète, jamais un mélange : une fois remplie, elle ne bouge plus.
+   À chaque mise à jour, changer le numéro V ici, dans index.html, style.css et au bout de chaque script. */
+const V = 2;
+const RESERVE = 'lucarne-' + V;
+const FICHIERS = ['./', 'index.html', 'manifest.webmanifest', 'style.css?v=2', 'js/pixel.js?v=2', 'js/joueurs.js?v=2', 'js/stades.js?v=2', 'js/scene.js?v=2', 'js/terrain.js?v=2', 'js/decor.js?v=2', 'js/questions.js?v=2', 'js/saison1.js?v=2', 'js/chapitre2.js?v=2', 'js/sous-titres.js?v=2', 'js/droite.js?v=2', 'js/objets.js?v=2', 'js/etat.js?v=2', 'js/sons.js?v=2', 'js/jeu.js?v=2', 'js/match.js?v=2', 'js/coach.js?v=2', 'js/depart.js?v=2', 'fonts/jersey10-ext.woff2', 'fonts/jersey10.woff2', 'fonts/jersey15-ext.woff2', 'fonts/jersey15.woff2', 'fonts/signes.woff2?v=2', 'img/e01.png', 'img/e02.png', 'img/e03.png', 'img/e04.png', 'img/e05a.png', 'img/e05b.png', 'img/e06.png', 'img/e07.png', 'img/e08.png', 'img/icone-180.png', 'img/icone-192.png', 'img/icone-32.png', 'sons/arret.mp3', 'sons/but.mp3', 'sons/dehors.mp3', 'sons/elan.mp3', 'sons/fin.mp3', 'sons/frappe.mp3', 'sons/gagne.mp3', 'sons/lucarne.mp3', 'sons/menu.mp3', 'sons/non.mp3', 'sons/ok.mp3', 'sons/ouvre.mp3', 'sons/papier.mp3', 'sons/perd.mp3', 'sons/piece.mp3', 'sons/poteau.mp3', 'sons/serie.mp3', 'sons/sifflet.mp3', 'sons/stade.mp3', 'sons/tampon.mp3', 'sons/tic.mp3', 'sons/touche.mp3'];
+const MARQUE = { html: 'INDEX_V=' + V, js: 'LV || []).push(' + V + ')', css: '--version:' + V };
+/** va chercher un fichier sur le réseau, et vérifie que c'est bien celui de cette version */
+const prend = async u => {
+  const r = await fetch(new Request(u, { cache: 'reload' })); if (!r.ok) throw new Error(u);
+  const nom = u.split('?')[0], m = nom === 'js/depart.js' ? 'VERSION = ' + V : MARQUE[u === './' ? 'html' : nom.split('.').pop()];
+  if (m && !(await r.clone().text()).includes(m)) throw new Error('ancienne version de ' + u);
+  return r;
+};
+const reserve = u => caches.open(RESERVE).then(c => c.match(u));
+/** remplit la réserve, ou ce qui y manque (téléphone éteint au milieu d'une mise à jour) */
+const remplit = async () => {
+  const c = await caches.open(RESERVE), a = new Set((await c.keys()).map(r => r.url));
+  await Promise.all(FICHIERS.filter(u => !a.has(new URL(u, location).href)).map(u => prend(u).then(r => c.put(u, r))));
+};
+let pleine = false;
+self.addEventListener('install', e => { e.waitUntil(remplit().then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(L => Promise.all(L.filter(n => /^lucarne-/.test(n) && n !== RESERVE).map(n => caches.delete(n)))).then(() => self.clients.claim())); });
+/** la page : le réseau d'abord, pour avoir les mises à jour ; la réserve s'il ne répond pas ou traîne trop */
+const page = r => new Promise((ok, non) => {
+  let fini = false; const rend = x => { if (!fini) { fini = true; clearTimeout(t); ok(x); } }, secours = f => reserve('index.html').then(x => x ? rend(x) : f && f());
+  const t = setTimeout(() => secours(), 5000);
+  fetch(r).then(x => x.ok ? rend(x) : secours(() => rend(x)), e => secours(() => non(e)));
+});
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || /\.mp4$/.test(u.pathname) || e.request.headers.has('range')) return;
-  // le réseau d'abord, pour avoir les mises à jour ; la réserve si le réseau manque
-  e.respondWith(fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); caches.open(RESERVE).then(c => c.put(e.request, k)); } return r; }).catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || Response.error())));
+  const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || /\.mp4$/.test(u.pathname) || r.headers.has('range')) return;
+  if (r.mode === 'navigate') { e.respondWith(page(r)); if (!pleine) { pleine = true; e.waitUntil(remplit().catch(() => { pleine = false; })); } return; }
+  e.respondWith(reserve(r).then(x => x || fetch(r)));
 });

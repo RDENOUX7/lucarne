@@ -1,4 +1,5 @@
 /* LUCARNE, saison 1 : Nombres et calculs.
+   Ce fichier : la liste des chapitres et des épisodes, et tout le chapitre 1. Le chapitre 2 est dans chapitre2.js.
    Une question est une recette : elle tire ses nombres au hasard, donc elle change à chaque partie.
    t : 'but' (4 zones du but), 'duel' (2 zones), 'liste', 'nb' (clavier), 'fr' (fraction), 'puces' (plusieurs réponses), 'ordre' (étapes)
    q énoncé · g ligne en grand · s petite note · c choix {t, ok, e: pourquoi c'est faux} · r réponse
@@ -6,8 +7,8 @@
 'use strict';
 
 const CHAPITRES = [
-  { n: 1, titre: 'Arithmétique', stat: 'ARI', pret: true, boss: 'Euclide' },
-  { n: 2, titre: 'Nombres réels et intervalles', stat: 'INT' },
+  { n: 1, titre: 'Arithmétique', stat: 'ARI', pret: true, eps: [1, 2, 3], fin: 'x', cop: 'F', boss: 'euclide', lieu: 'Alexandrie', stade: 5, stades: { f: 1, m: 2, d: 3, l: 4 }, lieux: { f: 'Le city', m: 'Le municipal', d: 'Le grand stade', l: 'Le chaudron' }, mot: 'Dix tirs sur les trois épisodes, de plus en plus durs. Il faut 8 buts. En face, Euclide : il écrivait déjà sur les diviseurs il y a 2 300 ans.' },
+  { n: 2, titre: 'Réels et intervalles', stat: 'INT', pret: true, eps: [4, 5, 6, 7, 8], fin: 'y', cop: 'G', boss: 'pythagore', lieu: 'Crotone', stade: 10, stades: { f: 6, m: 7, d: 8, l: 9 }, lieux: { f: 'Le city, la nuit', m: 'Le municipal, sous la pluie', d: 'Le grand stade, sous la neige', l: 'Le chaudron en feu' }, mot: 'Dix tirs, deux par épisode, puis de plus en plus durs. Il faut 8 buts. En face, Pythagore : pour ses disciples, tout nombre était une fraction. Toi, tu connais √2.' },
   { n: 3, titre: 'Puissances, racines et fractions', stat: 'PUI' },
   { n: 4, titre: 'Calcul littéral', stat: 'LIT' },
   { n: 5, titre: 'Équations', stat: 'EQU' },
@@ -15,17 +16,22 @@ const CHAPITRES = [
 ];
 
 const NIVEAUX = [
-  { c: 'f', nom: 'Facile', lieu: 'Le city', stade: 1, tirs: 5, seuil: 3 },
-  { c: 'm', nom: 'Moyen', lieu: 'Le municipal', stade: 2, tirs: 5, seuil: 4 },
-  { c: 'd', nom: 'Difficile', lieu: 'Le grand stade', stade: 3, tirs: 5, seuil: 4 },
-  { c: 'l', nom: 'Légende', lieu: 'Le chaudron', stade: 4, tirs: 5, seuil: 4 }
+  { c: 'f', nom: 'Facile', tirs: 5, seuil: 3 },
+  { c: 'm', nom: 'Moyen', tirs: 5, seuil: 4 },
+  { c: 'd', nom: 'Difficile', tirs: 5, seuil: 4 },
+  { c: 'l', nom: 'Légende', tirs: 5, seuil: 4 }
 ];
-const FINALE = { c: 'x', nom: 'Finale', lieu: 'Alexandrie', stade: 5, tirs: 10, seuil: 8 };
+const FINALE = { nom: 'Finale', tirs: 10, seuil: 8 };
 
 const EPISODES = [
   { n: 1, ch: 1, titre: 'Le tournoi', sujet: 'Multiples et diviseurs', video: 'e01', duree: 441, promesse: 'Savoir si un nombre en divise un autre, et trouver tous ses diviseurs.' },
   { n: 2, ch: 1, titre: 'La caisse claire', sujet: 'Pair, impair et démonstrations', video: 'e02', duree: 426, promesse: 'Écrire un nombre 2k ou 2k + 1, et prouver une règle avec des lettres.' },
-  { n: 3, ch: 1, titre: 'Le meilleur tireur', sujet: 'Fractions irréductibles', video: 'e03', duree: 437, promesse: 'Simplifier une fraction jusqu’au bout, et comparer deux tireurs.' }
+  { n: 3, ch: 1, titre: 'Le meilleur tireur', sujet: 'Fractions irréductibles', video: 'e03', duree: 437, promesse: 'Simplifier une fraction jusqu’au bout, et comparer deux tireurs.' },
+  { n: 4, ch: 2, titre: 'Les nombres d’un match', sujet: 'Les familles de nombres', video: 'e04', duree: 451, promesse: 'Trouver la plus petite famille d’un nombre : ℕ, ℤ, 𝔻, ℚ ou ℝ.' },
+  { n: 5, ch: 2, titre: 'L’enquête √2', sujet: 'Prouver par l’absurde', video: 'e05a', duree: 403, parties: [{ video: 'e05a', duree: 403, titre: 'L’alibi' }, { video: 'e05b', duree: 411, titre: 'L’enquête √2' }], promesse: 'Prouver que [1/3] n’est pas un décimal, et que √2 n’est pas une fraction.' },
+  { n: 6, ch: 2, titre: 'Le filtre à joueurs', sujet: 'Les intervalles', video: 'e06', duree: 527, promesse: 'Écrire un intervalle, puis trouver une intersection ou une réunion.' },
+  { n: 7, ch: 2, titre: 'Dans la zone', sujet: 'La valeur absolue', video: 'e07', duree: 448, promesse: 'Voir |x − a| comme une distance, et en faire un intervalle.' },
+  { n: 8, ch: 2, titre: 'Arrondir sans mentir', sujet: 'Encadrer et arrondir', video: 'e08', duree: 495, promesse: 'Encadrer un nombre, puis choisir et justifier un arrondi.' }
 ];
 
 const Q = {}; // toutes les recettes, rangées par clé : épisode + niveau
@@ -572,3 +578,4 @@ const REPERES = {
 };
 
 if (typeof module !== 'undefined') module.exports = { CHAPITRES, NIVEAUX, FINALE, EPISODES, Q, COPIES, FICHES, REPERES };
+(window.LV = window.LV || []).push(2);

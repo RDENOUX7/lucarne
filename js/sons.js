@@ -17,7 +17,7 @@ const Son = {
       if (this.veut && this.veut.n === n && !this.boucle) this.ambiance(n, this.veut.v);
     };
     await Promise.all(['tic', 'touche', 'elan', 'frappe', 'but', 'lucarne', 'arret', 'poteau', 'dehors', 'sifflet', 'ok', 'non', 'papier', 'menu'].map(lit));
-    await Promise.all(['fin', 'gagne', 'perd', 'ouvre', 'serie', 'tampon', 'stade'].map(lit)); this.pret = true;
+    await Promise.all(['fin', 'gagne', 'perd', 'ouvre', 'serie', 'tampon', 'piece', 'stade'].map(lit)); this.pret = true;
   },
   balise(n, v) { const a = new Audio(`sons/${n}.mp3`); a.volume = Math.min(1, v); const p = a.play(); if (p && p.catch) p.catch(() => {}); return a; },
   joue(n, v = 1) { if (!this.reg.son || !this.ctx || !this.buf[n]) return; if (this.buf[n] === 'balise') return void this.balise(n, v * .8); const s = this.ctx.createBufferSource(), g = this.ctx.createGain(); g.gain.value = v; s.buffer = this.buf[n]; s.connect(g); g.connect(this.gE); s.start(); },
@@ -35,3 +35,4 @@ const Son = {
   retour() { if (this.boucle && this.boucle.a) this.boucle.a.play().catch(() => {}); if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }
 };
 const vibre = m => { try { if (Son.reg.son && navigator.vibrate) navigator.vibrate(m); } catch (e) { /* pas de vibreur */ } };
+(window.LV = window.LV || []).push(2);

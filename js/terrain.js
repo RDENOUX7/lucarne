@@ -19,57 +19,78 @@ const ICONES = {
   bascule: ['...KKK....', '..KWWWK...', '.KWWWWWK..', 'KWWWWWWWK.', 'KKKKKKKKK.', '..........', 'KKKKKKKKK.', 'KWWWWWWWK.', '.KWWWWWK..', '..KWWWK...', '...KKK....'],
   retour: ['.....KK...', '....KWK...', '...KWWKKKK', '..KWWWWWWK', '.KWWWWWWWK', '..KWWWWWWK', '...KWWKKKK', '....KWK...', '.....KK...'],
   croix: ['.KK...KK.', 'KWWK.KWWK', 'KWWWKWWWK', '.KWWWWWK.', '..KWWWK..', '.KWWWWWK.', 'KWWWKWWWK', 'KWWK.KWWK', '.KK...KK.'],
+  piece: ['...KKKKK...', '.KKYYYYYKK.', '.KYWYYYYyK.', 'KYWYKKKYYyK', 'KYWYKYYYYyK', 'KYYYKYYYYyK', 'KYYYKYYYYyK', 'KYYYKKKYYyK', '.KYYYYYYyK.', '.KKyyyyyKK.', '...KKKKK...'],
+  chaussure: ['.KKKK...........', '.KRRRKK.........', '.KRRRRRK........', '.KRRRRRRKKK.....', '.KRRRWRRRRRKK...', '.KRRWRRWRRRRRK..', 'KRRRRRWRRWRRRRK.', 'KRRRRRRRWRRRRRRK', 'KrrrrrrrrrrrrrrK', 'KWWWWWWWWWWWWWWK', '.KKWKKKWKKKWKKK.', '..KKK.KKK.KKK...'],
+  visage: ['...KKKKKKK...', '..KOOOOOOOK..', '.KOOOOOOOOOK.', '.KOOOOOOOOOK.', '.KOMMMMMMMOK.', 'KKMMMMMMMMMKK', 'KMMKMMMMKMMMK', '.KMKMMMMKMMK.', '.KMMMMMMMMMK.', '.KMMMKKKMMMK.', '..KMMMMMMMK..', '...KKKKKKK...'],
+  fete: ['..K......K...', '.KYK.KK.KRK..', '..K.KBBK.K...', '.....KK......', '...KKKKKK.K..', '.KKRRRRRRKKYK', '..KWRRRRRK.K.', '...KRWRRRK...', '...KRRWRRK...', '....KRRWRK...', '....KRRRWK...', '.....KRRRK...', '......KKK....'],
   copain: ['...KKKK......', '..KooooK.....', '..KoMMMK.KKKK', '..KMKMKK.KWWK', '..KMMMMK.KKKK', '...KMMK..KWWK', '.KKBBBBKKMKKK', 'KBBBBBBBBMK..', 'KBKBBBBKKK...', 'KMKBBBBK.....', '.KKBBBBK.....', '..KNNNNK.....', '..KNKKNK.....', '..KKK.KKK....']
 };
 const _ic = {};
 /** renvoie une image (data:) d'une icône */
-function icone(n) { if (_ic[n]) return _ic[n]; const L = ICONES[n] || [''], b = n === 'ballon' ? new Buf(13, 13) : new Buf(Math.max(...L.map(l => l.length)), L.length); if (n === 'ballon') dessineBallon(b, 6.5, 6.5, 5.4, .5); else b.spr(L.map(l => l.padEnd(b.w, '.')), PAL, 0, 0); const c = b.toile(); return _ic[n] = { src: c.toDataURL(), w: b.w, h: b.h }; }
+function icone(n) { if (_ic[n]) return _ic[n]; const L = ICONES[n] || [''], b = n === 'ballon' ? new Buf(13, 13) : new Buf(Math.max(...L.map(l => l.length)), L.length, 1); if (n === 'ballon') dessineBallon(b, 6.5, 6.5, 5.4, .5); else b.spr(L.map(l => l.padEnd(b.w, '.')), PAL, 0, 0); const c = b.toile(); return _ic[n] = { src: c.toDataURL(), w: b.w, h: b.h }; }
 /** e : grossissement, en pixels du jeu */
-const imgIcone = (n, e = 1, cl = '') => { const i = icone(n); return `<img class="ic ${cl}" src="${i.src}" style="width:calc(var(--p)*${i.w * e});height:calc(var(--p)*${i.h * e})" alt="" draggable="false">`; };
+const imgIcone = (n, e = 1, cl = '') => { const i = icone(n); return `<img class="ic ${cl}" src="${i.src}" style="width:calc(var(--p)*${i.w * e});height:calc(var(--p)*${i.h * e});aspect-ratio:${i.w}/${i.h}" alt="" draggable="false">`; };
 
 /* ---------- la carte du chapitre ---------- */
+const THEMES = {
+  1: { abords: '#3c8b42', a: '#4fa84a', b: '#5ab554', craie: '#f4f3e2', fonce: .45, nuit: '#1a2340' },
+  2: { abords: '#1f5a4c', a: '#2a7a5c', b: '#328a66', craie: '#eef6f0', fonce: .5, nuit: '#0f1836', soir: 1, droite: 1 },
+  3: { abords: '#a87a4c', a: '#d2a068', b: '#dcac74', craie: '#fff8e4', fonce: .4, nuit: '#2a2340' },
+  4: { abords: '#3f7a8c', a: '#58a0a8', b: '#64acb2', craie: '#f4fbf8', fonce: .45, nuit: '#14304a' },
+  5: { abords: '#5a4a86', a: '#7a68b0', b: '#8674bc', craie: '#f6f0ff', fonce: .5, nuit: '#1c1440' },
+  6: { abords: '#8c4a3c', a: '#b8664c', b: '#c47458', craie: '#fff4e8', fonce: .5, nuit: '#2e1428' }
+};
+/** les coéquipiers, un par épisode */
+const COPAINS = [
+  { peau: 4, coiffe: { s: 'tresses', c: '#23191a' } }, { peau: 0, coiffe: { s: 'court', c: '#7a4a28' } }, { peau: 3, coiffe: { s: 'boucles', c: '#23191a' }, accs: [{ id: 'serre', c: '#fffdf2' }] },
+  { peau: 1, coiffe: { s: 'long', c: '#d9a441' } }, { peau: 5, coiffe: { s: 'afro', c: '#23191a' } }, { peau: 2, coiffe: { s: 'crete', c: '#23191a' } }, { peau: 0, coiffe: { s: 'frange', c: '#b5531f' } }, { peau: 3, coiffe: { s: 'locks', c: '#23191a' } }
+];
 class Carte {
   constructor(t) { this.t = t; this.g = t.getContext('2d'); }
-  /** noeuds : [{u:-1..1, v:0..1}] en coordonnées du terrain (v = 0 : but adverse) */
-  prepare(cssW, cssH, haut, bas, noeuds, etat, joueur, chapitre = 1) {
-    const px = taillePixel(cssW), W = Math.ceil(cssW / px), H = Math.ceil(cssH / px); Object.assign(this, { px, W, H, noeuds, etat, joueur });
-    this.t.width = W; this.t.height = H; this.t.style.width = W * px + 'px'; this.t.style.height = H * px + 'px'; this.g.imageSmoothingEnabled = false;
+  /** noeuds : [{u:-1..1, v:0..1, ep}] en coordonnées du terrain (v = 0 : but adverse) ; boss : gardien de la finale */
+  prepare(cssW, cssH, haut, bas, noeuds, etat, joueur, chapitre = 1, boss = 'euclide') {
+    const px = taillePixel(cssW), W = Math.ceil(cssW / px), H = Math.ceil(cssH / px), TH = THEMES[chapitre] || THEMES[1]; Object.assign(this, { px, W, H, noeuds, etat, joueur, boss, TH });
+    this.t.width = W * FIN; this.t.height = H * FIN; this.t.style.width = W * px + 'px'; this.t.style.height = H * px + 'px'; this.g.imageSmoothingEnabled = false;
     const yt = Math.round(haut / px) + 46, yb = Math.round((cssH - bas) / px) - 8, wt = W * .37, wb = W * .56, cx = W / 2, a = .68; this.yt = yt; this.yb = yb;
     this.P = (u, v) => { const k = v * a / (1 + (a - 1) * v), y = yt + (yb - yt) * k, w = wt + (wb - wt) * k; return [cx + u * w, y, .6 + .42 * k]; };
-    const B = new Buf(W, H), g = graine(41), kit = joueur.tenue, P = this.P;
+    const B = new Buf(W, H), g = graine(41), kit = joueur.tenue, P = this.P, cr = TH.craie;
     // tribune du fond et des côtés
-    B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: .45, nuit: '#1a2340', idx: 0, exc: 0 });
+    B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: TH.fonce, nuit: TH.nuit, idx: 0, exc: 0 });
     panneaux(B, W, yt - 17, 9, [['CHAPITRE ' + chapitre, '#e0412f', '#fffdf2'], ['BUVETTE', '#fffdf2', '#1a2233'], ['LUCARNE', '#1a2233', '#ffd23e'], ['GARAGE MARTINEZ', '#2b5fd9', '#fffdf2']], graine(9));
     // abords puis terrain tondu en bandes
-    B.rect(0, yt - 8, W, H, '#3c8b42'); const n = 9;
-    for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, A = P(-1, v0), C = P(1, v0), D = P(1, v1), E = P(-1, v1); B.poly([[A[0], A[1]], [C[0], C[1]], [D[0], D[1] + .6], [E[0], E[1] + .6]], i % 2 ? '#4fa84a' : '#5ab554'); }
-    B.poly([[P(-1, 1)[0], yb - 1], [P(1, 1)[0], yb - 1], [W + 60, H], [-60, H]], '#4fa84a');
-    for (let i = 0; i < W * H / 40; i++) { const x = g() * W, y = yt - 8 + g() * (H - yt + 8), c = B.lit(x, y); if (c) B.rect(x, y, 1, 1, g() < .5 ? plusSombre(c, .1) : plusClair(c, .1)); }
-    const L = (a0, a1, b0, b1) => { const A = P(a0, a1), D = P(b0, b1), m = 10; for (let i = 0; i < m; i++) { const q0 = P(a0 + (b0 - a0) * i / m, a1 + (b1 - a1) * i / m), q1 = P(a0 + (b0 - a0) * (i + 1) / m, a1 + (b1 - a1) * (i + 1) / m); B.seg(q0[0], q0[1], q1[0], q1[1], '#f4f3e2'); if (a1 === b1) B.seg(q0[0], q0[1] + 1, q1[0], q1[1] + 1, '#f4f3e2', .55); } };
+    B.rect(0, yt - 8, W, H, TH.abords); const n = 9;
+    for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, A = P(-1, v0), C = P(1, v0), D = P(1, v1), E = P(-1, v1); B.poly([[A[0], A[1]], [C[0], C[1]], [D[0], D[1] + .6], [E[0], E[1] + .6]], i % 2 ? TH.a : TH.b); }
+    B.poly([[P(-1, 1)[0], yb - 1], [P(1, 1)[0], yb - 1], [W + 60, H], [-60, H]], TH.a);
+    for (let i = 0; i < W * H / 12; i++) { const x = g() * W, y = yt - 8 + g() * (H - yt + 8), c = B.lit(x, y); if (c) B.rect(x, y, .5, .5 + (y > H * .6 ? .5 : 0), g() < .5 ? plusSombre(c, .12) : plusClair(c, .12)); }
+    if (TH.soir) { for (const [u, v, r] of [[-.5, .16, 60], [.5, .16, 60], [0, .55, 96], [-.6, .95, 70], [.6, .95, 70]]) { const p = P(u, v); B.halo(p[0], p[1], r, '#d8ffe0', .32, 1); } }
+    const L = (a0, a1, b0, b1) => { const m = 10; for (let i = 0; i < m; i++) { const q0 = P(a0 + (b0 - a0) * i / m, a1 + (b1 - a1) * i / m), q1 = P(a0 + (b0 - a0) * (i + 1) / m, a1 + (b1 - a1) * (i + 1) / m); B.seg(q0[0], q0[1], q1[0], q1[1], cr); if (a1 === b1) B.seg(q0[0], q0[1] + 1, q1[0], q1[1] + 1, cr, .5, 1); } };
     L(-1, 0, 1, 0); L(-1, 0, -1, 1); L(1, 0, 1, 1); L(-1, .5, 1, .5); L(-.56, 0, -.56, .2); L(.56, 0, .56, .2); L(-.56, .2, .56, .2); L(-.28, 0, -.28, .08); L(.28, 0, .28, .08); L(-.28, .08, .28, .08); L(-.56, 1, -.56, .84); L(.56, 1, .56, .84); L(-.56, .84, .56, .84);
-    const arc = (cu, cv, ru, rv, a0, a1) => { let q; for (let i = 0; i <= 40; i++) { const t = a0 + (a1 - a0) * i / 40, p = P(cu + Math.cos(t) * ru, cv + Math.sin(t) * rv); if (q) B.seg(q[0], q[1], p[0], p[1], '#f4f3e2'); q = p; } }; arc(0, .5, .3, .12, 0, 6.283); arc(0, .14, .24, .1, .62, 2.52); { const p = P(0, .5); B.disc(p[0], p[1], 1.6, '#f4f3e2'); }
+    const arc = (cu, cv, ru, rv, a0, a1) => { let q; for (let i = 0; i <= 60; i++) { const t = a0 + (a1 - a0) * i / 60, p = P(cu + Math.cos(t) * ru, cv + Math.sin(t) * rv); if (q) B.seg(q[0], q[1], p[0], p[1], cr); q = p; } }; arc(0, .5, .3, .12, 0, 6.283); arc(0, .14, .24, .1, .62, 2.52); { const p = P(0, .5); B.disc(p[0], p[1], 1.6, cr); }
+    if (TH.droite) for (let i = -4; i <= 4; i++) { const p = P(i * .225, .5); B.rect(p[0] - .5, p[1] - 3, 1, 7, cr); if (Math.abs(i) !== 0) { const s = String(Math.abs(i)); chiffres(B, s, p[0] + (i < 0 ? 1.5 : .5), p[1] + 6, cr); if (i < 0) B.rect(p[0] - 3, p[1] + 8, 2, 1, cr); } } // la ligne médiane est une droite graduée
     // but adverse
-    const by = yt, bw = 27, bh = 22; for (let x = -bw + 3; x < bw - 1; x += 4) B.seg(cx + x, by - bh + 4, cx + x, by - 3, '#eef3ea', .55); for (let y = 4; y < bh - 2; y += 4) B.seg(cx - bw + 3, by - bh + y, cx + bw - 3, by - bh + y, '#eef3ea', .55);
-    B.rect(cx - bw - 1, by - bh - 1, bw * 2 + 2, 4, ENCRE); B.rect(cx - bw - 1, by - bh, 4, bh + 2, ENCRE); B.rect(cx + bw - 3, by - bh, 4, bh + 2, ENCRE); B.rect(cx - bw, by - bh, bw * 2, 2, '#fffef6'); B.rect(cx - bw, by - bh, 2, bh + 1, '#fffef6'); B.rect(cx + bw - 2, by - bh, 2, bh + 1, '#fffef6');
+    const by = yt, bw = 27, bh = 22; for (let x = -bw + 3; x < bw - 1; x += 3) B.seg(cx + x, by - bh + 4, cx + x, by - 3, '#eef3ea', .55, 1); for (let y = 4; y < bh - 2; y += 3) B.seg(cx - bw + 3, by - bh + y, cx + bw - 3, by - bh + y, '#eef3ea', .55, 1);
+    B.rect(cx - bw - 1, by - bh - 1, bw * 2 + 2, 4, ENCRE); B.rect(cx - bw - 1, by - bh, 4, bh + 2, ENCRE); B.rect(cx + bw - 3, by - bh, 4, bh + 2, ENCRE); B.rect(cx - bw, by - bh, bw * 2, 2, '#fffef6'); B.rect(cx - bw, by - bh, 2, bh + 1, '#fffef6'); B.rect(cx + bw - 2, by - bh, 2, bh + 1, '#fffef6'); B.rect(cx - bw, by - bh + 1.5, bw * 2, .5, '#c3ccd0'); B.rect(cx - bw + 1.5, by - bh + 2, .5, bh - 1, '#c3ccd0'); B.rect(cx + bw - .5, by - bh + 1, .5, bh, '#c3ccd0');
     // passes
-    const S = noeuds.map(q => P(q.u, q.v)); for (let i = 0; i + 1 < S.length; i++) { const A = S[i], D = S[i + 1], fait = etat[i] === 2, mx = (A[0] + D[0]) / 2 + (i % 2 ? -22 : 22), my = (A[1] + D[1]) / 2; let q = null, d = 0; for (let k = 0; k <= 60; k++) { const t = .1 + k / 60 * .76, x = A[0] * (1 - t) ** 2 + 2 * mx * t * (1 - t) + D[0] * t * t, y = A[1] * (1 - t) ** 2 + 2 * my * t * (1 - t) + D[1] * t * t; if (q) { d += Math.hypot(x - q[0], y - q[1]); if (fait || Math.floor(d / 5) % 2 === 0) { B.rect(x - 1, y + 1, 2, 2, '#2c6b34'); B.rect(x - 1, y, 2, 2, fait ? '#ffd23e' : '#fffaea'); } if (k === 60) { const an = Math.atan2(y - q[1], x - q[0]); for (const s of [2.5, -2.5]) B.cap(x, y, x + Math.cos(an + s) * 6, y + Math.sin(an + s) * 6, 1.1, 1.1, fait ? '#ffd23e' : '#fffaea'); } } q = [x, y]; } }
+    const S = noeuds.map(q => P(q.u, q.v)), dx = noeuds.length > 4 ? 14 : 22; for (let i = 0; i + 1 < S.length; i++) { const A = S[i], D = S[i + 1], fait = etat[i] === 2, mx = (A[0] + D[0]) / 2 + (i % 2 ? -dx : dx), my = (A[1] + D[1]) / 2; let q = null, d = 0; for (let k = 0; k <= 90; k++) { const t = .1 + k / 90 * .76, x = A[0] * (1 - t) ** 2 + 2 * mx * t * (1 - t) + D[0] * t * t, y = A[1] * (1 - t) ** 2 + 2 * my * t * (1 - t) + D[1] * t * t; if (q) { d += Math.hypot(x - q[0], y - q[1]); if (fait || Math.floor(d / 5) % 2 === 0) { B.rect(x - 1, y + 1, 2, 1.5, plusSombre(TH.abords, .3)); B.rect(x - 1, y, 2, 1.5, fait ? '#ffd23e' : '#fffaea'); } if (k === 90) { const an = Math.atan2(y - q[1], x - q[0]); for (const s of [2.5, -2.5]) B.cap(x, y, x + Math.cos(an + s) * 6, y + Math.sin(an + s) * 6, 1, 1, fait ? '#ffd23e' : '#fffaea'); } } q = [x, y]; } }
     this.fond = B.toile(); this.S = S; this.cache = {}; return this;
   }
   pos(i) { const p = this.S[i]; return [p[0] * this.px, p[1] * this.px, p[2]]; }
   sprite(cle, o) { if (!this.cache[cle]) { const f = figure(o); this.cache[cle] = { c: f.b.toile(), ox: f.ox, oy: f.oy }; } return this.cache[cle]; }
+  im(c, x, y) { this.g.drawImage(c, Math.round(x * FIN), Math.round(y * FIN)); }
+  ombre(x, y, w) { const g = this.g; g.globalAlpha = .3; g.fillStyle = '#0e1a22'; g.beginPath(); g.ellipse(x * FIN, y * FIN, w * FIN, w * .3 * FIN, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; }
   rend(t) {
     const g = this.g, J = this.joueur, { S, etat } = this; if (!S) return; g.drawImage(this.fond, 0, 0);
     // gardien de la finale
-    const E = GARDIENS.euclide, i0 = Math.floor(t * 2) % 2, e = this.sprite('eu' + i0, { s: .5, pose: POSES[i0 ? 'garde2' : 'garde'], tenue: E.tenue, peau: E.peau, coiffe: E.coiffe, gants: E.gants, barbe: E.barbe, barbeLongue: 1, lauriers: 1, toge: 1 }); g.drawImage(e.c, Math.round(this.W / 2 - e.ox + Math.sin(t) * 4), this.yt - e.oy);
-    const mates = [{ peau: 4, coiffe: { s: 'tresses', c: '#23191a' } }, { peau: 0, coiffe: { s: 'court', c: '#7a4a28' } }, { peau: 3, coiffe: { s: 'boucles', c: '#23191a' } }];
+    const E = GARDIENS[this.boss], u = Math.round((.5 - .5 * Math.cos(t * 4)) * 3) / 3, e = this.sprite('eu' + u, { ...E, s: .5, pose: melangePose(POSES.garde, POSES.garde2, u) }); this.ombre(this.W / 2 + Math.sin(t) * 4, this.yt, 7); this.im(e.c, this.W / 2 - e.ox + Math.sin(t) * 4, this.yt - e.oy);
     S.forEach((p, i) => {
-      if (this.noeuds[i].finale) return; const ici = i === this.courant, m = ici ? { peau: J.peau, coiffe: J.coiffe } : mates[i % 3], s = Math.max(.62, p[2]) * .82, P = etat[i] === 0 ? 'bras' : ici ? (Math.sin(t * 3) > 0 ? 'debout' : 'hanches') : 'debout';
-      const f = this.sprite(i + P + (ici ? 'J' : '') + etat[i], { s, pose: POSES[P], tenue: etat[i] === 0 ? { c1: '#9aa4b0', c2: '#7f8a97', m: 'uni', short: '#8a94a1', bas: '#9aa4b0', pieds: '#5d6775', ecusson: '#9aa4b0' } : J.tenue, peau: etat[i] === 0 ? '#a3a7ad' : m.peau, coiffe: etat[i] === 0 ? { s: m.coiffe.s, c: '#59616d' } : m.coiffe, humeur: etat[i] === 2 ? 'content' : '' });
-      g.globalAlpha = .28; g.fillStyle = ENCRE; g.fillRect(Math.round(p[0] - 9 * s), Math.round(p[1]), Math.round(18 * s), 3); g.globalAlpha = 1; const saut = ici ? Math.abs(Math.sin(t * 3)) * 0 : 0; g.drawImage(f.c, Math.round(p[0] - f.ox), Math.round(p[1] - f.oy + 1 - saut));
+      if (this.noeuds[i].finale) return; const ici = i === this.courant, m = COPAINS[(this.noeuds[i].ep - 1) % COPAINS.length], s = Math.max(.62, p[2]) * (S.length > 4 ? .7 : .78), P = etat[i] === 0 ? 'bras' : ici ? 'hanches' : 'debout', w = ici ? Math.round((.5 - .5 * Math.cos(t * 2.6)) * 2) / 2 : 0, A = POSES[P];
+      const f = this.sprite(i + P + w + (ici ? 'J' : '') + etat[i], { s, pose: { ...A, cou: [A.cou[0], A.cou[1] + w * .8], tete: [A.tete[0], A.tete[1] + w * .9] }, ...(etat[i] === 0 ? { tenue: { c1: '#9aa4b0', c2: '#7f8a97', m: 'uni', short: '#8a94a1', bas: '#9aa4b0', pieds: '#5d6775', ecusson: false, sponsor: false }, peau: '#a3a7ad', coiffe: { s: m.coiffe.s, c: '#59616d' } } : ici ? { ...optsJoueur(J) } : { ...m, tenue: J.tenue.toge ? tenueDe('domicile') : J.tenue }), humeur: etat[i] === 2 ? 'content' : '' });
+      this.ombre(p[0], p[1], 9 * s); this.im(f.c, p[0] - f.ox, p[1] - f.oy + .5);
     });
-    if (this.courant !== undefined) { const p = S[this.courant], b = Math.abs(Math.sin(t * 4)) * 7, r = 3.4, k = Math.floor(t * 8) % 15, c = this.cache['b' + k] || (this.cache['b' + k] = (() => { const q = new Buf(13, 13); dessineBallon(q, 6.5, 6.5, r, k * .42, this.ballonCol || undefined); return { c: q.toile() }; })()); const x = p[0] + (this.noeuds[this.courant].finale ? 0 : 14 * p[2]), y = p[1] + (this.noeuds[this.courant].finale ? 26 : 0); g.globalAlpha = .28; g.fillStyle = ENCRE; g.fillRect(Math.round(x - 3), Math.round(y), 7, 2); g.globalAlpha = 1; g.drawImage(c.c, Math.round(x - 6.5), Math.round(y - 9 - b)); }
+    if (this.courant !== undefined) { const p = S[this.courant], fin = this.noeuds[this.courant].finale, b = Math.abs(Math.sin(t * 4)) * 7, k = Math.floor(t * 9) % 21, c = this.sprite2('b' + k, () => { const q = new Buf(12, 12); dessineBallon(q, 6, 6, 3.6, k * .3, this.ballonCol || undefined); return q; }); const x = p[0] + (fin ? 0 : 14 * p[2]), y = p[1] + (fin ? 26 : 0); this.ombre(x, y + 1, 3.5); this.im(c, x - 6, y - 9 - b); }
   }
-  demarre() { if (this.actif) return; this.actif = true; let d = 0; const b = ms => { if (!this.actif) return; requestAnimationFrame(b); if (ms - d < 60) return; d = ms; this.rend(ms / 1000); }; requestAnimationFrame(b); }
+  sprite2(cle, f) { return this.cache[cle] || (this.cache[cle] = f().toile()); }
+  demarre() { if (this.actif) return; this.actif = true; let d = 0; const b = ms => { if (!this.actif) return; requestAnimationFrame(b); if (ms - d < 50) return; d = ms; this.rend(ms / 1000); }; requestAnimationFrame(b); }
   arrete() { this.actif = false; }
 }
 
@@ -88,7 +109,22 @@ const TROPHEES = [
   { id: 'mur', nom: 'Le Mur est tombé', t: 'Gagne un match au niveau Légende.' },
   { id: 'lucarne', nom: 'Pleine lucarne', t: 'Marque les 5 tirs au niveau Légende.' },
   { id: 'euclide', nom: 'Euclide battu', t: 'Gagne la finale à Alexandrie.' },
-  { id: 'platine', nom: 'Platine', t: 'Termine le chapitre à 100 %.' }
+  { id: 'platine', nom: 'Platine', t: 'Termine le chapitre 1 à 100 %.' },
+  // deuxième étagère
+  { id: 'cent', nom: 'Centenaire', t: 'Marque 100 buts en tout.' },
+  { id: 'serieb', nom: 'Série de 25', t: 'Marque 25 buts d’affilée.' },
+  { id: 'fidele', nom: 'Pilier du club', t: 'Joue 15 jours différents.' },
+  { id: 'meteo', nom: 'Tout-terrain', t: 'Gagne un match de nuit, un sous la pluie et un sous la neige.' },
+  { id: 'legendes', nom: 'Trois légendes', t: 'Gagne le niveau Légende de trois épisodes.' },
+  { id: 'dixdix', nom: 'Dix sur dix', t: 'Marque les 10 tirs d’une finale.' },
+  { id: 'plume', nom: 'Belle plume', t: 'Fais valider cinq copies.' },
+  { id: 'sherlock', nom: 'Sherlock', t: 'Fais valider la copie de l’épisode 5, celle de l’enquête √2.' },
+  { id: 'dandy', nom: 'Dandy', t: 'Réunis 25 objets au vestiaire.' },
+  { id: 'transfert', nom: 'Gros transfert', t: 'Achète un objet à 80 pièces ou plus.' },
+  { id: 'collection', nom: 'Collectionneur', t: 'Réunis 60 objets au vestiaire.' },
+  { id: 'forteresse', nom: 'Roi de la neige', t: 'Gagne les cinq matchs Difficile du chapitre 2.' },
+  { id: 'pythagore', nom: 'Pythagore battu', t: 'Gagne la finale à Crotone.' },
+  { id: 'platineb', nom: 'Double platine', t: 'Termine le chapitre 2 à 100 %.' }
 ];
 function peintTrophee(id, ok) {
   const B = new Buf(28, 28), or = ['#ffd23e', '#d08e1c', '#fff3bf'], ar = ['#dfe6ee', '#9aa7b6', '#ffffff'], socle = () => { B.rect(7, 23, 14, 3, '#7a4a24'); B.rect(7, 23, 14, 1, '#b0713a'); };
@@ -108,15 +144,25 @@ function peintTrophee(id, ok) {
     euclide: () => { for (let i = 0; i < 8; i++) { const a = .5 + i * .3; for (const s of [-1, 1]) B.ell(14 + s * Math.sin(a) * 10, 15 + Math.cos(a) * -9.5 + 1, 2.4, 1.6, i % 2 ? '#5fae4a' : '#3b8a45'); } mot(B, 'QED', 9, 12, or[0]); B.rect(11, 25, 6, 2, or[1]); },
     platine: () => { B.poly([[6, 3], [22, 3], [21, 13], [16, 18], [12, 18], [7, 13]], ar[1]); B.poly([[7, 4], [20, 4], [19, 13], [15, 17], [12, 17], [8, 13]], ar[0]); B.rect(9, 5, 2, 8, ar[2]); B.rect(12, 18, 4, 4, ar[1]); B.ell(5, 7, 3.4, 4, ar[1]); B.ell(5, 7, 1.8, 2.4, 0 || '#4fb3e8'); B.ell(23, 7, 3.4, 4, ar[1]); B.ell(23, 7, 1.8, 2.4, '#4fb3e8'); mot(B, '100', 9, 7, '#2b5fd9'); socle(); }
   };
+  const flamme = (a, b) => { B.poly([[14, 1], [19, 9], [23, 14], [22, 22], [14, 26], [6, 22], [5, 14], [9, 10], [10, 14], [13, 8]], a); B.poly([[14, 9], [18, 14], [19, 20], [14, 25], [9, 20], [10, 15], [12, 17]], b); }, etoile = (x, y, r, c, d) => { const P = (k, q) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, u = (i % 2 ? .45 : 1) * k; return [x + q + Math.cos(a) * u, y + q + Math.sin(a) * u]; }); B.poly(P(r, 0), d); B.poly(P(r * .8, -.3), c); };
+  Object.assign(D, {
+    cent: () => { dessineBallon(B, 14, 11, 9, .5); B.rect(3, 17, 22, 8, '#e0412f'); B.rect(3, 17, 22, 1, '#ff7a5c'); mot(B, '100', 9, 19, '#fffaea'); },
+    serieb: () => { flamme('#2b5fd9', '#8fd8f8'); mot(B, '25', 11, 17, ENCRE); },
+    fidele: () => { B.rect(6, 3, 18, 20, '#d9cca6'); B.rect(5, 4, 18, 20, '#eee3c4'); B.rect(4, 5, 18, 20, '#fffaea'); B.rect(4, 5, 18, 6, '#2b7fb4'); B.rect(8, 3, 2, 5, ENCRE); B.rect(16, 3, 2, 5, ENCRE); mot(B, '15', 7, 13, ENCRE, 1.5); etoile(21, 21, 6, or[0], or[1]); },
+    meteo: () => { B.disc(20, 8, 6, '#ffe9a0'); B.disc(17.6, 6.6, 5, '#2b3a66'); for (const [x, y, q] of [[9, 13, 5], [15, 11, 6], [20, 14, 4.6]]) B.disc(x, y, q, '#c3ccd6'); for (const [x, y, q] of [[8.6, 12.4, 4], [14.6, 10.2, 5]]) B.disc(x, y, q, '#f4f8fb'); B.rect(6, 14, 17, 4, '#c3ccd6'); for (let i = 0; i < 3; i++) B.cap(8 + i * 5, 20, 6.6 + i * 5, 25, .9, .9, '#4fb3e8'); B.rect(20, 20, 2, 2, '#ffffff'); B.rect(22, 23, 2, 2, '#ffffff'); B.rect(18, 24, 2, 2, '#ffffff'); },
+    legendes: () => { etoile(8, 16, 7, or[0], or[1]); etoile(20, 16, 7, or[0], or[1]); etoile(14, 10, 9, '#ff7a5c', '#b5281c'); },
+    dixdix: () => { for (let i = 0; i < 8; i++) { const a = .5 + i * .3; for (const u of [-1, 1]) B.ell(14 + u * Math.sin(a) * 10.4, 14 + Math.cos(a) * -9.6 + 1, 2.4, 1.6, i % 2 ? or[0] : or[1]); } B.disc(14, 14, 7.4, '#e0412f'); B.disc(13.6, 13.6, 6.4, '#ff5a44'); mot(B, '10', 9.5, 10.4, '#fffaea', 1.4); },
+    plume: () => { B.poly([[24, 2], [25, 9], [20, 16], [12, 20], [8, 19], [9, 14], [15, 7]], '#2b7fb4'); B.poly([[23.4, 3], [21, 10], [15, 15], [9.6, 18], [10, 14.4], [15.6, 8]], '#7cc9f2'); B.seg(23, 4, 6, 24, '#fffaea', 1, 1); B.rect(3, 24, 14, 1.5, '#e0412f'); },
+    sherlock: () => { B.cap(17, 17, 24, 24, 2.4, 2.4, '#7a4a24'); B.cap(17.4, 16.6, 23.4, 22.8, 1, 1, '#c08850'); B.disc(11.5, 11.5, 9.4, or[1]); B.disc(11.5, 11.5, 7.6, '#bfe6f4'); B.disc(9.6, 9.2, 2.6, '#ffffff'); B.seg(7, 13, 8.6, 12.4, ENCRE); B.seg(8.6, 12.4, 10.4, 16, ENCRE); B.seg(10.4, 16, 12.4, 8.6, ENCRE); B.seg(12.4, 8.6, 16, 8.6, ENCRE); },
+    dandy: () => { B.ell(14, 15, 12, 3.4, '#20283a'); B.rect(7, 2, 14, 13, '#20283a'); B.ell(14, 2.6, 7, 1.8, '#3c4a68'); B.rect(7, 10, 14, 3, '#e0412f'); B.rect(9, 4, 2, 6, '#4a5a7c'); B.poly([[14, 22], [6, 18.6], [6, 25.4]], '#8a4fd0'); B.poly([[14, 22], [22, 18.6], [22, 25.4]], '#8a4fd0'); B.disc(14, 22, 2, '#b78af0'); },
+    transfert: () => { B.rect(10, 5, 8, 4, '#5b3820'); B.rect(12, 6.5, 4, 2.5, '#fffaea'); B.rect(3, 8, 22, 16, '#8a5a2f'); B.rect(3, 8, 22, 2, '#b0713a'); B.rect(3, 15, 22, 1.5, '#5b3820'); B.disc(20, 20, 5.4, or[1]); B.disc(19.6, 19.6, 4.4, or[0]); mot(B, 'C', 18, 17.4, '#7a4a12'); },
+    collection: () => { B.rect(4, 12, 20, 12, '#7a4a24'); B.rect(4, 12, 20, 2, '#b0713a'); B.ell(14, 12, 10, 7, '#5b3820'); B.ell(14, 11.4, 8.6, 5.4, '#2a1c14'); B.disc(9, 10, 3, or[0]); B.disc(14, 8.4, 3.2, '#e0412f'); B.disc(19, 10, 3, '#4fb3e8'); B.rect(4, 12, 20, 12, '#8a5a2f'); B.rect(4, 12, 20, 1.5, '#c08850'); B.rect(11.5, 14, 5, 6, or[0]); B.rect(13.2, 16, 1.6, 3, '#5b3820'); },
+    forteresse: () => { B.ell(14, 25, 12, 2.6, '#cfdde6'); B.disc(14, 19.5, 6.6, '#eef4f8'); B.disc(14, 9.4, 5, '#ffffff'); B.rect(9, 13, 10, 2.4, '#e0412f'); B.rect(16, 14, 2.6, 5.4, '#e0412f'); B.rect(12, 8, 1.4, 1.6, ENCRE); B.rect(15.6, 8, 1.4, 1.6, ENCRE); B.poly([[14, 10], [20, 11], [14, 12]], '#ff8a3c'); B.poly([[9, 5.4], [9, 1], [11.6, 3.2], [14, .4], [16.4, 3.2], [19, 1], [19, 5.4]], or[0]); B.rect(13.4, 18, 1.4, 1.4, ENCRE); B.rect(13.4, 21, 1.4, 1.4, ENCRE); },
+    pythagore: () => { B.poly([[8, 19], [20, 19], [8, 10]], or[0]); B.rect(8, 19, 12, 7.4, '#e0412f'); B.rect(1.4, 10, 6.6, 9, '#4fb3e8'); B.poly([[8, 10], [20, 19], [26.4, 10.6], [14.4, 1.6]], '#8a4fd0'); B.rect(8, 16.4, 2.6, 2.6, '#7a4a12'); B.rect(8.6, 17, 1.4, 1.4, or[2]); },
+    platineb: () => { D.platine(); B.disc(22, 21, 5.4, ar[1]); B.disc(21.6, 20.6, 4.4, '#8fd0ee'); mot(B, '2', 20.2, 18.2, '#1c3a78'); }
+  });
   (D[id] || D.platine)(); B.contour(ENCRE);
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-
-/** le fond de la carte du joueur : rayons aux couleurs du maillot */
-function peintVignette(w, h, J, note, humeur) {
-  const B = new Buf(w, h), c1 = J.tenue.c1, c2 = J.tenue.c2, f = lumi(c1) > .8 ? c2 : c1, s = plusSombre(f, .22), cl = plusClair(f, .22);
-  B.rect(0, 0, w, h, f); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = Math.atan2(y - h * .62, x - w * .5) / Math.PI * 9 + 20; if (Math.floor(a) % 2) B.p(x, y, ((x + y) % 2 && Math.hypot(x - w / 2, y - h * .62) < 26) ? K(cl) : K(s)); }
-  const g = figure({ s: 1.9, pose: { ...POSES.debout }, tenue: J.tenue, peau: J.peau, coiffe: J.coiffe, humeur: humeur || 'content', toge: J.tenue.toge, lauriers: J.tenue.toge, haut: 66, large: 60 }); B.colle(g.b, Math.round(w * .56 - g.ox), Math.round(h + 47 - g.oy));
-  return B.toile();
-}
+(window.LV = window.LV || []).push(2);

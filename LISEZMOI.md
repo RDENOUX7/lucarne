@@ -1,34 +1,28 @@
 # Lucarne
 
-Le jeu de révision de maths de seconde où chaque question est un tir au but. Saison 1 : le chapitre 1 est jouable en entier.
-
-## Le mettre en ligne avec GitHub Pages
-
-1. Sur GitHub, crée un dépôt public vide nommé `lucarne`.
-2. Dans ce dossier, lance :
-
-   ```
-   git init -b main
-   git add .
-   git commit -m "Lucarne, chapitre 1"
-   git remote add origin https://github.com/TON-COMPTE/lucarne.git
-   git push -u origin main
-   ```
-
-   Passe bien par `git push` : le site de GitHub refuse les fichiers de plus de 25 Mo, et les vidéos dépassent.
-3. Sur la page du dépôt : Settings, Pages, « Deploy from a branch », branche `main`, dossier `/ (root)`, Save.
-4. Une minute plus tard, le jeu est sur `https://TON-COMPTE.github.io/lucarne/`.
+Le jeu de révision de maths de seconde où chaque question est un tir au but. Saison 1 : les chapitres 1 (arithmétique) et 2 (nombres réels et intervalles) sont jouables en entier.
 
 ## L'installer sur le téléphone
 
-Ouvre cette adresse sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos.
+L'adresse du jeu est affichée sur GitHub dans Settings, Pages. Ouvre-la sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos.
 
 La partie est gardée sur le téléphone. Pour changer d'appareil : onglet Coach, Sauvegarde, Copier, puis « Coller une partie » sur l'autre.
 
-## Ajouter un chapitre plus tard
+## Les mises à jour
 
-- `js/saison1.js` : les épisodes, les questions, les copies et leurs grilles.
+Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Sur le téléphone, il n'y a rien à faire : à la prochaine ouverture avec internet, le jeu prend la nouvelle version et garde la partie.
+
+- Ne change ni le nom du dépôt ni celui du compte : la partie est attachée à l'adresse du site.
+- Avant de modifier les fichiers depuis un ordinateur, lance `git pull`.
+- Passe par `git push` : le site de GitHub refuse les fichiers de plus de 25 Mo, et les vidéos dépassent.
+- À chaque nouvelle version, le numéro de version change partout en même temps : `V` et la liste des fichiers dans `sw.js`, `INDEX_V` et les `?v=` dans `index.html`, `--version` et la police `signes` dans `style.css`, `VERSION` dans `js/depart.js`, et la dernière ligne de chaque autre script. Sans ça, un téléphone déjà installé garde l'ancienne version.
+
+## Où se trouve quoi
+
+- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` : celles du chapitre 2, avec les copies, les fiches et les repères des vidéos.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
-- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les tenues).
+- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/objets.js` : la collection du vestiaire.
+- `js/pixel.js`, `js/joueurs.js`, `js/stades.js`, `js/decor.js`, `js/scene.js`, `js/terrain.js` : tout ce qui est dessiné.
+- `js/jeu.js`, `js/match.js`, `js/coach.js`, `js/depart.js` : les écrans.
 
 Tout est dessiné et mis en musique par le code. Polices Jersey 10 et Jersey 15 : licence OFL, dans `fonts/LICENCE-Jersey.txt`.

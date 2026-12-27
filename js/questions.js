@@ -38,14 +38,17 @@ const INVENTE = 'Situation inventée.';
  */
 function M(s) {
   s = String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  s = s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
-  s = s.replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => `<span class="fr"><i>${a.trim()}</i><i>${b.trim()}</i></span>`);
+  s = s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(\d) (m|cm|km|€|%)(?![\wÀ-ÿ])/g, '$1\u00a0$2');
+  s = s.replace(/([−(|]*)\[([^\[\]\/]+)\/([^\[\]]+)\]([.,)|…]*)/g, (_, v, a, b, p) => { const f = `<span class="fr"><i>${a.trim()}</i><i>${b.trim()}</i></span>`; return v || p ? `<span class="m">${v}${f}${p}</span>` : f; }); // le signe et la ponctuation restent collés à la fraction
   s = s.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>').replace(/\^(\w)/g, '<sup>$1</sup>').replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>');
   s = s.replace(/`([^`]+)`/g, '<span class="m">$1</span>');
   s = s.replace(/(^|[\s(\u00a0])([A-Za-zÀ-ÿ’]+(?:-[A-Za-zÀ-ÿ’]+)+)/g, '$1<span class="m">$2</span>'); // un mot composé reste entier
   return s;
 }
+/** les exposants des textes simples */
+const EXPO = Object.fromEntries([...'0123456789−+n'].map((c, i) => [c, [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ'][i]]));
 /** le même texte, sans balises (lecteurs d'écran, messages) */
-const brut = s => String(s).replace(/`/g, '').replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b)).replace(/\^\{?(\w+)\}?/g, '^$1');
+const brut = s => String(s).replace(/`/g, '').replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b)).replace(/\^\{([^}]+)\}/g, (_, e) => [...e].every(c => EXPO[c]) ? [...e].map(c => EXPO[c]).join('') : /^[a-z]{2,}$/.test(e) ? e : '^' + e);
 
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
+(window.LV = window.LV || []).push(2);
