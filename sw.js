@@ -25,7 +25,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(L => Pro
 const page = r => new Promise((ok, non) => {
   let fini = false; const rend = x => { if (!fini) { fini = true; clearTimeout(t); ok(x); } }, secours = f => reserve('index.html').then(x => x ? rend(x) : f && f());
   const t = setTimeout(() => secours(), 5000);
-  fetch(r).then(x => x.ok ? rend(x) : secours(() => rend(x)), e => secours(() => non(e)));
+  fetch(r.url, { cache: 'no-cache' }).then(x => x.ok ? rend(x) : secours(() => rend(x)), e => secours(() => non(e))); // « no-cache » : on demande toujours au site si la page a changé
 });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || /\.mp4$/.test(u.pathname) || r.headers.has('range')) return;
