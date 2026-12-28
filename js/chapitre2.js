@@ -1072,4 +1072,4 @@ Object.assign(REPERES, {
 });
 
 if (typeof module !== 'undefined') module.exports = { ar, bn, iv, ineg, dansIv, interIv, unionIv, entiersIv, famFr };
-(window.LV = window.LV || []).push(4);
+(window.LV = window.LV || []).push(5);

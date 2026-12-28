@@ -1,14 +1,14 @@
 # Lucarne
 
-Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles) et 3 (puissances, racines et fractions) sont jouables en entier.
+Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles), 3 (puissances, racines et fractions) et 4 (calcul littéral) sont jouables en entier.
 
-La bonne réponse décide toujours de l'action. Il y a vingt-quatre actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre.
+La bonne réponse décide toujours de l'action. Il y a vingt-huit actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre.
 
 Les joueurs et les clubs cités existent, les matchs sont imaginaires. Tout est dessiné en pixels : pas de logo, pas de photo, pas de statistique.
 
 ## L'installer sur le téléphone
 
-L'adresse du jeu est affichée sur GitHub dans Settings, Pages. Ouvre-la sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos.
+L'adresse du jeu est affichée sur GitHub dans Settings, Pages. Ouvre-la sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos. Il prend moins de 3 Mo sur le téléphone : les vidéos sont lues en ligne, elles n'y restent pas.
 
 La partie est gardée sur le téléphone. Pour changer d'appareil : onglet Coach, Sauvegarde, Copier, puis « Coller une partie » sur l'autre.
 
@@ -23,7 +23,7 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 
 ## Où se trouve quoi
 
-- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` et `js/chapitre3.js` : celles des chapitres 2 et 3, avec les copies, les fiches et les repères des vidéos. `js/dessins.js` : les petits dessins de maths.
+- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js`, `js/chapitre3.js` et `js/chapitre4.js` : celles des chapitres 2, 3 et 4, avec les copies, les fiches et les repères des vidéos. `js/dessins.js` : les petits dessins de maths.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
 - `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.
 - `js/actions.js` : les actions de match. `js/fetes.js` : les célébrations. `js/finale.js` : le couloir, la remise de la coupe, la une du journal.

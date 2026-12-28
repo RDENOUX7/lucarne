@@ -3,10 +3,10 @@
 @font-face{font-family:"Jersey 10";src:url(fonts/jersey10-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-202E,U+2030-206F,U+20AC,U+2122,U+2212;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
-@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=4) format("woff2");font-display:block}
+@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=5) format("woff2");font-display:block}
 
 :root{
-  --version:4;
+  --version:5;
   --p:2px;
   --encre:#1a2233;      /* contour de tout */
   --craie:#fffaea;      /* blanc du terrain */
@@ -109,6 +109,8 @@ sup{font-size:.72em;line-height:0;vertical-align:baseline;position:relative;top:
 [data-niv="7"]{--te:#fff4d2;--tb:#1c4a72;--tk:#ff7a3c;--tc:#14324e}
 [data-niv="8"]{--te:#1d2f55;--tb:#0f1a33;--tk:#c4553c;--tc:#fff6e2}
 [data-niv="9"]{--te:#12404e;--tb:#082630;--tk:#d9b45a;--tc:#f2fbfa}
+[data-niv="10"]{--te:#2a1650;--tb:#120a2a;--tk:#ff5aa8;--tc:#fff0fa}
+[data-niv="11"]{--te:#f8efd8;--tb:#2b3550;--tk:#c9a24a;--tc:#2a2436}
 [data-niv="3"] .geant::after,[data-niv="4"] .geant::after{content:"";position:absolute;inset:calc(var(--p)*4);z-index:-1;background:radial-gradient(circle at 50% 50%,rgb(255 255 255/.10) 28%,transparent 30%) 0 0/calc(var(--p)*2) calc(var(--p)*2)}
 .pendu{position:relative;height:calc(var(--p)*6);margin:0 22%;display:flex;justify-content:space-between;flex:none}
 .pendu i{width:calc(var(--p)*2);background:var(--tb,var(--encre))}
@@ -502,7 +504,7 @@ input.code{flex:1;text-transform:uppercase;font-size:32px;text-align:center}
 .occ b{background:var(--jaune);color:var(--encre);padding:2px 6px 3px;font-weight:400;flex:none}
 .occ span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .occ.def{color:#ffb9a8}.occ.def b{background:var(--rouge);color:var(--craie)}
-[data-niv="2"] .occ,[data-niv="5"] .occ,[data-niv="7"] .occ{color:#7a4a12}[data-niv="2"] .occ.def,[data-niv="5"] .occ.def,[data-niv="7"] .occ.def{color:#a02c1c}
+[data-niv="2"] .occ,[data-niv="5"] .occ,[data-niv="7"] .occ,[data-niv="11"] .occ{color:#7a4a12}[data-niv="2"] .occ.def,[data-niv="5"] .occ.def,[data-niv="7"] .occ.def,[data-niv="11"] .occ.def{color:#a02c1c}
 .geant.long .occ,.geant.mini .occ{font-size:18.667px;margin-bottom:4px}.geant.seul .occ{display:none}
 .annonce.longue{font-size:64px;line-height:.84;--e:4px;padding:0 14px;text-wrap:balance}
 .annonce.longue.non{font-size:56px}
@@ -583,3 +585,13 @@ input.code{flex:1;text-transform:uppercase;font-size:32px;text-align:center}
 .puces.larges button{min-height:44px;padding:3px 4px}
 .puces.larges button.long{font-size:22px}.puces.larges .fr{font-size:.88em}
 @media (max-height:620px){.trous button.case{height:36px;font-size:29px}.trous .fr{font-size:28px}.trous .fr button.case{height:30px;font-size:24px}.trous sup button.case{height:29px;font-size:24px}.trous .rac button.case{height:32px}.saisie.trous{padding:5px 6px;min-height:54px}.saisie.trous.puiss{padding:14px 6px 6px;min-height:60px}.puces.larges{gap:4px}.puces.larges button{min-height:36px}.puces.larges button.long{font-size:20px}}
+/* ---------- chapitre 4 : cases de signe, modèles larges ---------- */
+.trous button.case.signe{min-width:38px;padding:0;font-size:35px}
+.trous .case.signe.ici::after{content:none}
+.trous .case.signe.vide{color:#a3987c}
+.trous .case.oubli{animation:oubli .32s steps(6)}
+@keyframes oubli{25%{transform:translateX(-4px)}50%{transform:translateX(4px)}75%{transform:translateX(-3px)}}
+.trous.serre>span{gap:4px;font-size:34px}.trous.serre .m{gap:4px}.trous.serre button.case{min-width:48px;font-size:29px;padding:0 3px}.trous.serre button.case.signe{min-width:33px;font-size:31px}.trous.serre .fr{font-size:29px}
+.trous.mini>span{gap:2px;font-size:28px}.trous.mini .m{gap:2px}.trous.mini button.case{min-width:36px;height:37px;font-size:25px;padding:0 2px}.trous.mini button.case.signe{min-width:27px;font-size:27px}
+.liste .fr{font-size:.84em;line-height:.9;top:0}
+@media (max-height:620px){.liste .fr{font-size:.74em;line-height:.86}}

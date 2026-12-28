@@ -21,8 +21,8 @@ const LETTRES_EP = 'MNPQRSTUVWXYZABCD', lettreCopie = k => +k >= 10 ? LETTRES_EP
 const nivVide = () => ({ j: 0, m: 0, ok: 0 }); // matchs joués, meilleur score, gagné
 const epVide = () => ({ vu: 0, seg: '', f: nivVide(), m: nivVide(), d: nivVide(), l: nivVide() });
 const partieVide = () => ({
-  v: 4, joueur: null, ep: Object.fromEntries(EPS.map(n => [n, epVide()])), ...Object.fromEntries(FINS.map(c => [c, nivVide()])), copies: {}, q: {}, rev: {}, tro: {}, jours: [],
-  serie: 0, serieMax: 0, buts: 0, tirs: 0, deca: { j: '', parfait: 0 }, perdu: {}, montre: [], reg: { son: 1, musique: 1 }, libre: 0, p: 0, ach: {}, chv: 1, nouv: 4,
+  v: 5, joueur: null, ep: Object.fromEntries(EPS.map(n => [n, epVide()])), ...Object.fromEntries(FINS.map(c => [c, nivVide()])), copies: {}, q: {}, rev: {}, tro: {}, jours: [],
+  serie: 0, serieMax: 0, buts: 0, tirs: 0, deca: { j: '', parfait: 0 }, perdu: {}, montre: [], reg: { son: 1, musique: 1 }, libre: 0, p: 0, ach: {}, chv: 1, nouv: 5,
   // depuis la version 3 : actions réussies par genre, gestes parfaits, victoires, équipes battues, équipe choisie, enjeux et bons du coach…
   st: {}, gp: 0, mg: 0, vs: 0, vsMax: 0, cs: 0, csl: 0, rem: 0, rem1: 0, ret: 0, si: 0, b5: 0, tab: 0, rvf: 0, bat: {}, adv: [], act: [], eq: EQUIPE0.slice(), enjeu: {}, bons: [], entr: {}, une: {}
 });
@@ -59,7 +59,7 @@ function repare(p) {
   if (Array.isArray(p.bons)) b.bons = p.bons.filter(x => x && x.t).slice(-12).map(x => ({ c: String(x.c).slice(0, 2), t: texteCoach(x.t), j: jour(x.j) ? x.j : jourDe(), r: x.r ? 1 : 0 }));
   if (p.deca) b.deca = { j: String(p.deca.j || ''), parfait: n(p.deca.parfait) };
   if (p.reg) b.reg = { son: p.reg.son ? 1 : 0, musique: p.reg.musique ? 1 : 0 };
-  b.libre = n(p.libre) | 0; b.chv = CHAPITRES[n(p.chv, 1) - 1] ? n(p.chv, 1) : 1; b.nouv = p.joueur && p.joueur.nom ? n(p.nouv, 1) : 4;
+  b.libre = n(p.libre) | 0; b.chv = CHAPITRES[n(p.chv, 1) - 1] ? n(p.chv, 1) : 1; b.nouv = p.joueur && p.joueur.nom ? n(p.nouv, 1) : 5;
   for (const k in p.ach || {}) { const o = objet(k); if (o && o.prix) b.ach[k] = n(p.ach[k], o.prix); }
   b.p = Number.isFinite(p.p) ? p.p : piecesPassees(b);
   if (p.joueur) {
@@ -160,7 +160,9 @@ function trophees(E, T, j) {
   if (RECRUES.filter(o => (o.ok || o.prix) && possede(E, 'j', o)).length >= 10) donne(E, 'galactique', T, j); if (GESTES.filter(o => (o.ok || o.prix) && possede(E, 'f', o)).length >= 20) donne(E, 'fetard', T, j); if (COLLECTION.filter(([r, o]) => rarete(r, o) === 3 && possede(E, r, o)).length >= 3) donne(E, 'piecerare', T, j);
   // avec le chapitre 3
   { const L3 = epsDe(3), g = c => gagnes(E, L3, c); if (E.buts >= 243) donne(E, 'puissance', T, j); if (g('f') && g('m') && g('d')) donne(E, 'vacances', T, j); if (L3.length && g('d') === L3.length) donne(E, 'paratonnerre', T, j); if (['talonnade', 'foulard', 'petitpont'].every(k => E.st[k])) donne(E, 'artiste', T, j); if (E.serieMax >= 40) donne(E, 'seriec', T, j); if (total(E, ARR) >= 40) donne(E, 'muraille', T, j); if (total(E, PAS) >= 40) donne(E, 'chef', T, j); if (E.jours.length >= 30) donne(E, 'mois', T, j); if (nbCopies(E) >= 10) donne(E, 'ecrivain', T, j); if (gagnes(E, EPS, 'l') >= 6) donne(E, 'legendesb', T, j); if (['x', 'y', 'z'].every(c => E[c].ok)) donne(E, 'trios', T, j); }
-  if (pourcent(E, 1) === 100) donne(E, 'platine', T, j); if (pourcent(E, 2) === 100) donne(E, 'platineb', T, j); if (pourcent(E, 3) === 100) donne(E, 'platinec', T, j);
+  // avec le chapitre 4
+  { const L4 = epsDe(4), g = c => gagnes(E, L4, c); if (E.buts >= 400) donne(E, 'carre', T, j); if (g('f') && g('m') && g('d')) donne(E, 'affiche', T, j); if (L4.length && g('d') === L4.length) donne(E, 'artificier', T, j); if (['roulette', 'sombrero', 'olimpico'].every(k => E.st[k])) donne(E, 'showman', T, j); if (E.serieMax >= 60) donne(E, 'seried', T, j); if (total(E, ARR) >= 80) donne(E, 'rempart', T, j); if (total(E, PAS) >= 80) donne(E, 'maestro', T, j); if (E.jours.length >= 45) donne(E, 'abonne', T, j); if (nbCopies(E) >= 15) donne(E, 'romancier', T, j); if (gagnes(E, EPS, 'l') >= 10) donne(E, 'legendesc', T, j); if (['x', 'y', 'z', 'w'].every(c => E[c].ok)) donne(E, 'quatuor', T, j); }
+  if (pourcent(E, 1) === 100) donne(E, 'platine', T, j); if (pourcent(E, 2) === 100) donne(E, 'platineb', T, j); if (pourcent(E, 3) === 100) donne(E, 'platinec', T, j); if (pourcent(E, 4) === 100) donne(E, 'platined', T, j);
 }
 /** instantané de ce qui est ouvert, pour annoncer les nouveautés */
 function photo(E) {
@@ -196,7 +198,7 @@ function finMatch(E, m, avant, j = jourDe()) {
     if (m.c === 'l' && gagne) donne(E, 'mur', T, j);
     if (m.c === 'l' && m.buts === m.n) donne(E, 'lucarne', T, j);
     if (F) {
-      if (gagne) { delete E.entr[m.c]; if (E.enjeu[m.c]) { bon = { c: m.c, t: E.enjeu[m.c], j, r: 0 }; E.bons.push(bon); delete E.enjeu[m.c]; } E.une[m.c] = { n: m.nous, e: m.eux, h: m.h || 0, j, tab: m.tab === 1 ? 1 : 0, ok: m.buts, b: (m.marque || []).slice(0, 12), t: bon ? bon.t : '' }; if (m.buts === m.n) donne(E, 'dixdix', T, j); if (m.c === 'x') donne(E, 'euclide', T, j); if (m.c === 'y') donne(E, 'pythagore', T, j); if (m.c === 'z') donne(E, 'archimede', T, j); }
+      if (gagne) { delete E.entr[m.c]; if (E.enjeu[m.c]) { bon = { c: m.c, t: E.enjeu[m.c], j, r: 0 }; E.bons.push(bon); delete E.enjeu[m.c]; } E.une[m.c] = { n: m.nous, e: m.eux, h: m.h || 0, j, tab: m.tab === 1 ? 1 : 0, ok: m.buts, b: (m.marque || []).slice(0, 12), t: bon ? bon.t : '' }; if (m.buts === m.n) donne(E, 'dixdix', T, j); if (m.c === 'x') donne(E, 'euclide', T, j); if (m.c === 'y') donne(E, 'pythagore', T, j); if (m.c === 'z') donne(E, 'archimede', T, j); if (m.c === 'w') donne(E, 'viete', T, j); }
       else if (!N.ok) E.entr[m.c] = [...new Set(m.sujets.filter(x => !x.ok).map(x => x.id))].slice(0, 10);
     }
   }
@@ -215,7 +217,7 @@ function nouvelleCopie(E, k, r = tirage()) { const n = COPIES[k].sujets.length, 
 /** lit un code de copie tapé par le coach ; null s'il est mal formé */
 function litCopie(c) { c = String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''); const m = /^([1-9A-Z])([ABCD])([A-Z2-9]{2})$/.exec(c), k = m && copieDe(m[1]); if (!m || !CLES_COPIES.includes(k) || !COPIES[k].sujets['ABCD'.indexOf(m[2])]) return null; return { code: c, k, s: 'ABCD'.indexOf(m[2]) }; }
 function valideCopie(E, k, j = jourDe()) {
-  const avant = photo(E), T = []; if (!E.copies[k]) nouvelleCopie(E, k); if (!E.copies[k].ok) E.p += /\d/.test(k) ? PRIME_COPIE : PRIME_CH; E.copies[k].ok = 1; donne(E, 'stylo', T, j); if (String(k) === '2') donne(E, 'cqfd', T, j); if (String(k) === '5') donne(E, 'sherlock', T, j); if (String(k) === '11') donne(E, 'preuve', T, j); trophees(E, T, j);
+  const avant = photo(E), T = []; if (!E.copies[k]) nouvelleCopie(E, k); if (!E.copies[k].ok) E.p += /\d/.test(k) ? PRIME_COPIE : PRIME_CH; E.copies[k].ok = 1; donne(E, 'stylo', T, j); if (String(k) === '2') donne(E, 'cqfd', T, j); if (String(k) === '5') donne(E, 'sherlock', T, j); if (String(k) === '11') donne(E, 'preuve', T, j); if (String(k) === '17') donne(E, 'isole', T, j); trophees(E, T, j);
   const apres = photo(E); return { avant, apres, trophees: T, ouvre: nouveautes(avant, apres), pieces: apres.p - avant.p };
 }
 /** la copie est validée si tout l'essentiel y est, et au plus un oubli en tout */
@@ -246,7 +248,7 @@ let memoireOk = true;
 function charge() {
   try {
     const t = localStorage.getItem(CLE_SAUVE); localStorage.setItem(CLE_SAUVE + '.test', '1'); localStorage.removeItem(CLE_SAUVE + '.test'); if (!t) return partieVide(); const p = JSON.parse(t);
-    const v = p.v || 1; if (v < 4) { try { localStorage.setItem(CLE_SAUVE + '.v' + v, t); } catch (e) { /* pas grave */ } } return repare(p);
+    const v = p.v || 1; if (v < 5) { try { localStorage.setItem(CLE_SAUVE + '.v' + v, t); } catch (e) { /* pas grave */ } } return repare(p);
   } catch (e) { memoireOk = false; return partieVide(); }
 }
 /** Safari oublie ce qu'une page encadrée enregistre dès qu'on le ferme (règle de WebKit sur les pages tierces) */
@@ -254,4 +256,4 @@ const partieFragile = () => { if (!memoireOk) return true; try { const u = navig
 function sauve(E) { try { localStorage.setItem(CLE_SAUVE, JSON.stringify(E)); memoireOk = true; } catch (e) { memoireOk = false; } return memoireOk; }
 
 if (typeof module !== 'undefined') module.exports = { scenario, choisitActions, noteAction, questionsTab, questionsEntrainement, chEntr, partieVide, repare, ouvert, episodeOuvert, finaleOuverte, pourcent, pourcentEp, statistiques, noteDe, questionsMatch, questionsDecrassage, decrassageDispo, noteTir, finMatch, photo, codeOk, pinOk, hache, nouvelleCopie, litCopie, valideCopie, verdict, bilanTexte, sujetsARevoir, exporte, importe, jourDe, plusJours, reussies, JOUEUR0, pieces, achete };
-(window.LV = window.LV || []).push(4);
+(window.LV = window.LV || []).push(5);

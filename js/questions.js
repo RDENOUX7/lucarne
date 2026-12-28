@@ -66,4 +66,4 @@ const EXPO = Object.fromEntries([...'0123456789−+n'].map((c, i) => [c, [...'�
 const brut = s => String(s).replace(/`/g, '').replace(/\^\{([^}]+)\}/g, (_, e) => [...e].every(c => EXPO[c]) ? [...e].map(c => EXPO[c]).join('') : /^[a-z]{2,}$/.test(e) ? e : '^' + (/[ +×]/.test(e) ? `(${e})` : e)).replace(/\^(\w)/g, (_, e) => EXPO[e] || '^' + e).replace(/√\{([^{}]+)\}/g, (_, a) => /^[\d\u202f]+$|^[a-z]$/.test(a) ? '√' + a : `√(${a})`).replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b));
 
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
-(window.LV = window.LV || []).push(4);
+(window.LV = window.LV || []).push(5);

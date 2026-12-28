@@ -10,7 +10,7 @@ const CHAPITRES = [
   { n: 1, titre: 'Arithmétique', stat: 'ARI', pret: true, eps: [1, 2, 3], fin: 'x', cop: 'F', boss: 'euclide', lieu: 'Alexandrie', stade: 5, stades: { f: 1, m: 2, d: 3, l: 4 }, lieux: { f: 'Le city', m: 'Le municipal', d: 'Le grand stade', l: 'Le chaudron' }, mot: 'Dix actions sur les trois épisodes, et deux buts de retard au coup d’envoi. Euclide écrivait déjà sur les diviseurs il y a 2 300 ans.' },
   { n: 2, titre: 'Réels et intervalles', stat: 'INT', pret: true, eps: [4, 5, 6, 7, 8], fin: 'y', cop: 'G', boss: 'pythagore', lieu: 'Crotone', stade: 10, stades: { f: 6, m: 7, d: 8, l: 9 }, lieux: { f: 'Le city, la nuit', m: 'Le municipal, sous la pluie', d: 'Le grand stade, sous la neige', l: 'Le chaudron en feu' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. Pour les disciples de Pythagore, tout nombre était une fraction. Toi, tu connais √2.' },
   { n: 3, titre: 'Puissances, racines et fractions', stat: 'PUI', pret: true, eps: [9, 10, 11, 12], fin: 'z', cop: 'H', boss: 'archimede', lieu: 'Syracuse', stade: 15, stades: { f: 11, m: 12, d: 13, l: 14 }, lieux: { f: 'La plage', m: 'Le port', d: 'Le grand stade, sous l’orage', l: 'Le chaudron, soir de tifo' }, mot: 'Dix actions sur les quatre épisodes, et deux buts de retard au coup d’envoi. Pour compter les grains de sable de l’univers, Archimède se servait déjà de ta règle : je multiplie, donc j’ajoute les exposants.' },
-  { n: 4, titre: 'Calcul littéral', stat: 'LIT' },
+  { n: 4, titre: 'Calcul littéral', stat: 'LIT', pret: true, eps: [13, 14, 15, 16, 17], fin: 'w', cop: 'J', boss: 'viete', lieu: 'Tours', stade: 20, stades: { f: 16, m: 17, d: 18, l: 19 }, lieux: { f: 'Le toit, à Miami', m: 'Le parc, en automne', d: 'Le grand stade, soir de feu d’artifice', l: 'Le chaudron, soir de concert' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. En 1591, à Tours, François Viète a eu l’idée de calculer avec des lettres partout, même pour les nombres connus. Il décodait aussi les messages secrets pour le roi.' },
   { n: 5, titre: 'Équations', stat: 'EQU' },
   { n: 6, titre: 'Inégalités et signes', stat: 'INE' }
 ];
@@ -35,7 +35,12 @@ const EPISODES = [
   { n: 9, ch: 3, titre: 'Devenir viral', sujet: 'Les puissances', video: 'e09', duree: 454, promesse: 'Multiplier et diviser des puissances, même avec un exposant négatif.' },
   { n: 10, ch: 3, titre: 'Un milliard d’écoutes', sujet: 'L’écriture scientifique', video: 'e10', duree: 494, promesse: 'Écrire un nombre géant ou minuscule, et calculer avec.' },
   { n: 11, ch: 3, titre: 'Le côté du carré', sujet: 'Les racines carrées', video: 'e11a', duree: 423, parties: [{ video: 'e11a', duree: 423, titre: 'Le côté du carré' }, { video: 'e11b', duree: 412, titre: 'La preuve et le piège' }], promesse: 'Simplifier une racine, et prouver que √a × √b = √{ab}.' },
-  { n: 12, ch: 3, titre: 'L’aller-retour', sujet: 'Des fractions avec des lettres', video: 'e12', duree: 412, promesse: 'Écrire une somme de fractions avec x en une seule fraction.' }
+  { n: 12, ch: 3, titre: 'L’aller-retour', sujet: 'Des fractions avec des lettres', video: 'e12', duree: 412, promesse: 'Écrire une somme de fractions avec x en une seule fraction.' },
+  { n: 13, ch: 4, titre: 'Agrandir le terrain', sujet: 'Développer et réduire', video: 'e13', duree: 487, promesse: 'Développer deux parenthèses, puis réduire, sans te tromper de signe.' },
+  { n: 14, ch: 4, titre: 'Plus vite que la calculatrice', sujet: 'Les identités remarquables', video: 'e14', duree: 471, promesse: 'Développer un carré d’un coup, et calculer 51 au carré de tête.' },
+  { n: 15, ch: 4, titre: 'Ce qu’ils ont en commun', sujet: 'Factoriser', video: 'e15', duree: 434, promesse: 'Trouver le facteur commun, même quand c’est une parenthèse.' },
+  { n: 16, ch: 4, titre: 'La bonne forme', sujet: 'Choisir la bonne forme', video: 'e16', duree: 462, promesse: 'Factoriser avec une identité, puis choisir la forme qui donne la réponse.' },
+  { n: 17, ch: 4, titre: 'Retourner une formule', sujet: 'Isoler une lettre', video: 'e17', duree: 507, promesse: 'Mettre une lettre toute seule, dans n’importe quelle formule.' }
 ];
 
 const Q = {}; // toutes les recettes, rangées par clé : épisode + niveau
@@ -582,4 +587,4 @@ const REPERES = {
 };
 
 if (typeof module !== 'undefined') module.exports = { CHAPITRES, NIVEAUX, FINALE, EPISODES, Q, COPIES, FICHES, REPERES };
-(window.LV = window.LV || []).push(4);
+(window.LV = window.LV || []).push(5);
