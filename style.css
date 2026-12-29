@@ -3,10 +3,10 @@
 @font-face{font-family:"Jersey 10";src:url(fonts/jersey10-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-202E,U+2030-206F,U+20AC,U+2122,U+2212;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
-@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=6) format("woff2");font-display:block}
+@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=7) format("woff2");font-display:block}
 
 :root{
-  --version:6;
+  --version:7;
   --p:2px;
   --encre:#1a2233;      /* contour de tout */
   --craie:#fffaea;      /* blanc du terrain */
@@ -403,7 +403,7 @@ input.code{flex:1;text-transform:uppercase;font-size:32px;text-align:center}
 .faux{color:#b3261e!important;font-size:20px;min-height:1.1em}
 
 /* dialogue, messages */
-#dialogue{position:absolute;inset:0;z-index:60;background:rgb(15 20 34/.66);display:grid;place-items:center;padding:16px}
+#dialogue{position:absolute;inset:0;z-index:60;background:rgb(15 20 34/.66);display:grid;grid-template-rows:minmax(0,1fr);place-items:center;padding:16px}
 #dialogue>.pan{--f:var(--craie);width:100%;max-width:400px;max-height:100%;padding:16px 16px 14px;display:flex;flex-direction:column;gap:11px;animation:saute .22s steps(5)}
 #dialogue h2{font:34px/1 var(--gros)}#dialogue .corps{overflow:auto;font-size:21.5px;line-height:1.18;display:grid;gap:9px}
 #dialogue .pied{display:flex;gap:8px}#dialogue .pied .btn{flex:1}
@@ -642,3 +642,65 @@ input.code{flex:1;text-transform:uppercase;font-size:32px;text-align:center}
 .pave.signes button{height:44px;font-size:35px}
 @media (max-height:700px){.cahier .lignes{height:calc(var(--l)*3)}}
 @media (max-height:620px){.cahier .lignes{--l:27px}.cahier .lignes p{font-size:26px}.cahier{padding:5px 8px}.gestes{padding:4px 6px 6px}.gestes>p{padding-bottom:4px}.gestes>div{height:88px;gap:5px}.combien button{height:36px;font-size:24px}.sols .lig{height:40px}.saisie.sols{gap:5px;padding:6px}.sols .lig .case{font-size:30px}.tuiles{gap:5px}.tuiles button{height:41px;font-size:26px}.bande{min-height:50px}.bande>span{font-size:32px}.pave.signes button{height:41px}}
+/* ---------- chapitre 6 : le tableau de signes, la droite à colorier, l'inégalité geste par geste ---------- */
+.tableau{--f:#fffdf4;padding:7px 8px 8px}
+.tabs{display:grid;grid-template-columns:minmax(70px,auto) repeat(var(--n),minmax(0,1fr) 34px) minmax(0,1fr);font:27px/1 var(--gros);color:var(--encre);--t:rgb(26 34 51/.28);--h:42px}
+.tabs>*{display:grid;place-items:center;height:var(--h);border-top:var(--p) solid var(--encre);position:relative}
+.tabs>b{height:32px;border-top:0;font-size:25px}
+.tabs .l{padding:0 9px 0 3px;border-right:var(--p) solid var(--encre);white-space:nowrap;font-size:26px;justify-content:center}
+.tabs .l.f{font-size:23px;padding-left:0}
+.tabs>b.z{display:flex;align-items:center;justify-content:space-between;padding:0 3px;font-size:21px;opacity:.62}
+.tabs>b.z i{font-style:normal}.tabs>b.z .d{margin-left:auto}
+.tabs>b.b{overflow:visible}
+.tabs .z.plus{color:#1f7a37}.tabs .z.moins{color:#c23a26}
+.tabs .z:not(b){font-size:38px;padding-bottom:5px}
+.tabs .b:not(b)::before{content:"";position:absolute;top:0;bottom:0;left:calc(50% - var(--p)*.5);width:var(--p);background:var(--t)}
+.tabs .b.zero:not(b){font-size:29px}
+.tabs .b.zero:not(b)::after{content:"0";position:absolute;inset:0;display:grid;place-items:center;font:28px/1 var(--gros);background:linear-gradient(#fffdf4 0 0) center/18px 26px no-repeat}
+.tabs .b.zero{color:transparent;font-size:0!important}.tabs .b.zero::after{color:var(--encre)}
+.tabs .b.dd::before{left:calc(50% - var(--p)*2);width:calc(var(--p)*4);background:linear-gradient(90deg,#c23a26 0 25%,transparent 25% 75%,#c23a26 75%)}
+.tabs .libre{background:#fff;box-shadow:inset 0 0 0 var(--p) #cdbf97}
+.tabs .z.libre{margin:0}
+.tabs .z.libre.plus{background:#e2f4d8}.tabs .z.libre.moins{background:#fbdcd2}
+.tabs .b.libre{background:#fff3c0}
+.tabs .b.libre::before{background:#d8c78f}.tabs .b.libre.dd::before{background:linear-gradient(90deg,#c23a26 0 25%,transparent 25% 75%,#c23a26 75%)}
+.tabs .b.libre.zero::after{background:none}.tabs .b.libre.zero::before{background:linear-gradient(#d8c78f 0 7px,transparent 7px calc(100% - 7px),#d8c78f calc(100% - 7px))}
+.tabs .libre:active{transform:translateY(var(--p))}
+.tabs .faux{box-shadow:inset 0 0 0 calc(var(--p)*1.5) var(--rouge)}
+.tabs.n1{--h:50px}
+.tabs.n3{grid-template-columns:minmax(58px,auto) repeat(var(--n),minmax(0,1fr) 30px) minmax(0,1fr)}
+.tabs.n3 .l{font-size:23px;padding:0 6px 0 1px}.tabs.n3 .l.f{font-size:21px}.tabs.n3>b{font-size:23px}.tabs.n3>b.z{font-size:18px;padding:0 1px}.tabs.n3 .z:not(b){font-size:34px}
+.tabs.haut4{--h:37px}
+.fiche .rep.large{padding:8px 8px 9px}
+.fiche .rep .tabs{--h:34px;margin-top:2px}.fiche .rep .tabs>b{height:27px}.fiche .rep .tabs .b.zero:not(b)::after{background:linear-gradient(#d9f0c9 0 0) center/18px 24px no-repeat}
+.fiche .rep .tabs .z:not(b){font-size:33px}
+.ligne{--f:#fffdf4;padding:9px 6px 9px}
+.axe{display:flex;height:74px;position:relative}
+.axe .zo{flex:1;height:46px;position:relative}
+.axe .zo::before{content:"";position:absolute;left:-23px;right:-23px;top:calc(50% - var(--p)*.5);height:var(--p);background:var(--encre)}
+.axe .zo.g::before{left:4px}.axe .zo.d::before{right:4px}
+.axe .zo.d::after{content:"";position:absolute;right:2px;top:calc(50% - 8px);width:9px;height:16px;background:var(--encre);clip-path:polygon(0 0,100% 50%,0 100%)}
+.axe .zo.oui::before{top:calc(50% - var(--p)*3);height:calc(var(--p)*6);background:var(--ciel);box-shadow:inset 0 0 0 var(--p) var(--encre),inset 0 calc(var(--p)*2) 0 #a8dcf6;z-index:1}
+.axe .zo.oui.g::before{left:0}.axe .zo.oui.d::before{right:8px}.axe .zo.oui.d::after{background:var(--ciel);width:14px;height:24px;top:calc(50% - 12px);right:0;z-index:1}
+.axe .po{width:46px;flex:none;height:74px;position:relative;z-index:2;display:block}
+.axe .po i{position:absolute;left:calc(50% - 12px);top:11px;width:24px;height:24px;background:var(--encre);clip-path:polygon(25% 0,75% 0,75% 12%,88% 12%,88% 25%,100% 25%,100% 75%,88% 75%,88% 88%,75% 88%,75% 100%,25% 100%,25% 88%,12% 88%,12% 75%,0 75%,0 25%,12% 25%,12% 12%,25% 12%)}
+.axe .po i::after{content:"";position:absolute;inset:var(--p) calc(var(--p)*1);margin:var(--p);background:#fffdf4;clip-path:polygon(25% 0,75% 0,75% 12%,100% 25%,100% 75%,75% 88%,75% 100%,25% 100%,25% 88%,0 75%,0 25%,25% 12%)}
+.axe .po.oui i::after{background:var(--jaune)}
+.axe .po b{position:absolute;left:-10px;right:-10px;bottom:0;text-align:center;font:29px/1 var(--gros)}
+button.zo:active,button.po:active i{transform:translateY(var(--p))}
+.ligne .ens{text-align:center;font:26px/1.05 var(--gros);min-height:34px;display:grid;place-items:center;border-top:var(--p) solid #d9ceb0;margin:6px 6px 0;padding-top:6px}
+.ligne .ens em{font:20px/1.1 var(--txt);font-style:normal;color:#857a60}
+.fiche .rep .ens{text-align:center;padding-top:2px}.fiche .rep .axe{margin-top:4px}
+.fiche .rep .axe .po i::after{background:#d9f0c9}.fiche .rep .axe .po.oui i::after{background:var(--jaune)}
+.gestes button small{display:block;font:18px/1 var(--txt);color:#7a4a1c;margin-top:1px}
+.cahier .lignes i u{text-decoration:none;margin-left:3px;color:#7a3fb0}
+@media (max-width:349px){.tabs{grid-template-columns:minmax(60px,auto) repeat(var(--n),minmax(0,1fr) 31px) minmax(0,1fr)}.tabs .l{font-size:23px;padding:0 5px 0 0}.tabs .l.f{font-size:20px}.tabs>b.z{font-size:18px}.tabs.n3{grid-template-columns:minmax(50px,auto) repeat(var(--n),minmax(0,1fr) 27px) minmax(0,1fr)}.tabs.n3 .l{font-size:21px}.tabs.n3 .l.f{font-size:18px}}
+@media (max-height:700px){.cahier .annule{height:30px;bottom:6px}}
+@media (max-height:620px){.neufs{gap:8px}.neufs span{font-size:19px}.neufs b{font-size:24px}#dialogue .corps{scrollbar-width:none}.cahier .annule{height:25px;bottom:5px;right:7px}.cahier .annule::after{content:'';position:absolute;inset:-6px -7px -8px -10px}.tabs{--h:37px}.tabs>b{height:27px}.tabs.n1{--h:44px}.tabs.haut4{--h:32px}.tabs .z:not(b){font-size:33px}.tableau{padding:4px 6px 5px}.axe{height:68px}.axe .po{height:68px}.ligne{padding:5px 6px 6px}.ligne .ens{min-height:28px;margin-top:3px;padding-top:4px;font-size:24px}.gestes button small{font-size:16px}}
+/* la parade de fin de saison */
+.e-saison .bas{margin-top:auto;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:8px}.e-saison .rang .btn{flex:1}.e-saison .verdict h1{text-align:center;line-height:.86}
+.saisonch{--f:var(--craie);padding:9px 12px 10px}.saisonch>b{display:block;font:24px/1 var(--gros);text-align:center;margin-bottom:7px}
+.saisonch ul{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;margin:0;padding:0;list-style:none}.saisonch li{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1}
+.saisonch i{font:30px/1 var(--gros);font-style:normal;color:#b8371f;min-width:44px;text-align:right}
+@media (max-height:720px){.e-saison .verdict{padding-top:calc(12px + env(safe-area-inset-top,0px))}.e-saison .verdict h1.long{font-size:min(44px,11.3vw);white-space:nowrap}.e-saison h1 br{display:none}}
+@media (max-height:640px){.saisonch{padding:7px 9px}.saisonch li{font-size:16.5px;gap:6px}.saisonch i{font-size:25px;min-width:36px}.saisonch ul{gap:3px 8px}}

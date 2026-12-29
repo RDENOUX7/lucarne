@@ -32,9 +32,9 @@ const INVENTE = 'Situation inventée.';
 
 /** une expression entre accents graves reste d'un seul tenant ; trop longue pour une ligne de téléphone, elle peut se couper avant un =, puis avant un + */
 function insecable(a) {
-  const m = t => `<span class="m">${t}</span>`, long = t => t.replace(/<[^>]*>/g, '').length > 32; if (!long(a)) return m(a);
-  const coupe = (t, sg) => { const R = []; let d = 0, k = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === '<') { d += t[i + 1] === '/' ? -1 : 1; i = t.indexOf('>', i); } else if (c === '(') d++; else if (c === ')') d--; else if (!d && c === ' ' && sg.includes(t[i + 1]) && t[i + 2] === ' ') { R.push(t.slice(k, i)); k = i + 1; } } R.push(t.slice(k)); return R; };
-  return coupe(a, '=').map(t => long(t) ? coupe(t, '+').map(m).join(' ') : m(t)).join(' ');
+  const m = t => `<span class="m">${t}</span>`, long = t => t.replace(/<[^>]*>/g, '').replace(/&\w+;/g, 'x').length > 32; if (!long(a)) return m(a);
+  const coupe = (t, sg) => { const R = []; let d = 0, k = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === '<') { d += t[i + 1] === '/' ? -1 : 1; i = t.indexOf('>', i); } else if (c === '(') d++; else if (c === ')') d--; else if (!d && c === ' ' && ((sg.includes(t[i + 1]) && t[i + 2] === ' ') || (sg[0] === '=' && /^&[lg]t; /.test(t.slice(i + 1, i + 6))))) { R.push(t.slice(k, i)); k = i + 1; } } R.push(t.slice(k)); return R; };
+  return coupe(a, '=≤≥').map(t => long(t) ? coupe(t, '+').map(m).join(' ') : m(t)).join(' ');
 }
 /** les parenthèses autour d'une fraction grandissent avec elle : on marque ces paires avant tout le reste */
 function grandes(s) {
@@ -109,5 +109,47 @@ function litTuiles(L) {
   return egal && !attend ? [X, N] : null;
 }
 
+/* ---------- les inégalités ---------- */
+const RETOURNE = { '<': '>', '>': '<', '≤': '≥', '≥': '≤' };
+/** a signe b : est-ce vrai ? */
+const tientS = (a, s, b) => Math.abs(a - b) < 1e-9 ? s === '≤' || s === '≥' : s === '<' || s === '≤' ? a < b : a > b;
+/** résoudre une inégalité geste par geste. Un état : [a, b, c, d, signe] ; un geste : [t, k, f], où f = 1 si on retourne le signe */
+const faitGesteI = (E, g) => [...faitGeste(E.slice(0, 4), g), g[2] ? RETOURNE[E[4]] : E[4]];
+/** on retourne quand on divise par un nombre négatif, et seulement là */
+const gesteJuste = g => !!g[2] === (g[0] === '/' && g[1] < 0);
+/** le signe entre x et le nombre, x écrit à gauche ; E doit être isolé */
+const signeFinal = E => E[2] === 1 && !E[0] ? RETOURNE[E[4]] : E[4];
+/** le vrai signe, calculé depuis le départ */
+const signeVrai = ([a, , c, , s]) => a - c > 0 ? s : RETOURNE[s];
+/** les quatre gestes proposés : quand on divise, retourner ou pas est un choix à faire */
+function proposeGestesI(E) {
+  const e = E.slice(0, 4), G = proposeGestes(e), D = G.filter(g => g[0] === '/'), A = G.filter(g => g[0] !== '/'), n = resteGestes(e), u = e.reduce((h, v) => Math.imul(h ^ (v + 77), 16777619) >>> 0, 41);
+  if (D.length) { const k = D[0][1], L = [['/', k, 1], ['/', k, 0]], P = [...A].sort((p, q) => (q[0] === 'n' && q[1] === -k) - (p[0] === 'n' && p[1] === -k)); const R = u % 2 ? L : L.reverse(); return u % 3 ? [...R, ...P.slice(0, 2)].slice(0, 4) : [P[0], ...R, P[1]].filter(Boolean); }
+  if (u % 3 === 0) { const i = A.findIndex(g => resteGestes(faitGeste(e, g)) < n), j = A.findIndex((g, k) => k !== i && resteGestes(faitGeste(e, g)) >= n); if (i >= 0 && j >= 0) { const R = A.slice(); R[j] = [...A[i].slice(0, 2), 1]; return R; } } // un piège : enlever un nombre ne retourne jamais
+  return A;
+}
+const ditGesteI = g => `${ditGeste(g)}${g[2] ? '<small>et retourne le signe</small>' : g[0] === '/' ? '<small>sans retourner</small>' : ''}`;
+/** pourquoi le signe final est faux */
+const pourquoiSigne = g => g[0] === '/' ? (g[1] < 0 ? `Tu as divisé par ${nb(g[1])}, un nombre négatif : l’ordre se retourne.` : `Tu as divisé par ${nb(g[1])}, un nombre positif : l’ordre ne bouge pas.`) : `${ditGeste(g)} : tout le monde se décale ensemble, donc l’ordre ne bouge pas.`;
+/* ---------- les signes : un tableau, puis l'ensemble des solutions ----------
+   L : les morceaux { t, a, b } pour ax + b ; e: 2 si le morceau est au carré ; bas: 1 s'il est au dénominateur ; { t, c: 1 ou −1 } pour un morceau qui ne change jamais de signe */
+const arS = v => { const w = Math.round(v * 1e9) / 1e9; return w === 0 ? 0 : w; };
+const zeroDe = m => m.a ? arS(-m.b / m.a) : null;
+function etudeSignes(L) {
+  const z = [...new Set(L.map(zeroDe).filter(v => v !== null))].sort((a, b) => a - b), pts = z.length ? [z[0] - 1, ...z.slice(1).map((v, i) => (v + z[i]) / 2), z[z.length - 1] + 1] : [0];
+  const S = m => x => m.c ? m.c : (v => m.e === 2 ? 1 : v > 0 ? 1 : -1)(m.a * x + m.b), si = v => v > 0 ? '+' : '−', R = L.map(m => { const l = []; pts.forEach((x, i) => { l.push(si(S(m)(x))); if (i < z.length) l.push(zeroDe(m) === z[i] ? '0' : ''); }); return l; }), fin = [];
+  pts.forEach((x, i) => { fin.push(si(L.reduce((p, m) => p * S(m)(x), 1))); if (i < z.length) fin.push(L.some(m => m.bas && zeroDe(m) === z[i]) ? '‖' : '0'); });
+  return { z, lignes: R, fin };
+}
+/** les zones et les points qui conviennent, pour « le résultat s 0 » */
+const convient = (T, s) => ({ Z: T.fin.filter((_, i) => i % 2 === 0).map(v => (v === '+') === (s === '>' || s === '≥') ? 1 : 0), P: T.fin.filter((_, i) => i % 2).map(v => v === '0' && (s === '≥' || s === '≤') ? 1 : 0) });
+/** les morceaux coloriés, écrits avec des intervalles : [[a, b, ga, gb], …] ; un point tout seul : [a, a, 1, 1] */
+function morceauxZ(z, { Z, P }) {
+  const L = []; let c = null; const n = z.length;
+  for (let i = 0; i <= n; i++) { if (Z[i]) { if (!c) c = [i ? z[i - 1] : -Infinity, 0, i && P[i - 1] ? 1 : 0, 0]; if (i === n) { L.push([c[0], Infinity, c[2], 0]); } else if (!(P[i] && Z[i + 1])) { L.push([c[0], z[i], c[2], P[i] ? 1 : 0]); c = null; } } else if (i < n && P[i] && !Z[i + 1]) L.push([z[i], z[i], 1, 1]); }
+  return L;
+}
+const ecritZ = (z, S, f = v => nb(v)) => { const L = morceauxZ(z, S), b = v => v === Infinity ? '+∞' : v === -Infinity ? '−∞' : f(v); return !L.length ? '∅' : L.length === 1 && L[0][0] === -Infinity && L[0][1] === Infinity ? 'ℝ' : L.map(([a, c, p, q]) => a === c ? `{${b(a)}}` : `${p ? '[' : ']'}${b(a)} ; ${b(c)}${q ? ']' : '['}`).join(' ∪ '); };
+
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
-(window.LV = window.LV || []).push(6);
+(window.LV = window.LV || []).push(7);

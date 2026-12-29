@@ -22,6 +22,8 @@ const PEAU_BALLON = {
   disque: (x, y, z) => { const q = Math.hypot(x, y); return Math.abs(z) < .2 ? 0 : q < .34 ? 1 : (q * 9) % 1 < .3 ? 2 : 0; },
   code: (x, y, z) => { const c = Math.floor((y + 1) * 4.5), a = (Math.atan2(z, x) / Math.PI + 1) * (c === 0 || c === 8 ? 4 : 9), i = Math.floor(a), f = a - i, g = ((y + 1) * 4.5) % 1; return g > .28 && g < .78 && graineCase(i + 5, c + 9) < .74 && f < (graineCase(i, c) < .4 ? .42 : .78) ? 1 : 0; },
   mosaique: (x, y, z) => { let m = -1, q = ICO[0]; for (const p of ICO) { const d = x * p[0] + y * p[1] + z * p[2]; if (d > m) { m = d; q = p; } } const h = Math.hypot(q[0], q[2]) || 1, u = (x * -q[2] + z * q[0]) / h, v = y * h - q[1] * (x * q[0] + z * q[2]) / h, a = Math.abs(u), b = Math.abs(v); return m > 0 && Math.max(a, b) < .1 ? 2 : m > 0 && (Math.max(a, b) < .26 || a + b < .37) ? 1 : 0; },
+  signes: (x, y, z) => { const c = Math.floor((Math.atan2(z, x) / Math.PI + 1) * 3), a = ((Math.atan2(z, x) / Math.PI + 1) * 3) % 1 - .5, b = y; if (Math.abs(b) > .62) return 0; const p = c % 2; return Math.abs(b) < .11 && Math.abs(a) < .3 ? 1 + p : !p && Math.abs(a) < .1 && Math.abs(b) < .34 ? 1 : 0; },
+  sixcoupes: (x, y, z) => { if (Math.abs(y) > .86) return 0; const a = ((Math.atan2(z, x) / Math.PI + 1) * 3 + (y + 1) * .7) % 6, i = Math.floor(a), f = a - i; return f < .14 ? 0 : 1 + i; },
   inconnue: (x, y, z) => { const a = Math.abs(x), b = Math.abs(y); return Math.abs(z) > .3 && Math.abs(a - b * .85) < .13 && b < .62 ? 1 : Math.abs(z) < .09 ? 2 : 0; },
   spirale: (x, y, z) => { const q = Math.hypot(x, y), t = Math.atan2(y, x * Math.sign(z || 1)) / 6.2832; return ((q * 3.1 - t) % 1 + 1) % 1 < .34 ? 1 : 0; },
   racine: (x, y, z) => { for (const s of [1, -1]) { const a = x * s, b = y; if (z * s > .2) { const q = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((a - x0) * dx + (b - y0) * dy) / (dx * dx + dy * dy))); return Math.hypot(a - x0 - t * dx, b - y0 - t * dy); }; if (Math.min(q(-.62, .05, -.42, -.02), q(-.42, -.02, -.18, .5), q(-.18, .5, .06, -.45), q(.06, -.45, .66, -.45)) < .085) return 1; } } return 0; }
@@ -247,6 +249,21 @@ class Scene {
     if (window.__calme) dt = 0; const raf = .75 + .45 * Math.sin(t * .7) + .2 * Math.sin(t * 2.3); for (const p of this.meteo) { p.x += p.v * 330 * raf * dt; p.y += Math.sin(t * 1.8 + p.p) * 16 * dt; if (p.x > W + 60) { p.x = -60 - Math.random() * 40; p.y = Math.random() * H; } const L = Math.round(p.v * 34 * raf); g.globalAlpha = .16 + p.v * .22; g.fillStyle = p.c; g.fillRect(p.x | 0, p.y | 0, L, 2); if (p.v > .9) g.fillRect((p.x + L * .4) | 0, (p.y + 3) | 0, L >> 1, 1); }
     g.globalAlpha = 1;
   }
+  /** les aurores : des rideaux de lumière qui ondulent dans le ciel */
+  aurores(t) {
+    const g = this.g, W = this.W * FIN, y0 = (this.stade.yb - 66) * FIN, u = window.__calme ? 0 : t; for (let x = 0; x < W; x += 6) { const q = x / FIN, k = Math.sin(q * .09 + u * .5 + Math.sin(q * .03 - u * .23) * 2.4); if (k < .1) continue; const b = y0 - (46 + 13 * Math.sin(q * .021 + .4 + u * .11)) * FIN, h = (30 + 34 * k) * FIN; g.fillStyle = '#7dffb4'; g.globalAlpha = .2 * k; g.fillRect(x, (b - h * .34) | 0, 6, (h * .34) | 0); g.fillStyle = '#5fe0d0'; g.globalAlpha = .13 * k; g.fillRect(x, (b - h * .7) | 0, 6, (h * .36) | 0); g.fillStyle = '#a07af0'; g.globalAlpha = .08 * k; g.fillRect(x, (b - h) | 0, 6, (h * .3) | 0); }
+    g.globalAlpha = 1;
+  }
+  /** les confettis de la parade : ils tombent en tournant */
+  confettisDuCiel(t, dt) {
+    const g = this.g, W = this.W * FIN, H = this.H * FIN; if (!this.meteo) this.meteo = Array.from({ length: 58 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, v: 34 + Math.random() * 46, p: Math.random() * 6.28, c: ['#fffdf2', '#ffd23e', '#e0412f', '#4fb3e8', '#6cc067'][i % 5] }));
+    if (window.__calme) dt = 0; for (const p of this.meteo) { p.y += p.v * dt; p.x += Math.sin(t * 1.6 + p.p) * 18 * dt; if (p.y > H + 6) { p.y = -8; p.x = Math.random() * W; } const w = Math.max(1, Math.round(Math.abs(Math.sin(t * 3.2 + p.p)) * 6)); g.fillStyle = p.c; g.fillRect((p.x - w / 2) | 0, p.y | 0, w, 4); }
+  }
+  /** les fumées des tribunes : vertes à gauche, rouges à droite, elles montent sans jamais passer devant le but */
+  fumees(t) {
+    const g = this.g, W = this.W, B = this.but, yb = this.stade.yb, u = window.__calme ? 1.7 : t; for (let i = 0; i < 26; i++) { const g_ = i % 2, q = (u * .13 + i * .0773) % 1, x = (g_ ? 1 - .09 * ((i >> 1) % 3) : .09 * ((i >> 1) % 3)) * W + Math.sin(u * .7 + i) * 5 + (g_ ? -1 : 1) * q * 14, y = yb - 24 - q * 96, r = 6 + q * 15; if (x + r > B.x0 && x - r < B.x1 && y + r > B.yt - 4) continue; g.globalAlpha = .2 * Math.min(1, q * 6) * (1 - q); g.fillStyle = g_ ? '#ff5a4a' : '#4fe08a'; for (const [a, b, k] of [[0, 0, 1], [-.5, .25, .7], [.55, .2, .7], [.1, -.5, .75]]) { const R = r * k; for (let j = -3; j <= 3; j++) { const h = R / 3.5, l = Math.sqrt(Math.max(0, 1 - (j / 3.5) ** 2)) * R; g.fillRect(((x + a * r - l) * FIN) | 0, ((y + b * r + j * h) * FIN) | 0, (l * 2 * FIN) | 0, Math.ceil(h * FIN)); } } }
+    g.globalAlpha = 1;
+  }
   /** les lumières des téléphones, dans les tribunes : elles s'allument et s'éteignent */
   lumieres(t) {
     const g = this.g, W = this.W * FIN, yb = this.stade.yb * FIN, B = this.but; if (!this.meteo) this.meteo = Array.from({ length: 96 }, () => ({ x: Math.random() * W, y: yb - (6 + Math.random() * 96) * FIN, p: Math.random() * 6.28, v: .8 + Math.random() * 1.6 })).filter(p => p.x < (B.x0 - 8) * FIN || p.x > (B.x1 + 8) * FIN || p.y < (B.yt - 12) * FIN);
@@ -260,7 +277,7 @@ class Scene {
   }
   /** la pluie, la neige : quelques traits qui tombent devant tout le reste */
   dessineMeteo(t, dt) {
-    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t);
+    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t); if (m === 'aurore') return this.aurores(t); if (m === 'confettis') return this.confettisDuCiel(t, dt); if (m === 'fumees') return this.fumees(t);
     const g = this.g, W = this.W * FIN, H = this.H * FIN, neige = m === 'neige'; if (m === 'orage') this.eclair(t); if (!this.meteo) this.meteo = Array.from({ length: neige ? 90 : 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6 }));
     if (window.__calme) dt = 0; g.fillStyle = neige ? '#ffffff' : '#cfe4f2'; for (const p of this.meteo) { if (neige) { p.y += p.v * 62 * dt; p.x += (Math.sin(t * 1.3 + p.p) * 20 + 6) * dt; g.globalAlpha = .55 + p.v * .35; const s = p.v > .95 ? 3 : 2; g.fillRect(p.x | 0, p.y | 0, s, s); } else { p.y += p.v * 860 * dt; p.x -= p.v * 130 * dt; g.globalAlpha = .2 + p.v * .22; const L = Math.round(p.v * 15); for (let i = 0; i < 3; i++) g.fillRect(Math.round(p.x) - i, Math.round(p.y) + i * L / 3 | 0, 1, Math.ceil(L / 3)); } if (p.y > H) { p.y = -10; p.x = Math.random() * W * 1.15; } if (p.x < -4) p.x += W + 8; if (p.x > W + 60) p.x -= W + 60; } g.globalAlpha = 1;
   }
@@ -289,4 +306,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(6);
+(window.LV = window.LV || []).push(7);

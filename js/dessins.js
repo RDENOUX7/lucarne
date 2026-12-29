@@ -1,15 +1,17 @@
-/* LUCARNE : les petits dessins de maths des chapitres 3 à 5.
+/* LUCARNE : les petits dessins de maths des chapitres 3 à 6.
    D.k : 'carre' { aire, cote } ; 'zones' { a, b } ; 'arbre' { r, n } ; 'parts' { L: [[haut, bas], …] } ; 'rangs' { t, n } : la virgule de t bouge de n rangs (à gauche si n > 0) ;
    'aire' { c, l, m } : un rectangle coupé en morceaux, avec les longueurs en haut (c), à gauche (l) et l'aire de chaque morceau (m ; '?' à trouver, '' rien, '#' le terrain) ;
    'chaine' { de, ops, vers } : les opérations qu'on fait à un nombre, dans l'ordre ;
    'balance' { g: [a, b], d: [c, d] } : ax + b d'un côté, cx + d de l'autre (un ballon rouge pour ce qui est négatif) ; 'cartes' { c, p } : deux cartes et leur produit ;
    'cloche' { z, s, n } : un ballon qui retombe à z mètres, sommet à s mètres, et deux points à la même hauteur (n : [où, distance, distance, hauteur]) ;
-   'triangle' { v, h, b } : un triangle rectangle ; 'barres' { L: [[nom, morceaux], …], T } : un schéma en barres et son total */
+   'triangle' { v, h, b } : un triangle rectangle ; 'barres' { L: [[nom, morceaux], …], T } : un schéma en barres et son total ;
+   'balance' avec s : '<' ou '>' : elle penche du côté le plus lourd ; 'tableau' { z, L: [[morceau, signes], …], fin: [nom, signes] } : un tableau de signes déjà rempli */
 'use strict';
 
 const DSN = { ...CHD, ' ': ['00', '00', '00', '00', '00', '00', '00'], 'm': ['00000', '00000', '11010', '10101', '10101', '10101', '10101'], '²': ['110', '001', '010', '111', '000', '000', '000'],
   'x': ['00000', '00000', '10001', '01010', '00100', '01010', '10001'], 'y': ['00000', '00000', '10001', '10001', '01111', '00001', '01110'], 'p': ['00000', '00000', '11110', '10001', '11110', '10000', '10000'], '+': ['00000', '00100', '00100', '11111', '00100', '00100', '00000'], '×': ['00000', '10001', '01010', '00100', '01010', '10001', '00000'], '÷': ['00000', '00100', '00000', '11111', '00000', '00100', '00000'], 'É': ['00010', '00100', '11111', '10000', '11110', '10000', '11111'],
-  'È': ['01000', '00100', '11111', '10000', '11110', '10000', '11111'], 'Ã': ['01101', '10010', '01110', '10001', '11111', '10001', '10001'], 'Œ': ['0111111', '1001000', '1001000', '1001110', '1001000', '1001000', '0111111'], '’': ['11', '01', '10', '00', '00', '00', '00'], '=': ['00000', '00000', '11111', '00000', '11111', '00000', '00000'] };
+  'È': ['01000', '00100', '11111', '10000', '11110', '10000', '11111'], 'Ã': ['01101', '10010', '01110', '10001', '11111', '10001', '10001'], 'Œ': ['0111111', '1001000', '1001000', '1001110', '1001000', '1001000', '0111111'], '’': ['11', '01', '10', '00', '00', '00', '00'], '=': ['00000', '00000', '11111', '00000', '11111', '00000', '00000'],
+  '(': ['01', '10', '10', '10', '10', '10', '01'], ')': ['10', '01', '01', '01', '01', '01', '10'], '∞': ['0000000', '0000000', '0110110', '1001001', '0110110', '0000000', '0000000'] };
 const ENCRES_DSN = ['#4fb3e8', '#b06af0', '#ff8a3c'];
 /** la couleur de ce qu'on cherche : elle doit se lire sur un panneau sombre comme sur un panneau clair */
 const vifDsn = encre => lumi(encre) > .5 ? '#ffb02e' : '#b8480f';
@@ -83,19 +85,30 @@ const DESSINS = {
     }
   },
   balance: {
-    dit: D => { const c = ([a, b]) => { const L = []; if (a) L.push(a === 1 ? 'un sac x' : a > 0 ? `${a} sacs x` : `moins ${Math.abs(a)} x`); if (b) L.push(b > 0 ? `un poids de ${b}` : `moins ${-b}`); return L.join(' et ') || 'rien'; }; return `Une balance en équilibre. À gauche : ${c(D.g)}. À droite : ${c(D.d)}.`; },
+    dit: D => { const c = ([a, b]) => { const L = []; if (a) L.push(a === 1 ? 'un sac x' : a > 0 ? `${a} sacs x` : `moins ${Math.abs(a)} x`); if (b) L.push(b > 0 ? `un poids de ${b}` : `moins ${-b}`); return L.join(' et ') || 'rien'; }; return `Une balance ${D.s ? `qui penche ${D.s === '<' ? 'à droite' : 'à gauche'}` : 'en équilibre'}. À gauche : ${c(D.g)}. À droite : ${c(D.d)}.`; },
     peint(D, W, encre) {
-      const l = Math.min(76, Math.floor((W - 10) / 2)), B = new Buf(W, 47), N = '#161226', cx = W / 2, y0 = 32; // y0 : le dessus des plateaux
+      const l = Math.min(76, Math.floor((W - 10) / 2)), pe = D.s ? 5 : 0, B = new Buf(W, 47 + pe * 2), N = '#161226', cx = W / 2, ym = 32 + pe, yc = d => D.s ? ym + (D.s === '<' ? 1 : -1) * d * pe : ym; // le dessus des plateaux : le plus lourd descend
       const sac = (x, y, t = 'x', w = 11) => { B.rect(x + 1, y - 9, w - 2, 9, N); B.rect(x, y - 8, w, 7, N); B.rect(x + w / 2 - 2.5, y - 12, 5, 3.5, N); B.rect(x + 1, y - 8, w - 2, 7, '#c98f4a'); B.rect(x + 1, y - 8, w - 2, .5, '#ecc27f'); B.rect(x + 1, y - 2, w - 2, 1, '#9d6a31'); B.rect(x + w / 2 - 1.5, y - 11.5, 3, 2, '#c98f4a'); B.rect(x + w / 2 - 2, y - 9.5, 4, 1, '#e0412f'); ecritDsn(B, t, x + w / 2 + .5, y - 8.5, '#2b1a0c'); };
       const poids = (x, y, t, w) => { B.rect(x + w / 2 - 3, y - 13, 6, 3, N); B.rect(x + w / 2 - 1.5, y - 12, 3, 1.5, encre === '#161226' ? '#fffaea' : '#26304d'); B.poly([[x + 1.5, y - 10.5], [x + w - 1.5, y - 10.5], [x + w, y], [x, y]], N); B.poly([[x + 2.4, y - 9.5], [x + w - 2.4, y - 9.5], [x + w - 1.1, y - 1], [x + 1.1, y - 1]], '#9db4d8'); B.rect(x + 2.5, y - 9.5, w - 5, .5, '#dfeaff'); ecritDsn(B, t, x + w / 2 + .5, y - 8.5, '#10223a'); };
       const ballon_ = (x, y, t, w) => { const c = x + w / 2; B.seg(c, y - 14, c, y, encre, 1, 1); B.poly([[c - 1.5, y - 12], [c + 1.5, y - 12], [c, y - 14.5]], N); B.ell(c, y - 20.5, w / 2, 7.2, N); B.ell(c, y - 20.5, w / 2 - 1, 6.2, '#e8513f'); B.rect(c - w / 2 + 3.5, y - 25, 2.5, 1, '#ffb0a0'); ecritDsn(B, t, c + .5, y - 24, '#fffaea'); };
-      for (const [c, [a, b]] of [[cx - l / 2 - 4, D.g], [cx + l / 2 + 4, D.d]]) {
-        const O = [], n = Math.abs(a); if (a > 0 && a <= 8) O.push(['sacs', (a > 4 ? Math.ceil(a / 2) : a) * 11.5]); else if (a) { const t = a > 0 ? `${a}x` : `−${n === 1 ? '' : n}x`; O.push([a > 0 ? 'gros' : 'ballon', mesureDsn(t) + (a > 0 ? 7 : 8), t]); } if (b) O.push([b > 0 ? 'poids' : 'ballon', mesureDsn(nb(b)) + 8, nb(b).replace(/\u202f/g, ' ')]);
+      for (const [c, [a, b], cote_] of [[cx - l / 2 - 4, D.g, -1], [cx + l / 2 + 4, D.d, 1]]) {
+        const y0 = yc(cote_), O = [], n = Math.abs(a); if (a > 0 && a <= 8) O.push(['sacs', (a > 4 ? Math.ceil(a / 2) : a) * 11.5]); else if (a) { const t = a > 0 ? `${a}x` : `−${n === 1 ? '' : n}x`; O.push([a > 0 ? 'gros' : 'ballon', mesureDsn(t) + (a > 0 ? 7 : 8), t]); } if (b) O.push([b > 0 ? 'poids' : 'ballon', mesureDsn(nb(b)) + 8, nb(b).replace(/\u202f/g, ' ')]);
         const T = O.reduce((s, o) => s + o[1], 0) + Math.max(0, O.length - 1) * 2; let x = Math.round((c - T / 2) * 2) / 2;
         for (const [q, w, t] of O) { if (q === 'sacs') { const k = a > 4 ? Math.ceil(a / 2) : a; for (let i = 0; i < a - k; i++) sac(x + (i + (2 * k - a) / 2) * 11.5, y0 - 11.5); for (let i = 0; i < k; i++) sac(x + i * 11.5, y0); } else (q === 'gros' ? sac : q === 'poids' ? poids : ballon_)(x, y0, t, w); x += w + 2; }
         B.rect(c - l / 2, y0, l, 3, N); B.rect(c - l / 2 + 1, y0, l - 2, 2, '#f2c14e'); B.rect(c - l / 2 + 1, y0, l - 2, .5, '#fff0bd'); B.rect(c - 1.5, y0 + 3, 3, 4, N); B.rect(c - .5, y0 + 2.5, 1, 4.5, '#b9ab84');
       }
-      const e = l / 2 + 4; B.rect(cx - e - 3, y0 + 6, e * 2 + 6, 3.5, N); B.rect(cx - e - 2, y0 + 7, e * 2 + 4, 1.5, '#e0a52e'); B.poly([[cx, y0 + 5], [cx + 7, y0 + 15], [cx - 7, y0 + 15]], N); B.poly([[cx, y0 + 7], [cx + 5, y0 + 14], [cx - 5, y0 + 14]], '#d0683c'); B.disc(cx, y0 + 7.8, 2, N); B.disc(cx, y0 + 7.8, 1, '#fff0bd'); return B;
+      const y0 = ym, e = l / 2 + 4; for (let x = -e - 3; x < e + 3; x += .5) B.rect(cx + x, yc(x / e) + 6, .5, 3.5, N); for (let x = -e - 2; x < e + 2; x += .5) B.rect(cx + x, yc(x / e) + 7, .5, 1.5, '#e0a52e'); B.poly([[cx, y0 + 5], [cx + 7, y0 + 15], [cx - 7, y0 + 15]], N); B.poly([[cx, y0 + 7], [cx + 5, y0 + 14], [cx - 5, y0 + 14]], '#d0683c'); B.disc(cx, y0 + 7.8, 2, N); B.disc(cx, y0 + 7.8, 1, '#fff0bd'); return B;
+    }
+  },
+  tableau: {
+    dit: D => { const m = { '+': 'plus', '−': 'moins', '0': 'zéro', '‖': 'double barre', '': '' }, l = ([t, c]) => `${t} : ${c.map(v => m[v]).filter(Boolean).join(', ')}`; return `Un tableau de signes. En haut : ${D.z.join(', ')}. ${[...D.L, D.fin].map(l).join('. ')}.`; },
+    peint(D, W, encre) {
+      const R = [...D.L, D.fin], n = D.z.length, h = 14, ht = 12, g = Math.max(20, mesureDsn(D.fin[0].toUpperCase()), ...D.L.map(([t]) => mesureDsn(t))) + 7, lb = 13, T = Math.min(W - 4, g + n * lb + (n + 1) * 26), lz = Math.floor((T - g - n * lb) / (n + 1) * 2) / 2, L_ = g + n * lb + (n + 1) * lz, B = new Buf(W, ht + R.length * h + 2), x0 = Math.round((W - L_) / 2), N = '#161226', F = '#fff8e4', X = i => x0 + g + (i >> 1) * (lz + lb) + (i % 2 ? lz : 0); void encre;
+      B.rect(x0 - 1, 0, L_ + 2, ht + R.length * h + 2, N); B.rect(x0, 1, L_, ht + R.length * h, F); ecritDsn(B, 'x', x0 + g / 2, 3, N);
+      D.z.forEach((t, i) => ecritDsn(B, t, X(2 * i + 1) + lb / 2 + (t[0] === '−' ? -1 : .5), 3, N)); ecritDsn(B, '−∞', x0 + g + 8, 3, '#7a7566'); ecritDsn(B, '+∞', x0 + L_ - 8, 3, '#7a7566');
+      R.forEach(([t, c], j) => { const y = ht + 1 + j * h, f = j === R.length - 1; B.rect(x0, y, L_, 1, N); if (f) B.rect(x0, y + 1, L_, h - 1, '#fdeeb8'); ecritDsn(B, f ? t.toUpperCase() : t, x0 + g / 2, y + 4, N);
+        c.forEach((v, i) => { const x = X(i), w = i % 2 ? lb : lz, m = x + w / 2; if (i % 2) { if (v === '‖') { B.rect(m - 2, y + 1, 1, h - 1, '#c23a26'); B.rect(m + 1, y + 1, 1, h - 1, '#c23a26'); } else { B.rect(m - .5, y + 1, 1, h - 1, '#c9bd98'); if (v === '0') { B.rect(m - 3.5, y + 3, 7, 9, f ? '#fdeeb8' : F); ecritDsn(B, '0', m + .5, y + 4, N); } } } else { const q = v === '+' ? '#1f7a37' : '#c23a26'; B.rect(m - 3.5, y + h / 2, 7, 1.5, q); if (v === '+') B.rect(m - .75, y + h / 2 - 2.75, 1.5, 7, q); } }); });
+      B.rect(x0 + g - 1, 1, 1, ht + R.length * h, N); return B;
     }
   },
   cartes: {
@@ -140,4 +153,4 @@ const DESSINS = {
   }
 };
 const peintDessin = (D, W, encre = '#fffaea') => DESSINS[D.k].peint(D, W, encre);
-(window.LV = window.LV || []).push(6);
+(window.LV = window.LV || []).push(7);

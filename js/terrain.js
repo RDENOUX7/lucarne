@@ -41,7 +41,7 @@ const THEMES = {
   3: { abords: '#dcbf86', a: '#e4c88e', b: '#ecd3a0', craie: '#2b6fc0', fonce: .4, nuit: '#2a2340', plage: 1 },
   4: { abords: '#2a1a58', a: '#4a358c', b: '#523c98', craie: '#7ff0e0', fonce: .5, nuit: '#1c1240', ville: 1 },
   5: { abords: '#d3a062', a: '#e2b678', b: '#eac389', craie: '#fffaf0', fonce: .4, nuit: '#3a2415', desert: 1 },
-  6: { abords: '#8c4a3c', a: '#b8664c', b: '#c47458', craie: '#fff4e8', fonce: .5, nuit: '#2e1428' }
+  6: { abords: '#7c2c30', a: '#a43f3c', b: '#b04a44', craie: '#fff4e2', fonce: .5, nuit: '#2e1428', londres: 1 }
 };
 /** les coéquipiers, un par épisode */
 const COPAINS = [
@@ -58,7 +58,7 @@ class Carte {
     this.P = (u, v) => { const k = v * a / (1 + (a - 1) * v), y = yt + (yb - yt) * k, w = wt + (wb - wt) * k; return [cx + u * w, y, .6 + .42 * k]; };
     const B = new Buf(W, H), g = graine(41), kit = joueur.tenue, P = this.P, cr = TH.craie;
     // tribune du fond et des côtés ; ou le bord de mer
-    if (TH.plage) this.merDuFond(B, W, yt); else if (TH.ville) this.villeDuFond(B, W, yt); else if (TH.desert) this.desertDuFond(B, W, yt); else { B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: TH.fonce, nuit: TH.nuit, idx: 0, exc: 0 });
+    if (TH.plage) this.merDuFond(B, W, yt); else if (TH.ville) this.villeDuFond(B, W, yt); else if (TH.desert) this.desertDuFond(B, W, yt); else if (TH.londres) this.londresDuFond(B, W, yt); else { B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: TH.fonce, nuit: TH.nuit, idx: 0, exc: 0 });
     panneaux(B, W, yt - 17, 9, [['CHAPITRE ' + chapitre, '#e0412f', '#fffdf2'], ['BUVETTE', '#fffdf2', '#1a2233'], ['LUCARNE', '#1a2233', '#ffd23e'], ['GARAGE MARTINEZ', '#2b5fd9', '#fffdf2']], graine(9)); }
     // abords puis terrain tondu en bandes
     B.rect(0, yt - 8, W, H, TH.abords); const n = 9;
@@ -71,6 +71,10 @@ class Carte {
       for (let i = 0; i < 70; i++) { const x = g() * W, y = yt + 4 + g() * (H - yt), k = 1 + (y - yt) / (H - yt) * 1.6, l = 6 * k + g() * 7 * k; for (let q = 0; q < l; q += .5) { const d = Math.sin(q / l * 3.14) * .8 * k; B.rect(x + q, y - d, .5, .5, '#cf9d5e'); B.rect(x + q, y - d - .5, .5, .5, '#f6dcae'); } }
       const p = P(0, .5), R = W * .15, q = .44, car = (d, r, c) => B.poly([0, 1, 2, 3].map(i => { const n = d + i * Math.PI / 2; return [p[0] + Math.cos(n) * r, p[1] + Math.sin(n) * r * q]; }), c); for (const [r, c] of [[1, '#1c8a9a'], [.86, '#f2c14e'], [.76, '#14507a'], [.4, '#f2c14e'], [.3, '#1c8a9a']]) { car(0, R * r, c); car(Math.PI / 4, R * r, c); }
       for (let i = 0; i < 8; i++) { const n = i * Math.PI / 4 + Math.PI / 8; B.ell(p[0] + Math.cos(n) * R * 1.12, p[1] + Math.sin(n) * R * 1.12 * q, 1.4, .8, '#c2364a'); }
+    }
+    if (TH.londres) { // un sol de briques rouges ; au milieu, les deux signes de Harriot
+      for (let i = 0; i < 26; i++) { const v = i / 26, A = P(-1, v), C = P(1, v); for (let x = A[0] + 1; x < C[0]; x += .5) if (g() < .5) B.rect(x, A[1], .5, .5, '#8c3233'); } for (const [u, v, r, c] of [[-.7, .16, 60, '#ffc48a'], [.7, .2, 60, '#ffc48a'], [0, .6, 90, '#ff9a86']]) { const p = P(u, v); B.halo(p[0], p[1], r, c, .26, 1); }
+      const p = P(0, .5), R = W * .15; for (const d of [-1, 1]) for (let q = -1; q <= 1; q += .01) { const x = p[0] + d * R * (.92 - Math.abs(q) * .56), y = p[1] + q * R * .34; B.rect(x - 2, y - .8, 4.4, 2, '#ffd23e'); }
     }
     const L = (a0, a1, b0, b1) => { const m = 10; for (let i = 0; i < m; i++) { const q0 = P(a0 + (b0 - a0) * i / m, a1 + (b1 - a1) * i / m), q1 = P(a0 + (b0 - a0) * (i + 1) / m, a1 + (b1 - a1) * (i + 1) / m); B.seg(q0[0], q0[1], q1[0], q1[1], cr); if (a1 === b1) B.seg(q0[0], q0[1] + 1, q1[0], q1[1] + 1, cr, .5, 1); } };
     L(-1, 0, 1, 0); L(-1, 0, -1, 1); L(1, 0, 1, 1); L(-1, .5, 1, .5); L(-.56, 0, -.56, .2); L(.56, 0, .56, .2); L(-.56, .2, .56, .2); L(-.28, 0, -.28, .08); L(.28, 0, .28, .08); L(-.28, .08, .28, .08); L(-.56, 1, -.56, .84); L(.56, 1, .56, .84); L(-.56, .84, .56, .84);
@@ -116,6 +120,20 @@ class Carte {
     for (const [x, k, s] of [[.44, 15, 1], [.485, 11, -1], [.03, 19, 1]]) { const X = W * x, Y = yt - 12; for (let i = 0; i < k; i++) B.rect(X + Math.sin(i / k * 1.5) * 3 * s - .8, Y - i, 1.8, 1, i % 3 ? '#8a5f3a' : '#6d4629'); for (const a of [-2.9, -2.2, -1.5, -.8, -.2, .5, 2.7]) for (let i = 0; i < 8; i++) { const u = i / 8; B.rect(X + 3 * s + Math.cos(a) * i, Y - k + Math.sin(a) * i * .8 + u * u * 5, 1.5, 1.2, i % 3 ? '#4f8a45' : '#3a7038'); } }
     // le muret de briques et sa frise d'étoiles
     const y = yt - 15; B.rect(0, y, W, 9, '#14507a'); B.rect(0, y, W, 1, '#f2d39a'); B.rect(0, y + 8, W, 1.2, '#f2d39a'); const m = 'CHAPITRE 5', l = largeurMot(m) + 8; for (let x = 2; x < W; x += 9) { if (x < l + 2) continue; B.rect(x + 1, y + 2.6, 4, 4, '#f2c14e'); B.poly([[x + 3, y + 1.6], [x + 6, y + 4.6], [x + 3, y + 7.6], [x, y + 4.6]], '#f2c14e'); B.rect(x + 2, y + 3.6, 2, 2, '#1c8a9a'); B.rect(x + 7, y + 4, 1, 1, '#7fe0e0'); } mot(B, m, 5, y + 2, '#ffd98a');
+  }
+  /** le fond du chapitre 6 : Londres au crépuscule, la Tamise, l'horloge, la grande roue et le pont */
+  londresDuFond(B, W, yt, m = 'CHAPITRE 6') {
+    const h = yt - 24, g = graine(26); B.degrade(0, 0, W, h + 8, [[0, '#1a2458'], [.4, '#4a4488'], [.72, '#c4708e'], [.9, '#ffab84'], [1, '#ffd29a']]); for (let i = 0; i < 40; i++) B.rect(g() * W, g() * h * .5, .5, .5, i % 3 ? '#b8bcf0' : '#ffffff');
+    B.halo(W * .5, h - 31, 18, '#e8e4ff', .7, 1); B.disc(W * .5, h - 31, 5.4, '#fff8e0'); B.disc(W * .5 - 1.6, h - 32.4, 1.2, '#d9d0bc'); B.disc(W * .5 + 1.8, h - 29.6, 1.5, '#d9d0bc'); for (const [x, y, l] of [[.16, 26, 17], [.8, 33, 19], [.62, 21, 12]]) { B.ell(W * x, h - y, l, 1.3, '#e08aa0'); B.ell(W * x + 4, h - y - .8, l * .6, .8, '#ffb8a8'); }
+    const y0 = h + 6, s1 = '#4a3f72', s2 = '#5c4c80'; for (let i = 0; i < 22; i++) { const x = g() * W, w = 5 + g() * 8, k = 5 + g() * 10; B.rect(x, y0 - k, w, k, i % 2 ? s1 : s2); for (let j = 2; j < k - 1; j += 3) if (g() < .55) B.rect(x + 1 + g() * (w - 3), y0 - k + j, 1, 1, '#ffd98a'); }
+    { const x = W * .3, y = y0 - 16, r = 14; for (let i = 0; i < 200; i++) { const a = i / 200 * 6.283; B.rect(x + Math.cos(a) * r, y + Math.sin(a) * r, 1, 1, '#f0e4f4'); } for (let i = 0; i < 12; i++) { const a = i * .5236; B.seg(x, y, x + Math.cos(a) * r, y + Math.sin(a) * r, '#a890b8', .7, 1); B.disc(x + Math.cos(a) * (r + .6), y + Math.sin(a) * (r + .6), 1.2, i % 2 ? '#ffd23e' : '#ff8a9a'); } B.seg(x, y, x - 7, y0, '#d8c8e0', 1, 2); B.seg(x, y, x + 7, y0, '#d8c8e0', 1, 2); B.disc(x, y, 1.5, '#ffffff'); }
+    { const x = Math.round(W * .115), c = '#d9a066', q = '#a8704a'; B.rect(x - 4, y0 - 34, 8, 34, c); B.rect(x + 2, y0 - 34, 2, 34, q); B.rect(x - 4, y0 - 34, .8, 34, '#ffd9a0'); for (let j = 4; j < 22; j += 3) for (const i of [-2.6, -.4, 1.6]) B.rect(x + i, y0 - j - 1, .8, 2, q); B.rect(x - 5, y0 - 36, 10, 2, '#ffe2b0'); B.disc(x, y0 - 30, 3.2, '#20283a'); B.disc(x, y0 - 30, 2.7, '#fffbe2'); B.rect(x - .25, y0 - 32, .5, 2.2, '#20283a'); B.rect(x, y0 - 30.2, 1.6, .5, '#20283a'); B.poly([[x - 4.4, y0 - 36], [x, y0 - 48], [x + 4.4, y0 - 36]], '#4a5f72'); B.poly([[x, y0 - 48], [x + 4.4, y0 - 36], [x + 1, y0 - 36]], '#34465a'); B.rect(x - .3, y0 - 51, .6, 4, '#ffd23e'); B.rect(x + 4, y0 - 11, 26, 11, c); B.rect(x + 4, y0 - 11, 26, .8, '#ffe2b0'); for (let i = 6; i < 29; i += 3) { B.rect(x + i, y0 - 8, 1.2, 4, '#ffe9a8'); B.rect(x + i - .5, y0 - 13, .8, 2, c); } } // la tour de l'horloge
+    { const xs = [W * .72, W * .9], c = '#c9b4c8', q = '#8f7a9c'; B.rect(W * .6, y0 - 5, W * .4 + 4, 2, '#7fb4d8'); B.rect(W * .6, y0 - 3.4, W * .4 + 4, 1.2, '#ffffff'); for (const X of xs) { B.rect(X - 4, y0 - 26, 8, 28, c); B.rect(X + 1.6, y0 - 26, 2.4, 28, q); B.rect(X - 4, y0 - 26, .8, 28, '#ffeef4'); for (const j of [21, 14]) { B.rect(X - 1.8, y0 - j, 1.2, 3, '#ffe08a'); B.rect(X + .6, y0 - j, 1.2, 3, '#ffe08a'); } B.poly([[X - 4.6, y0 - 26], [X, y0 - 36], [X + 4.6, y0 - 26]], '#5a6a94'); for (const d of [-3.8, 3.8]) B.poly([[X + d - 1, y0 - 26], [X + d, y0 - 31], [X + d + 1, y0 - 26]], '#7a88b0'); B.rect(X - .3, y0 - 39, .6, 4, '#ffd23e'); } for (const k of [20, 17.4]) B.rect(xs[0] + 4, y0 - k, xs[1] - xs[0] - 8, 1, '#7fb4d8'); for (let x = xs[0] + 4; x < xs[1] - 4; x += 3) B.seg(x, y0 - 19, x + 3, y0 - 17.4, '#7fb4d8', 1, 1); for (const [X, d] of [[xs[0] - 4, -1], [xs[1] + 4, 1]]) for (let u = 0; u < 1; u += .01) B.rect(X + d * u * W * .11, y0 - 21 + 16 * Math.sqrt(u) , .6, .8, '#7fb4d8'); } // le pont à bascule
+    B.rect(0, y0, W, 8, '#3a3a78'); for (let i = 0; i < 60; i++) { const y = y0 + g() * 7; B.rect(g() * W, y, 2 + g() * 6, .5, g() < .5 ? '#ffb48a' : '#7a6ab0'); } for (let i = 0; i < 16; i++) B.rect(W * .5 + (g() - .5) * 14, y0 + g() * 7, 3, .5, '#fff4d8');
+    // le quai, un bus à étage et des lampadaires
+    const y = yt - 15; B.rect(0, y - 2, W, 3, '#8a7a8c'); B.rect(0, y - 2, W, .6, '#d0bccc'); { const x = W * .52; B.rect(x, y - 13, 24, 11.4, '#d8232f'); B.rect(x, y - 13, 24, 1, '#ff7a74'); for (const j of [11.4, 6.6]) for (let i = 1.4; i < 22; i += 4.2) B.rect(x + i, y - j, 3.2, 2.6, '#ffe9a8'); B.rect(x, y - 8, 24, .8, '#ffffff'); for (const i of [5, 18]) { B.disc(x + i, y - 1.8, 2, '#161226'); B.disc(x + i, y - 1.8, .9, '#c3ccd6'); } }
+    for (const x of [.03, .24, .44, .68, .97]) { const X = W * x; B.rect(X - .5, y - 13, 1, 13, '#20283a'); B.halo(X, y - 14, 8, '#ffd98a', .9, 1); B.rect(X - 1.2, y - 15.6, 2.4, 3, '#fff3c4'); B.rect(X - 1.6, y - 16.2, 3.2, .8, '#20283a'); }
+    B.rect(0, y, W, 9, '#20284e'); B.rect(0, y, W, 1, '#ffd98a'); B.rect(0, y + 8, W, 1.2, '#ffd98a'); const l = largeurMot(m) + 8; for (let x = l + 6, i = 0; x < W - 4; x += 11, i++) for (let q = 0; q < 2.6; q += .5) { const X = i % 2 ? x + q * 1.5 : x + 4 - q * 1.5; B.rect(X, y + 2.2 + q * .9, 1.2, .8, i % 2 ? '#ff8a9a' : '#7fe0e0'); B.rect(X, y + 6.4 - q * .9, 1.2, .8, i % 2 ? '#ff8a9a' : '#7fe0e0'); } mot(B, m, 5, y + 2, '#ffd98a');
   }
   pos(i) { const p = this.S[i]; return [p[0] * this.px, p[1] * this.px, p[2]]; }
   sprite(cle, o) { if (!this.cache[cle]) { const f = figure(o); this.cache[cle] = { c: f.b.toile(), ox: f.ox, oy: f.oy }; } return this.cache[cle]; }
@@ -227,7 +245,22 @@ const TROPHEES = [
   { id: 'sirocco', nom: 'Sirocco', t: 'Gagne les cinq matchs Difficile du chapitre 5, sous le vent de sable.' },
   { id: 'cinqcoupes', nom: 'Cinq coupes', t: 'Gagne les finales des chapitres 1 à 5.' },
   { id: 'khwarizmi', nom: 'Al-Khwarizmi battu', t: 'Gagne la finale à Bagdad.' },
-  { id: 'platinee', nom: 'Quintuple platine', t: 'Termine le chapitre 5 à 100 %.' }
+  { id: 'platinee', nom: 'Quintuple platine', t: 'Termine le chapitre 5 à 100 %.' },
+  // septième étagère
+  { id: 'sixpuissance', nom: 'Trois puissance six', t: 'Réussis 729 actions en tout : 729 = 3⁶.' },
+  { id: 'postale', nom: 'Cartes postales', t: 'Gagne un match à Rio, un sous les aurores et un le jour de la parade.' },
+  { id: 'renard', nom: 'Rusé comme un renard', t: 'Réussis un élastique, un penalty à deux et un but de ton gardien.' },
+  { id: 'drapeau', nom: 'Drapeau levé', t: 'Réussis cinq pièges du hors-jeu.' },
+  { id: 'serief', nom: 'Série de 100', t: 'Réussis 100 actions d’affilée.' },
+  { id: 'barricade', nom: 'La barricade', t: 'Fais 180 arrêts.' },
+  { id: 'orchestre', nom: 'Chef d’orchestre', t: 'Réussis 180 passes décisives.' },
+  { id: 'fidelite', nom: 'Soixante-quinze jours', t: 'Joue 75 jours différents.' },
+  { id: 'encyclo', nom: 'L’encyclopédie', t: 'Fais valider vingt-cinq copies.' },
+  { id: 'legendese', nom: 'Vingt légendes', t: 'Gagne le niveau Légende de vingt épisodes.' },
+  { id: 'voltige', nom: 'Haute voltige', t: 'Gagne les quatre matchs Difficile du chapitre 6, le jour de la parade.' },
+  { id: 'harriot', nom: 'Harriot battu', t: 'Gagne la finale à Londres.' },
+  { id: 'sixcoupes', nom: 'Champion de la saison', t: 'Gagne les finales des chapitres 1 à 6.' },
+  { id: 'platinef', nom: 'Sextuple platine', t: 'Termine le chapitre 6 à 100 %.' }
 ];
 function peintTrophee(id, ok) {
   const B = new Buf(28, 28), or = ['#ffd23e', '#d08e1c', '#fff3bf'], ar = ['#dfe6ee', '#9aa7b6', '#ffffff'], socle = () => { B.rect(7, 23, 14, 3, '#7a4a24'); B.rect(7, 23, 14, 1, '#b0713a'); };
@@ -329,8 +362,24 @@ function peintTrophee(id, ok) {
     khwarizmi: () => { B.poly([[2, 7], [14, 10], [26, 7], [26, 23], [14, 26], [2, 23]], '#7a4a24'); B.poly([[3.4, 6], [13.4, 8.6], [13.4, 24], [3.4, 21.4]], '#fbf0d2'); B.poly([[24.6, 6], [14.6, 8.6], [14.6, 24], [24.6, 21.4]], '#efe0b8'); for (let i = 0; i < 4; i++) { B.rect(5, 9.6 + i * 2.8, 6.6, .8, '#8a6a48'); } B.rect(17, 12, 5, 5, '#4fb3e8'); B.rect(17, 17, 5, 2, '#ff8a3c'); B.rect(22, 12, 1.6, 5, '#ff8a3c'); B.rect(22, 17, 1.6, 2, or[0]); croissant(B, 14, 4, 3, 1.4, -.8, 2.3, or[0]); },
     platinee: () => { D.platine(); B.disc(22, 21, 5.4, ar[1]); B.disc(21.6, 20.6, 4.4, '#ff8fa4'); mot(B, '5', 20.2, 18.2, '#6a0f24'); }
   });
+  Object.assign(D, {
+    sixpuissance: () => { for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) for (let b = 0; b < 3; b++) for (let a = 0; a < 3; a++) B.rect(1.4 + i * 6.6 + a * 2, 1.4 + j * 6.6 + b * 2, 1.6, 1.6, (i + j) % 2 ? '#3a4a9c' : or[0]); B.rect(9, 15, 18, 11, '#c2183a'); B.rect(9, 15, 18, 1.2, '#ff8fa4'); mot(B, '729', 12, 18.4, '#fffaea'); },
+    postale: () => { B.poly([[2, 9], [18, 4], [22, 17], [6, 22]], '#c4a86a'); B.rect(5, 8, 21, 16, '#fffaea'); B.rect(6.4, 9.4, 18.2, 13.2, '#ff9f7a'); B.rect(6.4, 9.4, 18.2, 5, '#6a6ab4'); B.disc(16, 16, 2.6, '#fff2b8'); B.poly([[7, 19], [11, 11], [15, 19]], '#7d567e'); B.rect(6.4, 18.6, 18.2, 4, '#3f8fb4'); B.rect(20.4, 9.4, 4.2, 5, '#d8232f'); B.rect(21.4, 10.6, 2.2, 2.6, '#fffaea'); },
+    renard: () => { B.poly([[3, 3], [10, 9], [18, 9], [25, 3], [24.6, 15], [14, 26], [3.4, 15]], '#e07a2c'); B.poly([[4.6, 5.4], [9, 9.6], [5.4, 11]], '#4a2418'); B.poly([[23.4, 5.4], [19, 9.6], [22.6, 11]], '#4a2418'); B.poly([[4, 15], [11, 16.6], [14, 25], [14, 26]], '#fffaea'); B.poly([[24, 15], [17, 16.6], [14, 25], [14, 26]], '#fffaea'); B.rect(8.4, 12.6, 2.6, 2, ENCRE); B.rect(17, 12.6, 2.6, 2, ENCRE); B.disc(14, 23.4, 1.7, ENCRE); },
+    drapeau: () => { B.cap(5, 26, 9, 3, 1, 1, '#c98f5a'); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) B.poly([[8.6 + i * 4 - j * .7, 3.4 + j * 4 + i * .5], [12.6 + i * 4 - j * .7, 3.9 + j * 4 + i * .5], [12 + i * 4 - j * .7, 7.9 + j * 4 + i * .5], [8 + i * 4 - j * .7, 7.4 + j * 4 + i * .5]], (i + j) % 2 ? or[0] : '#ff4a2c'); B.rect(12, 20, 14, 1.4, '#5fe08a'); B.rect(14, 23, 10, 1, '#5fe08a'); },
+    serief: () => { flamme('#3a4ad0', '#a8c4ff'); mot(B, '100', 8.6, 17, ENCRE); },
+    barricade: () => { for (const [x, y, w, c] of [[2, 6, 24, '#c98f5a'], [4, 12, 21, '#a8703c'], [1.4, 18, 25, '#c98f5a']]) { B.rect(x, y, w, 4.6, c); B.rect(x, y, w, 1, '#f0c48a'); for (const i of [2, w - 3]) B.rect(x + i, y + 1.8, 1, 1, '#4a2f1c'); } B.cap(5, 25, 11, 4, 1.4, 1.4, '#7a4a24'); B.cap(23, 25, 17, 4, 1.4, 1.4, '#7a4a24'); B.rect(7, 10, 14, 8.6, '#20283a'); mot(B, '180', 8.6, 11.8, or[0]); },
+    orchestre: () => { B.disc(14, 14, 12, '#5a2f8a'); B.disc(13.4, 13.4, 10.8, '#7a4ab0'); B.cap(6, 22, 21, 6, 1, .6, '#fffaea'); B.disc(6, 22, 2, or[0]); for (const [x, y, c] of [[9, 10, or[0]], [20, 17, '#7ff0e0']]) { B.ell(x, y, 2.2, 1.6, c); B.rect(x + 1.4, y - 7, .9, 7, c); B.rect(x + 1.4, y - 7, 3.4, 1.4, c); } mot(B, '180', 9, 23, '#fffaea', .9); },
+    fidelite: () => { B.rect(3, 5, 22, 20, '#fffaea'); B.rect(3, 5, 22, 6, '#3a4a9c'); B.rect(7, 3, 2, 5, ENCRE); B.rect(19, 3, 2, 5, ENCRE); mot(B, '75', 7.4, 13.4, '#e0412f', 1.9); },
+    encyclo: () => { for (const [x, h, c] of [[1.4, 19, '#c2183a'], [6.6, 21, '#1c8a9a'], [11.8, 20, or[1]], [17, 22, '#5a2f8a'], [22.2, 19, '#3b8a45']]) { B.rect(x, 25 - h, 4.8, h, c); B.rect(x, 25 - h, 1, h, plusClair(c, .35)); B.rect(x, 25 - h + 3, 4.8, 1, '#fff3c4'); B.rect(x, 20.6, 4.8, 1, '#fff3c4'); } B.rect(.6, 25, 27, 2, '#7a4a24'); B.disc(14, 14, 5.4, or[1]); B.disc(13.6, 13.6, 4.5, or[0]); mot(B, '25', 10.4, 11.4, ENCRE); },
+    legendese: () => { for (let i = 0; i < 20; i++) { const a = -1.571 + i * .314; etoile(14 + Math.cos(a) * 11.6, 14 + Math.sin(a) * 11.6, 2.4, i % 2 ? or[0] : ar[0], i % 2 ? or[1] : ar[1]); } B.disc(14, 14, 8, '#16296e'); B.disc(13.6, 13.6, 7, '#2a4fd0'); mot(B, '20', 9, 9.8, '#fffaea', 1.4); },
+    voltige: () => { B.disc(14, 14, 12.4, '#2f8fdc'); B.disc(13.6, 13.6, 11.2, '#6fbcee'); for (const [d, c] of [[-3.4, '#2b5fd9'], [0, '#fffdf2'], [3.4, '#e0412f']]) { B.cap(4 + d * .2, 21 + d * .7, 16 + d * .5, 11 + d * .8, 1.7, 1, c); B.poly([[16 + d * .5, 9.6 + d * .8], [22.4 + d * .5, 6 + d * .8], [18.4 + d * .5, 12.4 + d * .8]], '#fffaea'); } },
+    harriot: () => { B.disc(18.6, 8, 7, '#d9d2c4'); B.disc(18, 7.4, 6.2, '#fff8e0'); B.disc(16.6, 6, 1.5, '#cfc8ba'); B.disc(20, 9.6, 1.9, '#cfc8ba'); B.cap(3, 20, 15, 12.6, 1.8, 2.7, '#8a5a34'); B.cap(3, 19.4, 15, 11.8, .7, .9, '#d9a26a'); B.cap(14.4, 13, 16.4, 11.8, 3.1, 3.1, or[0]); B.cap(2.4, 20.4, 3.6, 19.6, 2.2, 2.2, or[0]); for (const x of [6, 10, 14]) B.cap(10, 17, x, 26.4, .8, .8, '#5a3a2c'); },
+    sixcoupes: () => { mini(14, 0, or[0], or[2]); mini(5.4, 3.4, '#b78af0', '#e8d8ff'); mini(22.6, 3.4, '#4fd0c4', '#d6fff8'); mini(8.4, 10, '#6cc067', '#d8ffd0'); mini(19.6, 10, '#2f9ab0', '#c8f4ff'); mini(14, 11.4, '#ff6a6a', '#ffd8d0'); B.rect(1, 22, 26, 2.6, '#7a4a24'); B.rect(1, 22, 26, 1, '#b0713a'); B.rect(3, 24.6, 22, 1.8, '#5b3820'); },
+    platinef: () => { D.platine(); B.disc(22, 21, 5.4, ar[1]); B.disc(21.6, 20.6, 4.4, '#a8c4ff'); mot(B, '6', 20.2, 18.2, '#16296e'); }
+  });
   (D[id] || D.platine)(); B.contour(ENCRE);
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-(window.LV = window.LV || []).push(6);
+(window.LV = window.LV || []).push(7);

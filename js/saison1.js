@@ -12,7 +12,7 @@ const CHAPITRES = [
   { n: 3, titre: 'Puissances, racines et fractions', stat: 'PUI', pret: true, eps: [9, 10, 11, 12], fin: 'z', cop: 'H', boss: 'archimede', lieu: 'Syracuse', stade: 15, stades: { f: 11, m: 12, d: 13, l: 14 }, lieux: { f: 'La plage', m: 'Le port', d: 'Le grand stade, sous l’orage', l: 'Le chaudron, soir de tifo' }, mot: 'Dix actions sur les quatre épisodes, et deux buts de retard au coup d’envoi. Pour compter les grains de sable de l’univers, Archimède se servait déjà de ta règle : je multiplie, donc j’ajoute les exposants.' },
   { n: 4, titre: 'Calcul littéral', stat: 'LIT', pret: true, eps: [13, 14, 15, 16, 17], fin: 'w', cop: 'J', boss: 'viete', lieu: 'Tours', stade: 20, stades: { f: 16, m: 17, d: 18, l: 19 }, lieux: { f: 'Le toit, à Miami', m: 'Le parc, en automne', d: 'Le grand stade, soir de feu d’artifice', l: 'Le chaudron, soir de concert' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. En 1591, à Tours, François Viète a eu l’idée de calculer avec des lettres partout, même pour les nombres connus. Il décodait aussi les messages secrets pour le roi.' },
   { n: 5, titre: 'Équations', stat: 'EQU', pret: true, eps: [18, 19, 20, 21, 22], fin: 'u', cop: 'K', boss: 'khwarizmi', lieu: 'Bagdad', stade: 25, stades: { f: 21, m: 22, d: 23, l: 24 }, lieux: { f: 'Le city, dans les dunes', m: 'Le village, dans la montagne', d: 'Le grand stade, sous le vent de sable', l: 'Le chaudron, soir de lumières' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. Vers 820, à Bagdad, al-Khwarizmi écrit le livre qui apprend à résoudre les équations. Du titre de ce livre vient le mot « algèbre », et de son nom à lui, le mot « algorithme ».' },
-  { n: 6, titre: 'Inégalités et signes', stat: 'INE' }
+  { n: 6, titre: 'Inégalités et signes', stat: 'INE', pret: true, eps: [23, 24, 25, 26], fin: 't', cop: 'L', boss: 'harriot', lieu: 'Londres', stade: 30, stades: { f: 26, m: 27, d: 28, l: 29 }, lieux: { f: 'Le city, à Rio', m: 'Le village, sous les aurores', d: 'Le grand stade, jour de parade', l: 'Le chaudron, vert et rouge' }, mot: 'Dix actions sur les quatre épisodes, et deux buts de retard au coup d’envoi. Les signes `<` et `>` ont été imprimés pour la première fois à Londres, en 1631, dans le livre de Thomas Harriot. C’est aussi le premier à avoir dessiné la Lune à travers une lunette, quelques mois avant Galilée.' }
 ];
 
 const NIVEAUX = [
@@ -45,7 +45,11 @@ const EPISODES = [
   { n: 19, ch: 5, titre: 'À l’est ou à l’ouest ?', sujet: 'x au carré = un nombre', video: 'e19', duree: 421, promesse: 'Savoir quand il y a deux solutions, une seule, ou aucune.' },
   { n: 20, ch: 5, titre: 'Quand le ballon retombe', sujet: 'Le produit nul', video: 'e20', duree: 406, promesse: 'Résoudre d’un coup dès que je vois « égale zéro ».' },
   { n: 21, ch: 5, titre: 'Remonter ses stats', sujet: 'x au dénominateur', video: 'e21', duree: 494, promesse: 'Résoudre avec une fraction, sans oublier la valeur interdite.' },
-  { n: 22, ch: 5, titre: 'Traduire en équation', sujet: 'Mettre en équation', video: 'e22', duree: 498, promesse: 'Transformer une histoire en équation, puis répondre par une phrase.' }
+  { n: 22, ch: 5, titre: 'Traduire en équation', sujet: 'Mettre en équation', video: 'e22', duree: 498, promesse: 'Transformer une histoire en équation, puis répondre par une phrase.' },
+  { n: 23, ch: 6, titre: 'De combien, ou combien de fois ?', sujet: 'Comparer et encadrer', video: 'e23', duree: 462, promesse: 'Comparer deux nombres, et savoir quand l’ordre se retourne.' },
+  { n: 24, ch: 6, titre: 'Rester dans le budget', sujet: 'Les inéquations', video: 'e24', duree: 476, promesse: 'Trouver toutes les solutions d’une inéquation, et répondre à la question.' },
+  { n: 25, ch: 6, titre: 'Dans le vert ou dans le rouge', sujet: 'Le signe d’un produit', video: 'e25', duree: 473, promesse: 'Remplir un tableau de signes, et lire les solutions.' },
+  { n: 26, ch: 6, titre: 'La case interdite', sujet: 'Le signe d’un quotient', video: 'e26', duree: 545, promesse: 'Étudier un quotient, sans oublier la valeur interdite.' }
 ];
 
 const Q = {}; // toutes les recettes, rangées par clé : épisode + niveau
@@ -592,4 +596,4 @@ const REPERES = {
 };
 
 if (typeof module !== 'undefined') module.exports = { CHAPITRES, NIVEAUX, FINALE, EPISODES, Q, COPIES, FICHES, REPERES };
-(window.LV = window.LV || []).push(6);
+(window.LV = window.LV || []).push(7);

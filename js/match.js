@@ -1,8 +1,8 @@
 /* LUCARNE : le match. Une question = une action (attaque ou défense) ; la bonne réponse décide de tout, le geste ne donne que du spectacle et une pièce. */
 'use strict';
 
-const NOMS_GARDIEN = { gege: 'Tonton Gégé', bastos: 'Bastos', igor: 'Igor le Grand', mur: 'le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'François Viète', khwarizmi: 'al-Khwarizmi' };
-const COURTS = { gege: 'Gégé', bastos: 'Bastos', igor: 'Igor', mur: 'Le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'Viète', khwarizmi: 'Al-Khwarizmi' };
+const NOMS_GARDIEN = { gege: 'Tonton Gégé', harriot: 'Thomas Harriot', bastos: 'Bastos', igor: 'Igor le Grand', mur: 'le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'François Viète', khwarizmi: 'al-Khwarizmi' };
+const COURTS = { gege: 'Gégé', harriot: 'Harriot', bastos: 'Bastos', igor: 'Igor', mur: 'Le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'Viète', khwarizmi: 'Al-Khwarizmi' };
 /** l'entraînement qui ouvre la revanche après une finale perdue */
 const ENTRAI = { nom: 'Entraînement', lieu: 'Le terrain d’entraînement', stade: 2, tirs: 3, seuil: 2 };
 const DECRA = { c: 'deca', nom: 'Décrassage', lieu: 'Le city', stade: 1, tirs: 3, seuil: 2 };
@@ -12,7 +12,7 @@ const infoMatch = (ep, c) => { const F = chFin(c); return F ? { ...FINALE, stade
 const ambianceDe = n => [7, 8].includes(STADES[n].base) ? 'mer' : ['pluie', 'orage'].includes(STADES[n].meteo) ? 'pluie' : 'stade';
 /** l'ambiance d'un stade : tableau d'affichage, volume de la foule */
 const baseDe = niv => STADES[niv].base || niv;
-const ENCRES = [0, '#fbf6e0', '#1a2233', '#fff6e2', '#ffffff', '#3a2415', '#fff3dc', '#14324e', '#fff6e2', '#f2fbfa', '#fff0fa', '#2a2436', '#3a2415', '#fff3dc', '#fff6dc'];
+const ENCRES = [0, '#fbf6e0', '#1a2233', '#fff6e2', '#ffffff', '#3a2415', '#fff3dc', '#14324e', '#fff6e2', '#f2fbfa', '#fff0fa', '#2a2436', '#3a2415', '#fff3dc', '#fff6dc', '#fff6e2', '#eafff6', '#f6f2e0'];
 const hasard = L => L[Math.floor(Math.random() * L.length)];
 const BUTS = ['Imparable !', 'Bien joué !', 'La grande classe !', 'Propre !', 'Quel joueur !'];
 /** ce que le commentateur dit avant un match, selon le retard */
@@ -24,8 +24,22 @@ const lis = t => t.includes('∞') ? (t[0] === '−' ? -Infinity : Infinity) : +
 const casesDe = m => [...m].filter(c => c === '□' || c === '±').map(c => c === '±');
 /** le modèle à trous, une fois rempli : les nombres et les signes prennent la place des cases ; un plus en tête ne s'écrit pas, un moins se colle à son nombre */
 const remplit = (m, V) => { let i = 0; return m.replace(/^= /, '').replace(/□|±/g, c => c === '±' ? (V[i++] < 0 ? '−' : '+') : nb(V[i++])).replace(/(^|[([])([+−]) (?=\d)/g, (_, a, b) => a + (b === '−' ? b : '')); };
+/** un tableau de signes, en cases. W : ce qui est écrit dans chaque ligne ; libres : les lignes à remplir ; V : ce que le joueur avait écrit (ses erreurs sont entourées) */
+function tableauH(o, W, libres = [], V) {
+  const { L, op, seul } = o.T, T = etudeSignes(L), n = T.z.length, noms = [...L.map(m => M('`' + m.t + '`')), ...(seul ? [] : [op === '/' ? 'Quotient' : 'Produit'])], C = { '+': 'plus', '−': 'moins', '0': 'zero', '‖': 'dd' }, dit = { '+': 'plus', '−': 'moins', '0': 'zéro', '‖': 'double barre', '': 'à remplir' };
+  const tete = `<b class="l">x</b>${Array.from({ length: 2 * n + 1 }, (_, i) => i % 2 ? `<b class="b">${nb(T.z[(i - 1) / 2])}</b>` : `<b class="z">${i ? '' : '<i>−∞</i>'}${i === 2 * n ? '<i class="d">+∞</i>' : ''}</b>`).join('')}`;
+  const lignes = noms.map((t, j) => `<span class="l${j === L.length ? ' f' : ''}">${t}</span>${W[j].map((v, i) => { const b = i % 2, F = j === L.length, faux = V && libres.includes(j) && V[j][i] !== v, c = `${b ? 'b' : 'z'}${v ? ' ' + C[v] : ''}${F ? ' f' : ''}${faux ? ' faux' : ''}`, x = v === '‖' ? '' : v; return !V && libres.includes(j) && (!b || F) ? `<button class="${c} libre" data-w="${j}.${i}" aria-label="${brut(j === L.length ? noms[j] : L[j].t)}, case ${i + 1} : ${dit[v]}">${x}</button>` : `<span class="${c}">${x}</span>`; }).join('')}`).join('');
+  return `<div class="tabs n${n}${noms.length > 3 ? ' haut4' : ''}" style="--n:${n}">${tete}${lignes}</div>`;
+}
+/** toutes les cases justes d'un tableau */
+const casesTab = o => { const T = etudeSignes(o.T.L); return [...T.lignes, ...(o.T.seul ? [] : [T.fin])]; };
+/** la droite à colorier : des zones et des nombres à toucher ; S : { Z, P } */
+const droiteH = (o, S, actif) => `<div class="axe">${S.Z.map((v, i) => { const k = actif ? 'button' : 'span'; return `<${k} class="zo${v ? ' oui' : ''}${i ? '' : ' g'}${i === S.Z.length - 1 ? ' d' : ''}"${actif ? ` data-z="${i}" aria-pressed="${!!v}" aria-label="Zone ${i + 1}"` : ''}></${k}>${i < S.P.length ? `<${k} class="po${S.P[i] ? ' oui' : ''}"${actif ? ` data-p="${i}" aria-pressed="${!!S.P[i]}" aria-label="${nb(o.z[i])}"` : ''}><i></i><b>${nb(o.z[i])}</b></${k}>` : ''}`; }).join('')}</div>`;
 /** la bonne réponse, écrite en entier */
-function solution(o, choix) {
+function solution(o, choix, q) {
+  if (o.t === 'ine') return M(`\`x ${o.r[0]} ${nb(o.r[1])}\``);
+  if (o.t === 'tab') return tableauH(o, casesTab(o), o.vide, q ? q.W : casesTab(o));
+  if (o.t === 'zone') return `${droiteH(o, o.r)}<p class="ens">${M('`' + ecritZ(o.z, o.r) + '`')}</p>`;
   if (o.t === 'tr') return M(o.sol || remplit(o.m, o.r));
   if (o.t === 'nb') return M(`${o.av ? o.av + ' ' : ''}${nb(o.r)}${o.ap ? ' ' + o.ap : ''}`);
   if (o.t === 'fr') return M(`[${nb(o.r[0])}/${nb(o.r[1])}]`);
@@ -60,13 +74,35 @@ function juge(o, choix, rep) {
     if (estIsole(rep.E)) return { ok: true, dit: '' }; const perdu = rep.H.find(([e, g]) => resteGestes(faitGeste(e, g)) >= resteGestes(e));
     return { ok: false, dit: `L’égalité reste vraie, mais x n’est pas tout seul.${perdu ? ' ' + pourquoiGeste(...perdu) : ''}` };
   }
+  if (o.t === 'ine') { // rep : { E : l'état final, H : les gestes faits }
+    const e4 = e => e.slice(0, 4); if (estIsole(e4(rep.E))) { const f = rep.H.find(([, g]) => !gesteJuste(g)), bon = signeFinal(rep.E) === o.r[0]; return { ok: bon && !f, dit: f ? (bon ? 'Le signe final est bon par chance : deux erreurs se sont annulées. ' : '') + pourquoiSigne(f[1]) : '' }; }
+    const perdu = rep.H.find(([e, g]) => resteGestes(faitGeste(e4(e), g)) >= resteGestes(e4(e))); return { ok: false, dit: `x n’est pas tout seul.${perdu ? ' ' + pourquoiGeste(e4(perdu[0]), perdu[1]) : ''}` };
+  }
+  if (o.t === 'tab') {
+    const L = o.T.L, T = etudeSignes(L), J = casesTab(o), z = T.z, pts = z.length ? [z[0] - 1, ...z.slice(1).map((v, i) => (v + z[i]) / 2), z[z.length - 1] + 1] : [0]; let dit = '';
+    for (const j of o.vide) { const i = J[j].findIndex((v, k) => v !== rep[j][k]); if (i < 0) continue; const x = pts[i >> 1], zi = z[(i - 1) / 2];
+      if (j < L.length) { const m = L[j], v = ar((m.a * x + m.b) ** (m.e || 1)); dit = `Teste \`${m.t}\` avec ${nb(ar(x))} : ça fait ${nb(v)}. C’est ${v > 0 ? 'un plus' : 'un moins'}.`; }
+      else if (i % 2) dit = J[j][i] === '‖' ? `En ${nb(zi)}, le bas vaut zéro : c’est interdit. On met une double barre.` : `En ${nb(zi)}, ${o.T.op === '/' ? 'c’est le haut qui vaut zéro : le quotient' : 'un morceau vaut zéro : le produit'} vaut 0.`;
+      else { const S_ = L.map((_, k) => J[k][i]), n = S_.filter(v => v === '−').length; dit = L.length === 2 ? `Regarde la colonne ${i ? i === J[j].length - 1 ? 'de droite' : 'du milieu' : 'de gauche'} : ${S_[0] === '+' ? 'plus' : 'moins'} ${o.T.op === '/' ? 'sur' : 'fois'} ${S_[1] === '+' ? 'plus' : 'moins'}, ça fait ${J[j][i] === '+' ? 'plus' : 'moins'}.` : `Une colonne a ${n ? pluriel(n, 'moins', 'moins') : 'zéro moins'} : ça fait ${J[j][i] === '+' ? 'plus' : 'moins'}.`; }
+      break; }
+    return { ok: !dit, dit };
+  }
+  if (o.t === 'zone') { // rep : { Z, P }
+    const eg = (a, b) => a.every((v, i) => !!v === !!b[i]), zo = eg(rep.Z, o.r.Z), po = eg(rep.P, o.r.P); if (zo && po) return { ok: true, dit: '' };
+    if (zo) { const i = o.r.P.findIndex((v, k) => !!v !== !!rep.P[k]); return { ok: false, dit: `Les zones sont bonnes. Mais ${nb(o.z[i])} ${o.r.P[i] ? 'convient : il fallait le prendre' : 'ne convient pas : il fallait le laisser vide'}.` }; }
+    if (rep.Z.every((v, i) => !!v !== !!o.r.Z[i])) return { ok: false, dit: 'Tu as colorié exactement l’autre côté. Teste un nombre pour vérifier.' };
+    const i = o.r.Z.findIndex((v, k) => !!v !== !!rep.Z[k]), ou_ = i === 0 ? `avant ${nb(o.z[0])}` : i === o.z.length ? `après ${nb(o.z[i - 1])}` : `entre ${nb(o.z[i - 1])} et ${nb(o.z[i])}`; return { ok: false, dit: `Regarde ${ou_} : ${o.r.Z[i] ? 'ces nombres conviennent' : 'ces nombres ne conviennent pas'}.` };
+  }
   if (o.t === 'equa') { const [X, N] = rep, [A, B] = o.r, ok = Math.abs(X * B - N * A) < 1e-9 && (X !== 0 || N !== 0); return { ok, dit: ok ? '' : (X === 0 && N === 0 ? 'Les deux côtés sont exactement pareils : cette équation ne dit rien.' : o.err && o.err([X, N])) || '' }; }
   if (o.t === 'ordre') { const ok = rep.length === o.n && rep.every((i, k) => choix[i].k === k + 1); return { ok, dit: ok ? '' : o.e }; }
   const c = choix[rep]; return { ok: !!c.ok, dit: c.ok ? '' : c.e || '' };
 }
 
 /** les réponses qui se dessinent en plusieurs fois, et la bulle qui les présente la première fois */
-const SPECIAL = ['sol', 'bal', 'equa'], AIDES = {
+const SPECIAL = ['sol', 'bal', 'equa', 'ine', 'tab', 'zone'], AIDES = {
+  ine: 'Choisis un geste, des deux côtés. Quand tu divises, c’est à toi de dire si le signe se retourne.',
+  tab: 'Touche une case pour écrire plus, touche encore pour moins. Sous un nombre : zéro, ou la double barre.',
+  zone: 'Touche une zone pour la colorier. Touche un nombre pour le prendre : plein, il compte ; vide, il ne compte pas.',
   sol: 'D’abord, dis combien de nombres marchent. Ensuite, écris-les, dans l’ordre que tu veux.',
   bal: 'Choisis un geste : il se fait des deux côtés d’un coup, et la balance reste en équilibre. Le but : x tout seul.',
   equa: 'Touche les morceaux et les signes, dans l’ordre, pour écrire l’équation.'
@@ -81,7 +117,7 @@ ECRANS.match = (s, { ep, c }) => {
   s.dataset.niv = base; s.style.setProperty('--k1', J.tenue.c1); s.style.setProperty('--k2', J.tenue.c2); s.style.setProperty('--a1', AD.k.c1); s.style.setProperty('--a2', AD.k.c2);
   s.innerHTML = `<canvas class="scene"></canvas><header class="tabl"><button class="pan carre" data-stop aria-label="Quitter le match">${imgIcone('croix')}</button><div class="pan score"><span><i class="mc"></i>${nomJoueur()}</span><b aria-label="Score"></b><span>${AD.court}<i class="mc eux"></i></span></div></header><div class="tirs" aria-hidden="true"></div><div class="pan geant" aria-live="polite"><p class="occ"></p><div class="d"></div></div><div class="cibles"></div><div class="bas"></div>`;
   const sc = new Scene($('.scene', s)); sc.ballonCol = ballonDe(E.joueur.ballon); sc.fete = E.joueur.fete; sc.id = acts[0]; const geant = $('.geant', s), bas = $('.bas', s), cibles = $('.cibles', s);
-  const prepare = () => { const X = sc.base; sc.prepare(I.stade, R0, LJ(), HJ(), Math.min(212, Math.max(168, HJ() * .265))); if (X && q) installe(X); }; prepare(); sc.demarre(); Son.ambiance(ambianceDe(I.stade), [0, .12, .2, .34, .46, .26, .3, .27, .27, .3, .2, .28, .16, .16, .3][base]);
+  const prepare = () => { const X = sc.base; sc.prepare(I.stade, R0, LJ(), HJ(), Math.min(212, Math.max(168, HJ() * .265))); if (X && q) installe(X); }; prepare(); sc.demarre(); Son.ambiance(ambianceDe(I.stade), [0, .12, .2, .34, .46, .26, .3, .27, .27, .3, .2, .28, .16, .16, .3, .16, .16, .3][base]);
   $('.scene', s).addEventListener('pointerdown', () => sc.tape()); // le geste au bon moment ; et après l'action, abréger la célébration
   sc.surGeste = n => { Son.joue(n === 2 ? 'serie' : n ? 'ok' : 'tic', n === 2 ? .9 : .6); if (n === 2) vibre([12, 20, 12]); };
   const tableau = () => {
@@ -112,7 +148,7 @@ ECRANS.match = (s, { ep, c }) => {
   /** la droite graduée d'une question, à la largeur du panneau */
   const droite = (D, el, encre) => { const p = PX(), c = (D.k ? peintDessin : peintDroite)(D, Math.floor(Math.min(el.clientWidth, 400) / p), encre).toile(); c.className = 'droite'; c.style.width = c.lw * p + 'px'; c.style.height = c.lh * p + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', D.k ? DESSINS[D.k].dit(D) : 'Droite graduée. ' + (D.I || []).map(i => iv(...i)).join(' et ')); return c; };
   function suivante() {
-    i++; if (!phase && F && i === 5 && !m.pause) { m.pause = 1; i--; return miTemps(); } if (i >= m.n + (phase ? 3 : 0)) return fin(); const { R, r, o } = Tq[i], A = ACTIONS[acts[i]], ch = o.c ? (o.fixe || o.t === 'fam' ? o.c.slice() : r.mel(o.c)) : []; q = { R, o, ch, rep: ['puces', 'ordre'].includes(o.t) ? [] : null, txt: o.t === 'tr' ? o.r.map(() => '') : o.t === 'sol' ? Array(o.mx).fill('') : ['', ''], nb: null, E: o.eq, H: [], annule: 1, T: [], sg: o.t === 'tr' ? casesDe(o.m) : [], cro: [null, null], ou: 0, essai: 0, attente: false };
+    i++; if (!phase && F && i === 5 && !m.pause) { m.pause = 1; i--; return miTemps(); } if (i >= m.n + (phase ? 3 : 0)) return fin(); const { R, r, o } = Tq[i], A = ACTIONS[acts[i]], ch = o.c ? (o.fixe || o.t === 'fam' ? o.c.slice() : r.mel(o.c)) : []; q = { R, o, ch, rep: ['puces', 'ordre'].includes(o.t) ? [] : null, txt: o.t === 'tr' ? o.r.map(() => '') : o.t === 'sol' ? Array(o.mx).fill('') : ['', ''], nb: null, E: o.eq, H: [], annule: 1, T: [], S: o.t === 'zone' ? { Z: o.r.Z.map(() => 0), P: o.r.P.map(() => 0) } : null, W: o.t === 'tab' ? casesTab(o).map((l, j) => l.map((v, k) => o.vide.includes(j) && (k % 2 === 0 || j === o.T.L.length) ? '' : v)) : null, sg: o.t === 'tr' ? casesDe(o.m) : [], cro: [null, null], ou: 0, essai: 0, attente: false };
     tableau(); installe({ cote: hz.pf() ? 1 : -1 }); $('.occ', geant).className = 'occ ' + A.c; $('.occ', geant).innerHTML = `<b>${phase ? `${i - m.n + 1}/3` : minute(i) + '′'}</b><span>${A.nom(sc.X)}</span>`; { const t_ = $('.occ', geant), o_ = $('span', t_), l_ = e => e.getBoundingClientRect().width; o_.style.flex = 'none'; if (A.nom2 && l_(o_) + l_($('b', t_)) + 9 > l_(t_)) o_.textContent = A.nom2(sc.X); o_.style.flex = ''; } geant.classList.remove('parti'); bas.classList.remove('parti'); cibles.classList.remove('parti'); $$('.annonce,.fiche,.souffle', s).forEach(x => x.remove());
     $('.d', geant).innerHTML = `${M(o.q).replace(/\n/g, '<br>')}${o.g !== undefined ? `<span class="gros">${M(String(o.g))}</span>` : ''}${o.s ? `<small>${M(o.s)}</small>` : ''}`; if (o.g !== undefined) ajusteG($('.d .gros', geant), o.g); if (o.t === 'bal') o.d = { k: 'balance', g: o.eq.slice(0, 2), d: o.eq.slice(2) }; if (o.d) $('.d', geant).append(droite(o.d, $('.d', geant), ENCRES[base])); $('.d', geant).scrollTop = 0;
     const lm = Math.max(...ch.map(x => brut(String(x.t)).length)), avecFr = ch.some(x => FRACTION.test(x.t)), tc = lm > 11 && !avecFr ? 'long' : lm > 9 || avecFr ? 'mi' : ''; cibles.innerHTML = ['but', 'duel'].includes(o.t) ? ch.map((x, k) => `<button class="pan ${FRACTION.test(x.t) ? 'frac' : tc}" data-c="${k}" style="animation-delay:${k * 50}ms"><span>${M(String(x.t))}</span></button>`).join('') : '';
@@ -124,7 +160,8 @@ ECRANS.match = (s, { ep, c }) => {
     if (o.t === 'nb') h = `<div class="pan saisie">${o.av ? `<span>${M(o.av)}</span>` : ''}<span class="case ici" data-ou="0"></span>${o.ap ? `<span>${M(o.ap)}</span>` : ''}</div>${pave(o)}`;
     if (o.t === 'tr') { let k = 0; h = `<div class="pan saisie trous${/\^\{□/.test(o.m) ? ' puiss' : ''}"><span>${M(o.m).replace(/□|±/g, c => `<button class="case${c === '±' ? ' signe' : ''}" data-ou="${k++}" aria-label="${c === '±' ? 'Signe' : 'Nombre'}, case ${k} sur ${o.r.length}"></button>`)}</span></div>${pave(o)}`; }
     if (o.t === 'sol') h = `<div class="pan saisie sols"><div class="combien" role="group" aria-label="${o.lab ? 'Combien de valeurs interdites ?' : 'Combien de solutions ?'}">${['Aucune', 'Une', 'Deux', 'Trois'].slice(0, o.mx + 1).map((t, k) => `<button class="pan" data-nb="${k}" aria-pressed="false">${t}</button>`).join('')}</div><div class="lig"></div></div>${pave(o)}`;
-    if (o.t === 'bal') h = `<div class="pan cahier"><div class="lignes" aria-live="polite"></div><button class="pan annule" data-annule aria-label="Annuler le dernier geste">${imgIcone('retour')}</button></div><div class="pan gestes"><p></p><div></div></div>`;
+    if (o.t === 'tab') h = '<div class="pan tableau"></div>'; if (o.t === 'zone') h = '<div class="pan ligne"></div>';
+    if (['bal', 'ine'].includes(o.t)) h = `<div class="pan cahier"><div class="lignes" aria-live="polite"></div><button class="pan annule" data-annule aria-label="Annuler le dernier geste">${imgIcone('retour')}</button></div><div class="pan gestes"><p></p><div></div></div>`;
     if (o.t === 'equa') h = `<div class="pan bande" aria-live="polite"><span></span></div><div class="tuiles${lm > 7 ? ' larges' : ''}">${ch.map((x, k) => `<button class="pan" data-u="${k}">${M('`' + x.t + '`')}</button>`).join('')}</div><div class="pave signes">${['+', '−', '='].map(k => `<button class="pan" data-u="${k}" aria-label="${{ '+': 'Plus', '−': 'Moins', '=': 'Égale' }[k]}">${k}</button>`).join('')}<button class="pan" data-u="eff" aria-label="Effacer">${imgIcone('efface')}</button></div>`;
     if (o.t === 'fr') h = `<div class="pan saisie"><span class="vert"><button class="case ici" data-ou="0" aria-label="En haut"></button><i class="barre"></i><button class="case" data-ou="1" aria-label="En bas"></button></span></div>${pave(o)}`;
     bas.innerHTML = h + barre(A.bt); if (o.t === 'tr') { const b = $('.trous', bas); for (const c of ['serre', 'mini']) if ($('span', b).scrollWidth > b.clientWidth - 14) b.classList.add(c); } if (SPECIAL.includes(o.t)) maj(); place(); maj();
@@ -140,7 +177,7 @@ ECRANS.match = (s, { ep, c }) => {
   /* ---- choisir, taper, demander un indice ---- */
   const TAPE = ['nb', 'fr', 'int', 'tr', 'sol'];
   const nombre = t => /^−?\d+(,\d+)?$/.test(t) || t.includes('∞');
-  const pret = () => { const o = q.o; return o.t === 'sol' ? q.nb !== null && q.txt.slice(0, q.nb).every(nombre) : o.t === 'bal' ? estIsole(q.E) || q.H.length >= o.n : o.t === 'equa' ? !!litTuiles(q.T) : o.t === 'nb' ? nombre(q.txt[0]) : o.t === 'tr' ? q.txt.every((t, k) => q.sg[k] ? t : nombre(t)) : o.t === 'int' ? q.txt.every(nombre) && q.cro.every(x => x !== null) : o.t === 'fr' ? !!(q.txt[0] && +q.txt[1]) : o.t === 'puces' ? q.rep.length > 0 : o.t === 'ordre' ? q.rep.length === o.n : q.rep !== null; };
+  const pret = () => { const o = q.o; return o.t === 'sol' ? q.nb !== null && q.txt.slice(0, q.nb).every(nombre) : ['bal', 'ine'].includes(o.t) ? estIsole(q.E.slice(0, 4)) || q.H.length >= o.n : o.t === 'tab' ? q.W.every((l, j) => l.every((v, k) => v || (k % 2 && j < o.T.L.length))) : o.t === 'zone' ? q.S.Z.some(v => v) || q.S.P.some(v => v) : o.t === 'equa' ? !!litTuiles(q.T) : o.t === 'nb' ? nombre(q.txt[0]) : o.t === 'tr' ? q.txt.every((t, k) => q.sg[k] ? t : nombre(t)) : o.t === 'int' ? q.txt.every(nombre) && q.cro.every(x => x !== null) : o.t === 'fr' ? !!(q.txt[0] && +q.txt[1]) : o.t === 'puces' ? q.rep.length > 0 : o.t === 'ordre' ? q.rep.length === o.n : q.rep !== null; };
   const maj = () => {
     const o = q.o; if (o.t === 'puces') $$('.puces button', bas).forEach((b, k) => { const v = q.rep.includes(k); b.classList.toggle('vise', v); b.setAttribute('aria-pressed', v); });
     else if (o.t === 'ordre') $$('.liste button', bas).forEach((b, k) => { const v = q.rep.indexOf(k); b.classList.toggle('vise', v >= 0); $('em', b).textContent = v >= 0 ? v + 1 : ''; });
@@ -151,13 +188,15 @@ ECRANS.match = (s, { ep, c }) => {
       L.innerHTML = n ? Array.from({ length: n }, (_, k) => `${k && n > 2 ? `<b>${k === n - 1 ? (o.lab ? 'et' : 'ou') : ';'}</b>` : k ? `<b>${o.lab ? 'et' : 'ou'}</b>` : ''}<span>${k && n > 2 ? '' : `<i>x ${eg}</i>`}<button class="case${q.ou === k ? ' ici' : ''}" data-ou="${k}" aria-label="Nombre ${k + 1}">${q.txt[k]}</button></span>`).join('') : `<em>${q.nb === null ? (o.lab ? 'Combien de nombres sont interdits ?' : 'Combien de nombres marchent ?') : o.lab ? 'Aucun nombre n’est interdit.' : 'Aucun nombre ne marche.'}</em>`;
       $$('.pave button', bas).forEach(b => { b.disabled = q.nb === 0 || (q.nb === 1 && b.dataset.k === 'bas'); });
     }
-    else if (o.t === 'bal') {
-      const ecrit = e => M('`' + `${lin(e[0], e[1])} = ${lin(e[2], e[3])}` + '`'), fini = estIsole(q.E), n = o.n - q.H.length;
-      $('.lignes', bas).innerHTML = [...q.H.map(([e, g]) => `<p><span>${ecrit(e)}</span><i>${margeGeste(g)}</i></p>`), `<p class="ici${fini ? ' fini' : ''}"><span>${ecrit(q.E)}</span></p>`].join(''); $('.annule', bas).hidden = !q.annule || !q.H.length;
+    else if (o.t === 'bal' || o.t === 'ine') {
+      const I_ = o.t === 'ine', ecrit = e => M('`' + `${lin(e[0], e[1])} ${I_ ? e[4] : '='} ${lin(e[2], e[3])}` + '`'), fini = estIsole(q.E.slice(0, 4)), n = o.n - q.H.length;
+      $('.lignes', bas).innerHTML = [...q.H.map(([e, g]) => `<p><span>${ecrit(e)}</span><i>${margeGeste(g)}${g[2] ? '<u>⇄</u>' : ''}</i></p>`), `<p class="ici${fini ? ' fini' : ''}"><span>${ecrit(q.E)}</span></p>`].join(''); $('.annule', bas).hidden = !q.annule || !q.H.length;
       $('.gestes>p', bas).textContent = fini ? 'x est tout seul !' : n ? `${q.H.length ? 'Encore' : 'Tu as'} ${pluriel(n, 'geste', 'gestes')}, des deux côtés :` : 'Plus aucun geste';
-      q.G = fini || !n ? [] : proposeGestes(q.E); $('.gestes>div', bas).innerHTML = q.G.length ? q.G.map((g, k) => `<button class="pan" data-g="${k}">${ditGeste(g)}</button>`).join('') : `<em>${fini ? 'Relis tes lignes, puis tire.' : q.annule ? 'x n’est pas tout seul. Tu peux annuler ton dernier geste, une seule fois.' : 'x n’est pas tout seul, et tu as déjà annulé un geste.'}</em>`; $('.gestes>div', bas).classList.toggle('mot', !q.G.length); { const l = $('.lignes', bas); l.scrollTop = l.scrollHeight; }
-      const v = $('.droite', geant); if (v && q.H.length !== q.vu) { q.vu = q.H.length; v.replaceWith(droite({ k: 'balance', g: q.E.slice(0, 2), d: q.E.slice(2) }, $('.d', geant), ENCRES[base])); tientDessin(); }
+      q.G = fini || !n ? [] : I_ ? proposeGestesI(q.E) : proposeGestes(q.E); $('.gestes>div', bas).innerHTML = q.G.length ? q.G.map((g, k) => `<button class="pan" data-g="${k}">${I_ ? ditGesteI(g) : ditGeste(g)}</button>`).join('') : `<em>${fini ? 'Relis tes lignes, puis tire.' : q.annule ? 'x n’est pas tout seul. Tu peux annuler ton dernier geste, une seule fois.' : 'x n’est pas tout seul, et tu as déjà annulé un geste.'}</em>`; $('.gestes>div', bas).classList.toggle('mot', !q.G.length); { const l = $('.lignes', bas); l.scrollTop = l.scrollHeight; }
+      const v = $('.droite', geant); if (v && !I_ && q.H.length !== q.vu) { q.vu = q.H.length; v.replaceWith(droite({ k: 'balance', g: q.E.slice(0, 2), d: q.E.slice(2) }, $('.d', geant), ENCRES[base])); tientDessin(); }
     }
+    else if (o.t === 'tab') $('.tableau', bas).innerHTML = tableauH(o, q.W, o.vide);
+    else if (o.t === 'zone') $('.ligne', bas).innerHTML = `${droiteH(o, q.S, 1)}<p class="ens">${pret() ? M('`' + ecritZ(o.z, q.S) + '`') : '<em>Touche les zones et les nombres qui conviennent.</em>'}</p>`;
     else if (o.t === 'equa') {
       const b = $('.bande', bas), c = $('span', b); b.classList.remove('serre', 'mini', 'deux'); c.innerHTML = q.T.length ? q.T.map(u => typeof u === 'string' ? `<b>${u}</b>` : M('`' + u.t + '`')).join(' ') : '<em>Touche les morceaux, dans l’ordre.</em>'; if (q.T.length) c.innerHTML += '<i class="curseur"></i>';
       for (const k of ['serre', 'mini', 'deux']) if (c.scrollWidth > b.clientWidth - 18) b.classList.add(k);
@@ -174,7 +213,11 @@ ECRANS.match = (s, { ep, c }) => {
   /** combien de solutions : 0, 1, 2 ou 3 */
   const compte = k => { if (!q || q.attente) return; q.nb = k; q.txt = q.txt.map((t, i) => i < k ? t : ''); q.ou = Math.max(0, q.txt.findIndex((t, i) => i < k && !t)); Son.joue('tic'); maj(); };
   /** un geste de balance, fait des deux côtés */
-  const geste = k => { if (!q || q.attente || !q.G || !q.G[k]) return; const g = q.G[k]; q.H = [...q.H, [q.E, g]]; q.E = faitGeste(q.E, g); Son.joue(estIsole(q.E) ? 'ok' : 'tic', .7); maj(); };
+  const geste = k => { if (!q || q.attente || !q.G || !q.G[k]) return; const g = q.G[k]; q.H = [...q.H, [q.E, g]]; q.E = q.o.t === 'ine' ? faitGesteI(q.E, g) : faitGeste(q.E, g); Son.joue(g[2] ? 'crochet' : estIsole(q.E.slice(0, 4)) ? 'ok' : 'tic', .7); maj(); };
+  /** une case du tableau de signes : plus, moins, plus… ; sous un nombre : zéro, double barre, zéro… */
+  const caseT = t => { if (!q || q.attente) return; const [j, i] = t.split('.').map(Number), v = q.W[j][i]; q.W[j][i] = i % 2 ? (v === '0' ? (q.o.T.op === '/' ? '‖' : '') : '0') : v === '+' ? '−' : '+'; Son.joue('tic'); maj(); const b = $(`[data-w="${t}"]`, bas); if (b) b.focus({ preventScroll: true }); };
+  /** une zone ou un nombre de la droite */
+  const peinsZ = (k, i) => { if (!q || q.attente) return; q.S[k][i] = 1 - q.S[k][i]; Son.joue('tic'); maj(); };
   /** une tuile ou un signe de plus dans l'équation */
   const tuile = k => {
     if (!q || q.attente) return; const T = q.T, d = T[T.length - 1], signe = typeof d === 'string', op = ['+', '−', '='].includes(k);
@@ -186,7 +229,7 @@ ECRANS.match = (s, { ep, c }) => {
     if (!q || q.attente || !TAPE.includes(q.o.t)) return; const o = q.o, vir = o.vir || o.t === 'int';
     if (o.t === 'sol') { if (q.nb === null) return secoue($('.combien', bas)); if (!q.nb) return; }
     if (q.sg.includes(true)) { // des signes à choisir : + ou − remplit la case de signe la plus proche, puis on passe au nombre
-      if (k === '+' || k === '−') { let j = q.ou; if (!q.sg[j]) j += q.txt[j] && q.sg[j + 1] ? 1 : q.sg[j - 1] ? -1 : 0; if (!q.sg[j]) return; q.txt[j] = k; q.ou = j + 1; Son.joue('tic'); return maj(); }
+      if (k === '+' || k === '−') { let j = q.ou; if (!q.sg[j]) j += /\d/.test(q.txt[j]) && q.sg[j + 1] ? 1 : q.sg[j - 1] ? -1 : 0; if (q.sg[j]) { q.txt[j] = k; q.ou = j + 1; Son.joue('tic'); return maj(); } if (k === '+') return; } // sinon : le moins d'un nombre négatif
       if (q.sg[q.ou] && /\d/.test(k)) { if (!q.txt[q.ou]) return secoue($$('.case', bas)[q.ou]); q.ou++; }
     }
     let t = q.txt[q.ou]; const inf = t.includes('∞'), sg = t.startsWith('−') ? '−' : '', n = t.replace(/[−+]/, '');
@@ -205,20 +248,20 @@ ECRANS.match = (s, { ep, c }) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if ('stop' in b.dataset) return quitte(); if (!q || q.attente) return;
     if (b.dataset.c !== undefined) return vise(+b.dataset.c); if (b.dataset.k) return touche(b.dataset.k);
-    if (b.dataset.cro !== undefined) return tourne(+b.dataset.cro); if (b.dataset.nb !== undefined) return compte(+b.dataset.nb); if (b.dataset.g !== undefined) return geste(+b.dataset.g); if (b.dataset.u !== undefined) return tuile(b.dataset.u);
+    if (b.dataset.cro !== undefined) return tourne(+b.dataset.cro); if (b.dataset.nb !== undefined) return compte(+b.dataset.nb); if (b.dataset.g !== undefined) return geste(+b.dataset.g); if (b.dataset.w) return caseT(b.dataset.w); if (b.dataset.z !== undefined) return peinsZ('Z', +b.dataset.z); if (b.dataset.p !== undefined) return peinsZ('P', +b.dataset.p); if (b.dataset.u !== undefined) return tuile(b.dataset.u);
     if ('annule' in b.dataset) { if (!q.annule || !q.H.length) return; q.E = q.H[q.H.length - 1][0]; q.H = q.H.slice(0, -1); q.annule = 0; Son.joue('papier'); return maj(); }
     if (b.dataset.ou !== undefined && q.o.t === 'sol') { if (q.nb === null) return secoue($('.combien', bas)); q.ou = +b.dataset.ou; Son.joue('tic'); return maj(); }
     if (b.dataset.ou !== undefined) { q.ou = +b.dataset.ou; if (q.sg[q.ou]) q.txt[q.ou] = q.txt[q.ou] === '+' ? '−' : '+'; Son.joue('tic'); return maj(); }
     if ('indice' in b.dataset) { Son.joue('papier'); if ($('.souffle', bas)) return $('.souffle', bas).remove(); m.indices++; return souffle(M(q.o.h)); }
     if ('tir' in b.dataset) tire();
   });
-  const clavier = e => { if (!q || $('#dialogue') || $('.pardessus') || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; if (e.key === 'Enter') { const f = $('.fiche [data-suite]', s); if (f) { e.preventDefault(); f.click(); } else if (!q.attente && pret() && !(e.target && e.target.matches && e.target.matches('button:not([data-tir])'))) { e.preventDefault(); tire(); } return; } if (/^\d$/.test(e.key)) { if (TAPE.includes(q.o.t)) touche(e.key); else if (q.o.t === 'bal') geste(e.key - 1); else if (q.o.t === 'equa') { if (+e.key >= 1 && +e.key <= q.ch.length) tuile(e.key - 1); } else if (+e.key >= 1 && +e.key <= q.ch.length) vise(e.key - 1); } if (e.key === 'Backspace') { if (q.o.t === 'equa') tuile('eff'); else touche('eff'); } if (q.o.t === 'equa' && ['+', '-', '='].includes(e.key)) return tuile(e.key === '-' ? '−' : e.key); if (e.key === '-' && (q.o.neg || ['int', 'sol'].includes(q.o.t) || q.sg.includes(true))) touche('−'); if (e.key === '+' && q.sg.includes(true)) touche('+'); if (e.key === ',' || e.key === '.') touche(','); if (q.o.t === 'int') { if (e.key === '[' || e.key === ']') tourne(q.ou, (e.key === '[') === !q.ou ? 1 : 0); if (e.key === ';') { q.ou = 1; maj(); } } if (((e.key === '/' || e.key === 'ArrowDown' || e.key === 'ArrowUp') && ['fr', 'tr'].includes(q.o.t)) || (e.key === 'ArrowRight' && ['tr', 'sol'].includes(q.o.t))) { e.preventDefault(); touche('bas'); } };
+  const clavier = e => { if (!q || $('#dialogue') || $('.pardessus') || (e.target && /INPUT|TEXTAREA/.test(e.target.tagName))) return; if (e.key === 'Enter') { const f = $('.fiche [data-suite]', s); if (f) { e.preventDefault(); f.click(); } else if (!q.attente && pret() && !(e.target && e.target.matches && e.target.matches('button:not([data-tir])'))) { e.preventDefault(); tire(); } return; } if (/^\d$/.test(e.key)) { if (TAPE.includes(q.o.t)) touche(e.key); else if (q.o.t === 'bal' || q.o.t === 'ine') geste(e.key - 1); else if (q.o.t === 'zone') { const k = e.key - 1; if (k >= 0 && k <= 2 * q.o.z.length) peinsZ(k % 2 ? 'P' : 'Z', k >> 1); } else if (q.o.t === 'equa') { if (+e.key >= 1 && +e.key <= q.ch.length) tuile(e.key - 1); } else if (+e.key >= 1 && +e.key <= q.ch.length) vise(e.key - 1); } if (e.key === 'Backspace') { if (q.o.t === 'equa') tuile('eff'); else touche('eff'); } if (q.o.t === 'equa' && ['+', '-', '='].includes(e.key)) return tuile(e.key === '-' ? '−' : e.key); if (e.key === '-' && (q.o.neg || ['int', 'sol'].includes(q.o.t) || q.sg.includes(true))) touche('−'); if (e.key === '+' && q.sg.includes(true)) touche('+'); if (e.key === ',' || e.key === '.') touche(','); if (q.o.t === 'int') { if (e.key === '[' || e.key === ']') tourne(q.ou, (e.key === '[') === !q.ou ? 1 : 0); if (e.key === ';') { q.ou = 1; maj(); } } if (((e.key === '/' || e.key === 'ArrowDown' || e.key === 'ArrowUp') && ['fr', 'tr'].includes(q.o.t)) || (e.key === 'ArrowRight' && ['tr', 'sol'].includes(q.o.t))) { e.preventDefault(); touche('bas'); } };
   document.addEventListener('keydown', clavier);
 
   /* ---- l'action ---- */
   const annonce = (t, cl = '') => { $$('.annonce', s).forEach(x => x.remove()); const a = document.createElement('div'); a.className = 'annonce va ' + cl + (t.length > 15 ? ' longue' : ''); a.textContent = t.replace(/ ([!?])/g, '\u00a0$1'); s.append(a); };
   async function tire() {
-    const o = q.o, val = o.t === 'sol' ? q.txt.slice(0, q.nb).map(lis) : o.t === 'bal' ? { E: q.E, H: q.H } : o.t === 'equa' ? litTuiles(q.T) : o.t === 'nb' ? lis(q.txt[0]) : o.t === 'int' ? [lis(q.txt[0]), lis(q.txt[1]), q.cro[0], q.cro[1]] : o.t === 'fr' ? q.txt.map(Number) : o.t === 'tr' ? q.txt.map((t, k) => q.sg[k] ? (t === '−' ? -1 : 1) : lis(t)) : q.rep, v = juge(o, q.ch, val);
+    const o = q.o, val = o.t === 'sol' ? q.txt.slice(0, q.nb).map(lis) : o.t === 'bal' || o.t === 'ine' ? { E: q.E, H: q.H } : o.t === 'tab' ? q.W : o.t === 'zone' ? q.S : o.t === 'equa' ? litTuiles(q.T) : o.t === 'nb' ? lis(q.txt[0]) : o.t === 'int' ? [lis(q.txt[0]), lis(q.txt[1]), q.cro[0], q.cro[1]] : o.t === 'fr' ? q.txt.map(Number) : o.t === 'tr' ? q.txt.map((t, k) => q.sg[k] ? (t === '−' ? -1 : 1) : lis(t)) : q.rep, v = juge(o, q.ch, val);
     if (v.presque && !q.essai) { q.essai = 1; Son.joue('non'); vibre(40); souffle(o.t === 'tr' ? `Presque : ${M(v.presque)} Tu gardes ton action.` : 'Presque : c’est la bonne valeur, mais cette fraction se simplifie encore. Tu gardes ton action.', 'garde'); return; }
     q.attente = true; $('#bulle').className = ''; for (const x of [geant, bas, cibles]) x.classList.add('parti');
     const k = acts[i], A = ACTIONS[k], ok = v.ok, haut = () => Math.random() < .62 ? 'H' : 'B', juste = q.ch.findIndex(x => x.ok); let z, zb;
@@ -231,10 +274,10 @@ ECRANS.match = (s, { ep, c }) => {
     fiche(v, ok && parfait);
   }
   function fiche(v, parfait) {
-    const o = q.o, reste = phase ? (v.ok ? m.n + 3 - i - 1 : 0) : m.n - i - 1, sol = solution(o, q.ch), d = document.createElement('div'); d.className = 'fiche' + (v.ok ? ' ok' : ''); $$('.annonce', s).forEach(a => a.classList.add('haute'));
+    const o = q.o, reste = phase ? (v.ok ? m.n + 3 - i - 1 : 0) : m.n - i - 1, sol = solution(o, q.ch, q), d = document.createElement('div'); d.className = 'fiche' + (v.ok ? ' ok' : ''); $$('.annonce', s).forEach(a => a.classList.add('haute'));
     const etapes = o.t === 'ordre' && !v.ok ? `<div class="pan rep"><small>Le bon ordre</small><ol class="num">${q.ch.filter(x => x.k).sort((a, b) => a.k - b.k).map(x => `<li>${M(x.t)}</li>`).join('')}</ol></div>` : '';
     const plus = v.ok ? `<span class="plus">+${sousPieces(VALEUR[niveauDe(q.R.id)] + (parfait ? 1 : 0))}</span>` : '', D = o.dc || (v.ok ? null : o.d);
-    d.innerHTML = `<div class="pan"><h2>${v.ok ? (parfait ? 'Geste parfait !' : E.serie >= 3 ? `${E.serie} actions d’affilée !` : hasard(BUTS)) : q.titre}${plus}</h2><div class="corps">${v.ok ? `<p>${M(o.o)}</p>` : `${v.dit ? `<p class="pan piege">${M(v.dit)}</p>` : ''}${sol ? `<div class="pan rep"><small>La bonne réponse</small>${sol}</div>` : ''}${etapes}<ol>${o.x.filter(x => !v.dit || !v.dit.includes(x)).map(x => `<li>${M(x)}</li>`).join('')}</ol>`}</div><div class="pied">${v.ok ? '' : `<button class="pan btn bleu petit" data-voir>${imgIcone('joue')} Revoir à ${duree(o.v[1])}</button>`}<button class="pan btn or" data-suite>${phase ? (reste ? 'Suite' : 'Fin du match') : reste ? 'Action suivante' : 'Coup de sifflet'}</button></div></div>`;
+    d.innerHTML = `<div class="pan"><h2>${v.ok ? (parfait ? 'Geste parfait !' : E.serie >= 3 ? `${E.serie} actions d’affilée !` : hasard(BUTS)) : q.titre}${plus}</h2><div class="corps">${v.ok ? `<p>${M(o.o)}</p>` : `${v.dit ? `<p class="pan piege">${M(v.dit)}</p>` : ''}${sol ? `<div class="pan rep${o.t === 'tab' ? ' large' : ''}"><small>La bonne réponse</small>${sol}</div>` : ''}${etapes}<ol>${o.x.filter(x => !v.dit || !v.dit.includes(x)).map(x => `<li>${M(x)}</li>`).join('')}</ol>`}</div><div class="pied">${v.ok ? '' : `<button class="pan btn bleu petit" data-voir>${imgIcone('joue')} Revoir à ${duree(o.v[1])}</button>`}<button class="pan btn or" data-suite>${phase ? (reste ? 'Suite' : 'Fin du match') : reste ? 'Action suivante' : 'Coup de sifflet'}</button></div></div>`;
     s.append(typo(d)); if (D) $('.corps', d).append(droite(D, $('.corps', d), '#1a2233')); $('[data-suite]', d).addEventListener('click', e => { e.stopPropagation(); Son.joue('touche'); if (phase && !v.ok) { m.tab = 0; fin(); } else suivante(); }); $('[data-suite]', d).focus({ preventScroll: true }); if (!v.ok) $('[data-voir]', d).addEventListener('click', e => { e.stopPropagation(); passage(o.v, q.R.no); });
   }
   /* ---- avant, pendant et après : l'affiche, la mi-temps, les tirs au but ---- */
@@ -294,7 +337,7 @@ const poseTrophees = s => $$('[data-tro]', s).forEach(l => l.prepend(poseToile(p
 /** le chapitre qui vient d'atteindre 100 %, ou 0 */
 /** nos coéquipiers, prêts à dessiner, pour les célébrations à plusieurs */
 const optsAmis = () => equipeDe(E).map(id => { const v = vedette(id); return { peau: v.peau, coiffe: v.coiffe, barbe: v.barbe, num: v.num, nom: v.dos }; });
-const PLATINES = { 1: ['platine', 'or', 4, 'en or'], 2: ['platineb', 'platine', 9, 'de platine'], 3: ['platinec', 'diamant', 14, 'de diamant'], 4: ['platined', 'emeraude', 20, 'd’émeraude'], 5: ['platinee', 'rubis', 25, 'de rubis'] };
+const PLATINES = { 1: ['platine', 'or', 4, 'en or'], 2: ['platineb', 'platine', 9, 'de platine'], 3: ['platinec', 'diamant', 14, 'de diamant'], 4: ['platined', 'emeraude', 20, 'd’émeraude'], 5: ['platinee', 'rubis', 25, 'de rubis'], 6: ['platinef', 'saphir', 30, 'de saphir'] };
 const platineDe = r => +(Object.keys(PLATINES).reverse().find(n => r.trophees.includes(PLATINES[n][0])) || 0);
 ECRANS.resultat = (s, { m, r }) => {
   const I = infoMatch(m.ep, m.c), F = chFin(m.c), C = CHAPITRES[(F || chEntr(m.c) || (m.ep ? chDe(m.ep) : 1)) - 1], leger = m.c === 'deca' || !!chEntr(m.c), AD = EQUIPES[m.adv]; s.dataset.niv = baseDe(I.stade);
@@ -321,4 +364,4 @@ ECRANS.platine = (s, n) => {
   const dessine = ms => { if (!vie) return; requestAnimationFrame(dessine); if (ms - av < 40) return; const dt = Math.min(.1, (ms - av) / 1000); av = ms; g.drawImage(images[Math.floor(ms / 130) % 2], 0, 0); for (const q of pluie) { q.y += q.v * dt; q.x += Math.sin(ms / 300 + q.f); if (q.y > HF) { q.y = -6; q.x = Math.random() * WF; } g.fillStyle = q.c; g.fillRect(q.x | 0, q.y | 0, Math.sin(ms / 110 + q.f) > 0 ? 4 : 2, 3); } }; requestAnimationFrame(dessine);
   Son.ambiance('stade', .5); return { ferme: () => { vie = false; }, redim: 1, apres: () => { Son.joue('lucarne'); setTimeout(() => Son.joue('gagne'), 500); vibre([40, 60, 40, 60, 200]); } };
 };
-(window.LV = window.LV || []).push(6);
+(window.LV = window.LV || []).push(7);

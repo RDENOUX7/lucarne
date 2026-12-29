@@ -1,8 +1,8 @@
 # Lucarne
 
-Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles), 3 (puissances, racines et fractions), 4 (calcul littéral) et 5 (équations) sont jouables en entier.
+Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles), 3 (puissances, racines et fractions), 4 (calcul littéral), 5 (équations) et 6 (inégalités et signes) sont jouables en entier.
 
-La bonne réponse décide toujours de l'action. Il y a trente-deux actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre.
+La bonne réponse décide toujours de l'action. Il y a trente-six actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre. Les six coupes réunies, c’est la parade des champions.
 
 Les joueurs et les clubs cités existent, les matchs sont imaginaires. Tout est dessiné en pixels : pas de logo, pas de photo, pas de statistique.
 
@@ -23,7 +23,7 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 
 ## Où se trouve quoi
 
-- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre5.js` : celles des chapitres 2 à 5, avec les copies, les fiches et les repères des vidéos. `js/dessins.js` : les petits dessins de maths.
+- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre6.js` : celles des chapitres 2 à 6, avec les copies, les fiches et les repères des vidéos. `js/dessins.js` : les petits dessins de maths.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
 - `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.
 - `js/actions.js` : les actions de match. `js/fetes.js` : les célébrations. `js/finale.js` : le couloir, la remise de la coupe, la une du journal.
