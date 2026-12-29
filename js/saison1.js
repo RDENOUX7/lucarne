@@ -11,7 +11,7 @@ const CHAPITRES = [
   { n: 2, titre: 'Réels et intervalles', stat: 'INT', pret: true, eps: [4, 5, 6, 7, 8], fin: 'y', cop: 'G', boss: 'pythagore', lieu: 'Crotone', stade: 10, stades: { f: 6, m: 7, d: 8, l: 9 }, lieux: { f: 'Le city, la nuit', m: 'Le municipal, sous la pluie', d: 'Le grand stade, sous la neige', l: 'Le chaudron en feu' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. Pour les disciples de Pythagore, tout nombre était une fraction. Toi, tu connais √2.' },
   { n: 3, titre: 'Puissances, racines et fractions', stat: 'PUI', pret: true, eps: [9, 10, 11, 12], fin: 'z', cop: 'H', boss: 'archimede', lieu: 'Syracuse', stade: 15, stades: { f: 11, m: 12, d: 13, l: 14 }, lieux: { f: 'La plage', m: 'Le port', d: 'Le grand stade, sous l’orage', l: 'Le chaudron, soir de tifo' }, mot: 'Dix actions sur les quatre épisodes, et deux buts de retard au coup d’envoi. Pour compter les grains de sable de l’univers, Archimède se servait déjà de ta règle : je multiplie, donc j’ajoute les exposants.' },
   { n: 4, titre: 'Calcul littéral', stat: 'LIT', pret: true, eps: [13, 14, 15, 16, 17], fin: 'w', cop: 'J', boss: 'viete', lieu: 'Tours', stade: 20, stades: { f: 16, m: 17, d: 18, l: 19 }, lieux: { f: 'Le toit, à Miami', m: 'Le parc, en automne', d: 'Le grand stade, soir de feu d’artifice', l: 'Le chaudron, soir de concert' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. En 1591, à Tours, François Viète a eu l’idée de calculer avec des lettres partout, même pour les nombres connus. Il décodait aussi les messages secrets pour le roi.' },
-  { n: 5, titre: 'Équations', stat: 'EQU' },
+  { n: 5, titre: 'Équations', stat: 'EQU', pret: true, eps: [18, 19, 20, 21, 22], fin: 'u', cop: 'K', boss: 'khwarizmi', lieu: 'Bagdad', stade: 25, stades: { f: 21, m: 22, d: 23, l: 24 }, lieux: { f: 'Le city, dans les dunes', m: 'Le village, dans la montagne', d: 'Le grand stade, sous le vent de sable', l: 'Le chaudron, soir de lumières' }, mot: 'Dix actions, deux par épisode, et deux buts de retard au coup d’envoi. Vers 820, à Bagdad, al-Khwarizmi écrit le livre qui apprend à résoudre les équations. Du titre de ce livre vient le mot « algèbre », et de son nom à lui, le mot « algorithme ».' },
   { n: 6, titre: 'Inégalités et signes', stat: 'INE' }
 ];
 
@@ -40,13 +40,18 @@ const EPISODES = [
   { n: 14, ch: 4, titre: 'Plus vite que la calculatrice', sujet: 'Les identités remarquables', video: 'e14', duree: 471, promesse: 'Développer un carré d’un coup, et calculer 51 au carré de tête.' },
   { n: 15, ch: 4, titre: 'Ce qu’ils ont en commun', sujet: 'Factoriser', video: 'e15', duree: 434, promesse: 'Trouver le facteur commun, même quand c’est une parenthèse.' },
   { n: 16, ch: 4, titre: 'La bonne forme', sujet: 'Choisir la bonne forme', video: 'e16', duree: 462, promesse: 'Factoriser avec une identité, puis choisir la forme qui donne la réponse.' },
-  { n: 17, ch: 4, titre: 'Retourner une formule', sujet: 'Isoler une lettre', video: 'e17', duree: 507, promesse: 'Mettre une lettre toute seule, dans n’importe quelle formule.' }
+  { n: 17, ch: 4, titre: 'Retourner une formule', sujet: 'Isoler une lettre', video: 'e17', duree: 507, promesse: 'Mettre une lettre toute seule, dans n’importe quelle formule.' },
+  { n: 18, ch: 5, titre: 'Deux clubs, un budget', sujet: 'Les équations', video: 'e18', duree: 475, promesse: 'Trouver le nombre inconnu, en faisant le même geste des deux côtés.' },
+  { n: 19, ch: 5, titre: 'À l’est ou à l’ouest ?', sujet: 'x au carré = un nombre', video: 'e19', duree: 421, promesse: 'Savoir quand il y a deux solutions, une seule, ou aucune.' },
+  { n: 20, ch: 5, titre: 'Quand le ballon retombe', sujet: 'Le produit nul', video: 'e20', duree: 406, promesse: 'Résoudre d’un coup dès que je vois « égale zéro ».' },
+  { n: 21, ch: 5, titre: 'Remonter ses stats', sujet: 'x au dénominateur', video: 'e21', duree: 494, promesse: 'Résoudre avec une fraction, sans oublier la valeur interdite.' },
+  { n: 22, ch: 5, titre: 'Traduire en équation', sujet: 'Mettre en équation', video: 'e22', duree: 498, promesse: 'Transformer une histoire en équation, puis répondre par une phrase.' }
 ];
 
 const Q = {}; // toutes les recettes, rangées par clé : épisode + niveau
 const pose = (cle, liste) => { Q[cle] = liste.map((o, i) => ({ id: cle + (i + 1), cle, ...o })); };
 const div = (n, d) => n % d === 0;
-const reste = (a, b) => `\`${a} = ${Math.floor(a / b)} × ${b} + ${a % b}\` : il reste ${a % b}.`;
+const reste = (a, b) => `\`${nb(a)} = ${nb(Math.floor(a / b))} × ${b} + ${a % b}\` : il reste ${a % b}.`;
 
 /* =====================================================================================
    ÉPISODE 1 : multiples et diviseurs
@@ -110,7 +115,7 @@ pose('1m', [
   { no: 'Trouver un multiple', f: r => {
     const b = r.i(7, 15), N = r.tq(() => r.i(70, 180), n => n % b > 1), k = Math.floor(N / b), a = k * b;
     return { t: 'nb', q: `Quel est le plus grand multiple de ${b} qui ne dépasse pas ${N} ?`, r: a, _: { b, N }, h: `Divise ${N} par ${b}, garde seulement le nombre entier, puis remultiplie.`, x: [`\`${k} × ${b} = ${a}\` : ça passe.`, `\`${k + 1} × ${b} = ${a + b}\` : ça dépasse ${N}.`, `La réponse est ${a}.`], o: `\`${k} × ${b} = ${a}\`, et le suivant dépasse.`,
-      err: v => v > N ? `${v} dépasse ${N}.` : v % b ? `${v} n’est pas un multiple de ${b}. ${reste(v, b)}` : `${v} est bien un multiple de ${b}, mais il y en a un plus grand.`, v: [1, 121] };
+      err: v => v > N ? `${nb(v)} dépasse ${N}.` : v % b ? `${v} n’est pas un multiple de ${b}. ${reste(v, b)}` : `${v} est bien un multiple de ${b}, mais il y en a un plus grand.`, v: [1, 121] };
   } },
   { no: 'Trouver tous les diviseurs', f: r => {
     const n = r.de([18, 20, 24, 28, 30, 32, 40, 42, 44, 45, 50, 52, 54, 64, 66, 70, 100]), D = diviseurs(n), P = paires(n), car = Number.isInteger(Math.sqrt(n));
@@ -128,7 +133,7 @@ pose('1m', [
   { no: 'Multiple commun', f: r => {
     const [p, q] = r.de([[4, 6], [6, 8], [6, 9], [4, 10], [8, 12], [9, 12], [10, 15], [6, 10], [8, 10]]), L = ppcm(p, q), m = r.i(2, 4), n = m * L, A = n - r.i(4, L - 2), B = n + r.i(4, L - 2);
     return { t: 'nb', q: `Un club a entre ${A} et ${B} joueurs. On peut les ranger par ${p} ou par ${q}, sans que personne ne reste. Combien sont-ils ?`, ap: 'joueurs', r: n, _: { p, q, A, B }, h: `Écris les multiples de ${q} entre ${A} et ${B}. Garde celui qui est aussi dans la table de ${p}.`, x: [`Les multiples de ${p} et de ${q} en même temps : ${[1, 2, 3, 4].map(i => i * L).join(', ')}…`, `Entre ${A} et ${B}, il n’y a que ${n}.`, `\`${n} = ${n / p} × ${p}\` et \`${n} = ${n / q} × ${q}\`.`], o: `\`${n} = ${n / p} × ${p} = ${n / q} × ${q}\``,
-      err: v => v % p === 0 && v % q === 0 ? `${v} se partage bien, mais il n’est pas entre ${A} et ${B}.` : v % p === 0 ? `Par ${p}, ça marche. Mais par ${q} : ${reste(v, q)}` : v % q === 0 ? `Par ${q}, ça marche. Mais par ${p} : ${reste(v, p)}` : '', v: [1, 121] };
+      err: v => v % p === 0 && v % q === 0 ? `${nb(v)} se partage bien, mais il n’est pas entre ${A} et ${B}.` : v % p === 0 ? `Par ${p}, ça marche. Mais par ${q} : ${reste(v, q)}` : v % q === 0 ? `Par ${q}, ça marche. Mais par ${p} : ${reste(v, p)}` : '', v: [1, 121] };
   } },
   { no: 'Reste', f: r => {
     const b = r.de([45, 48, 50, 55, 60]), q = r.i(2, 6), re = r.i(3, b - 5), a = b * q + re;
@@ -239,11 +244,11 @@ pose('2f', [
   } },
   { no: 'Écrire 2k ou 2k + 1', f: r => {
     const k = r.i(8, 49), n = 2 * k + 1;
-    return { t: 'nb', q: `On écrit ${n} sous la forme \`2k + 1\`. Combien vaut k ?`, av: 'k =', r: k, _: { n }, h: `Enlève 1 à ${n}, puis partage en deux.`, x: [`\`${n} − 1 = ${n - 1}\``, `\`${n - 1} ÷ 2 = ${k}\``, `Donc \`${n} = 2 × ${k} + 1\`.`], o: `\`${n} = 2 × ${k} + 1\``, err: v => v === k + 1 ? `\`2 × ${k + 1} + 1 = ${2 * k + 3}\` : c’est trop.` : v === n - 1 ? `${n - 1}, c’est 2k. Il reste à diviser par 2.` : `\`2 × ${v} + 1 = ${2 * v + 1}\`, pas ${n}.`, v: [2, 108] };
+    return { t: 'nb', q: `On écrit ${n} sous la forme \`2k + 1\`. Combien vaut k ?`, av: 'k =', r: k, _: { n }, h: `Enlève 1 à ${n}, puis partage en deux.`, x: [`\`${n} − 1 = ${n - 1}\``, `\`${n - 1} ÷ 2 = ${k}\``, `Donc \`${n} = 2 × ${k} + 1\`.`], o: `\`${n} = 2 × ${k} + 1\``, err: v => v === k + 1 ? `\`2 × ${k + 1} + 1 = ${2 * k + 3}\` : c’est trop.` : v === n - 1 ? `${n - 1}, c’est 2k. Il reste à diviser par 2.` : `\`2 × ${nb(v)} + 1 = ${nb(2 * v + 1)}\`, pas ${n}.`, v: [2, 108] };
   } },
   { no: 'Écrire 2k ou 2k + 1', f: r => {
     const k = r.i(13, 60), n = 2 * k;
-    return { t: 'nb', q: `On écrit ${n} sous la forme \`2k\`. Combien vaut k ?`, av: 'k =', r: k, _: { n }, h: '2k veut dire 2 × k. C’est la moitié qu’on cherche.', x: [`\`${n} ÷ 2 = ${k}\``, `Donc \`${n} = 2 × ${k}\`.`], o: `\`${n} = 2 × ${k}\``, err: v => v === 2 * n ? 'Tu as doublé. On cherche la moitié.' : `\`2 × ${v} = ${2 * v}\`, pas ${n}.`, v: [2, 100] };
+    return { t: 'nb', q: `On écrit ${n} sous la forme \`2k\`. Combien vaut k ?`, av: 'k =', r: k, _: { n }, h: '2k veut dire 2 × k. C’est la moitié qu’on cherche.', x: [`\`${n} ÷ 2 = ${k}\``, `Donc \`${n} = 2 × ${k}\`.`], o: `\`${n} = 2 × ${k}\``, err: v => v === 2 * n ? 'Tu as doublé. On cherche la moitié.' : `\`2 × ${nb(v)} = ${nb(2 * v)}\`, pas ${n}.`, v: [2, 100] };
   } },
   { no: 'Pair ou impair', f: r => {
     const n = r.i(23, 98), p = n % 2 === 0, e = p ? `\`${n} = 2 × ${n / 2}\` : temps pair, donc caisse claire.` : `\`${n} = 2 × ${(n - 1) / 2} + 1\` : temps impair, donc grosse caisse.`;
@@ -380,7 +385,7 @@ const F = (a, b) => `[${a}/${b}]`;
 /** simplification pas à pas, par petits diviseurs */
 const simplifie = (a, b) => { const E = []; for (const d of [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43]) while (a % d === 0 && b % d === 0) { E.push({ d, a: a / d, b: b / d }); a /= d; b /= d; } return E; };
 const etapes = (a, b) => { const E = simplifie(a, b); return E.map((e, i) => `${i ? 'Encore par' : 'On divise en haut et en bas par'} ${e.d} : ${F(e.a, e.b)}.`); };
-const errFr = (a, b) => (p, q) => { const g = pgcd(a, b); if (p === b / g && q === a / g) return 'Tu as inversé le haut et le bas.'; if (q && p / q !== a / b) return p === a - (b - q) && b - q > 0 ? 'Tu as soustrait en haut et en bas. Il faut diviser.' : `${F(p, q)} n’est pas égale à ${F(a, b)}. Divise en haut et en bas par le même nombre.`; return ''; };
+const errFr = (a, b) => (p, q) => { const g = pgcd(a, b); if (p === b / g && q === a / g) return 'Tu as inversé le haut et le bas.'; if (q && p / q !== a / b) return p === a - (b - q) && b - q > 0 ? 'Tu as soustrait en haut et en bas. Il faut diviser.' : `${F(nb(p), nb(q))} n’est pas égale à ${F(nb(a), nb(b))}. Divise en haut et en bas par le même nombre.`; return ''; };
 
 pose('3f', [
   { no: 'Simplifier', f: r => {
@@ -587,4 +592,4 @@ const REPERES = {
 };
 
 if (typeof module !== 'undefined') module.exports = { CHAPITRES, NIVEAUX, FINALE, EPISODES, Q, COPIES, FICHES, REPERES };
-(window.LV = window.LV || []).push(5);
+(window.LV = window.LV || []).push(6);

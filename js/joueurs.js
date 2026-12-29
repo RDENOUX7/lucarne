@@ -75,6 +75,10 @@ const ACC = {
   bain: (u, v, d, c, c2) => { const a = Math.abs(u), l = dome(u, v, 0, -1.6, 4.4, 4.75); if (l <= -1 || v > (d ? 2.1 : -2.2 + .05 * u * u) && !(a > 3.35 && v < .7)) return 0; return ton(rampe(a < .75 || (a > 1.5 && a < 1.95) ? c2 || '#fffdf2' : c), l + .06); },
   /** la fraise : un grand col blanc plissé, autour du cou ; le menton passe devant */
   fraise: (u, v, d, c) => { if (v < 4.9 && Math.abs(u) < joue(v)) return 0; const y = v - 5.5 - .02 * u * u, q = (u / 6.7) ** 2 + (y / 2.35) ** 2; if (q > 1 || (v < 3.9 && Math.abs(u) < 3)) return 0; const an = Math.atan2(y * 2.6, u) * 5.4, pli = tri(an / 3.1416), r = rampe(c || '#fbfbf4'); return ton(r, .8 - u * .04 - Math.max(0, y) * .1 + (pli - .5) * .62 + (q > .84 ? .12 : 0)); },
+  /** un chèche : le foulard du désert, enroulé autour de la tête et du cou */
+  cheche: (u, v, d, c) => { const a = Math.abs(u), r = rampe(c), pli = tri((v + (d ? -u : u) * .3) * .62 + .12); const l = dome(u, v, 0, -2.5, 4.75, 4.3); if (l > -1 && v < (d ? 1.6 : -2.05 + .02 * u * u)) return ton(r, l + (pli - .5) * .55); const q = (u / 5.1) ** 2 + ((v - 5.6) / 2.15) ** 2; if (q < 1 && (d || v > 4.5 || a > joue(v))) return ton(r, .74 - u * .07 - (v - 5.6) * .12 + (tri((v - Math.abs(u) * .25) * .8) - .5) * .5); if (!d && a > joue(v) - .35 && a < 4.35 && v > -2.2 && v < 4.8) return ton(r, .52 - u * .05 + (tri(v * .7 + a) - .5) * .35); if (d && a < 4.1 && v >= 1.6 && v < 4.6) return ton(r, .5 + (tri((v + u * .3) * .6) - .5) * .5); return 0; },
+  /** un grand turban de savant, enroulé autour d'une calotte */
+  savant: (u, v, d, c, c2) => { const b = v - .038 * u * u, q = (u / 5.5) ** 2 + ((b + 4) / 2.5) ** 2; if (q < 1 && b < (d ? -1.5 : -2)) { if (!d && Math.hypot(u, (b + 3.7) * 1.05) < .85) return Math.hypot(u, b + 3.7) < .42 ? tonB(rampe('#2f9aa8', 'm'), .95) : tonB(rampe('#f2c14e', 'm'), .8 - u * .25); const x = d ? -u : u, p = tri((b * .92 + (x > 0 ? -1 : 1) * x * .34) * .62 + .16); return ton(rampe(c), .78 - u * .06 - (b + 3.65) * .1 + (p - .55) * .62 - (q > .8 ? .14 : 0)); } const l = dome(u, v, 0, -5.1, 3.5, 2.9); return l > -1 && v < -4.4 ? ton(rampe(c2 || '#1f5f8a'), l + (Math.abs(tri(u * .55) - .5) < .07 ? .3 : 0)) : 0; },
   /** une couronne de feuilles d'automne */
   feuilles: (u, v, d) => { const b = v + .06 * u * u + 3.05, a = Math.abs(u); if (a > 4.3 || Math.abs(b) > .56 + .6 * tri(a * .7 + (b > 0 ? .5 : 0))) return 0; const x = Math.floor(a * 1.4 + (b > 0 ? 1 : 0)) % 4; return K(Math.abs(b) < .12 ? '#6b4423' : ['#e0632f', '#ffb43c', '#b0301f', '#d98a2c'][x]); },
   /** des lunettes en forme d'étoiles */
@@ -186,6 +190,14 @@ function motif(t, a, b, X, Y, k) { // a : gauche-droite, b : du col vers le bas,
     case 'parabole': { const q = 3.6 + .36 * a * a; return (Math.abs(b - q) < (Math.abs(a) > 2.4 ? 1.1 : .66) && b < 13.4) || Math.hypot(a, b - 3.6) < 1.05 || (Math.abs(b - 11.4) < .26 && Math.abs(a) < 6.4) || (Math.abs(a) < .26 && b > 3.6 && b < 14.2 && f((b + 20) * 1.1) % 2) ? 2 : 1; }
     case 'cafe': { const q = Math.hypot(a - 1.4, b - 6.4), th = Math.atan2(b - 6.4, a - 1.4); return (Math.abs(q - 3.5 - .22 * Math.sin(3 * th)) < .5 + .2 * Math.sin(2 * th + 1)) || Math.hypot(a + 3.6, b - 11.6) < .9 || Math.hypot(a + 2.2, b - 13.4) < .5 || Math.hypot(a - 5.6, b - 11) < .6 ? 2 : 1; }
     case 'pourpoint': { const A_ = Math.abs(a); return A_ < .34 || (A_ < 1 && Math.abs(((b + 20) % 2.1) - 1.05) < .5) || (A_ > 2.2 && Math.abs(((b + A_ * .7 + 20) % 3.3) - 1.65) < .3) ? 2 : 1; }
+    case 'caftan': { const q = a + 3.1 - b * .46; return (b > 11.2 && b < 13.5) || (b <= 11.2 && Math.abs(q) < .62) || (b >= 13.5 && Math.abs(a - 2.2) < .5) ? 2 : 1; }
+    case 'dunes': { const y = [5 + 1.5 * Math.sin(a * .5 + .4), 8.2 + 1.5 * Math.sin(a * .5 + 2.4), 11.6 + 1.4 * Math.sin(a * .5 + 4.4)]; return (b > y[0] && b < y[1]) || b > y[2] || Math.hypot(a - 3.4, b - 2.9) < 1.1 ? 2 : 1; }
+    case 'plateaux': { const A_ = Math.abs(a), c = Math.abs(A_ - 4.4); return (A_ < .42 && b > 3 && b < 13.6) || (Math.abs(b - 4.2) < .42 && A_ < 5) || (b > 4.2 && b < 9 && Math.abs(c - (b - 4.2) * .36) < .27) || (Math.abs(b - 9.3) < .55 && c < 2) || (Math.abs(b - 13.6) < .5 && A_ < 2.4) ? 2 : 1; }
+    case 'boussole': { const x = Math.abs(a), y = Math.abs(b - 7.8), p = Math.abs(a + b - 7.8) * .707, q = Math.abs(a - b + 7.8) * .707, r_ = Math.hypot(a, b - 7.8); return Math.sqrt(x / 5.8) + Math.sqrt(y / 6) < 1.02 || Math.sqrt(p / 3.7) + Math.sqrt(q / 3.7) < .98 || Math.abs(r_ - 5) < .24 ? 2 : 1; }
+    case 'zeros': { const r = f((b + 20) / 5.2), x = ((a + 24.2 + (r % 2) * 2.2) % 4.4) - 2.2, y = ((b + 20) % 5.2) - 2.6, q = Math.hypot(x / 1.35, y / 1.95); return q < 1 && q > .52 ? 2 : 1; }
+    case 'progres': { const i = f((a + 6.3) / 2.5), u = ((a + 6.3) / 2.5) % 1; return i >= 0 && i < 5 && u < .74 && b < 13.6 && b > 12.4 - i * 2.2 ? 2 : 1; }
+    case 'inconnue': return Math.abs(b - 7.8) < 5.2 && Math.abs(Math.abs(a) - Math.abs(b - 7.8) * .88) < 1.15 ? 2 : 1;
+    case 'zellige': { const x = Math.abs(((a + 24) % 5) - 2.5), y = Math.abs(((b + 20) % 5) - 2.5); return ((Math.max(x, y) < 1.5 || x + y < 2.1) && Math.max(x, y) > .55) || x + y > 4.3 ? 2 : 1; }
     case 'code': { const x = f((a + 21) / 1.15), y = f((b + 20) / 1.15), z = graineCase(x, y); return z < .46 && (((a + 21) / 1.15) % 1 + 1) % 1 < (z < .2 ? .5 : .86) && (((b + 20) / 1.15) % 1) < .8 ? 2 : 1; }
     case 'losanges': return Math.abs(((a + 23.4) % 5.2) - 2.6) / 2.6 + Math.abs(((b + 20) % 7.2) - 3.6) / 3.6 < .74 ? 2 : 1;
     case 'grecque': { if (Math.abs(b - 4.3) < .32 || Math.abs(b - 9.3) < .32) return 2; const y = f((b - 4.9) / .66); return y >= 0 && y < 6 && ['1111101', '1000101', '1010101', '1011101', '1000001', '1111111'][y][f(((a + 23.1) / .66) % 7)] === '1' ? 2 : 1; }
@@ -213,7 +225,7 @@ const POSES0 = {
   decu: { hip: [0, -20.6], cou: [0, -34.6], tete: [0, -40.4], gG: [-3.4, -10.8], pG: [-3.9, 0], gD: [3.4, -10.8], pD: [3.9, 0], cG: [-10.4, -40.4], mG: [-3.2, -45.2], cD: [10.4, -40.4], mD: [3.2, -45.2], mainsDevant: 1 },
   genoux: { aGenoux: 1, hip: [0, -12.4], cou: [0, -26.6], tete: [0, -33.2], gG: [-4.6, -2], pG: [-4.6, -1.8], gD: [4.6, -2], pD: [4.6, -1.8], cG: [-9.4, -19.4], mG: [-7.4, -11.6], cD: [9.4, -19.4], mD: [7.4, -11.6] },
   bras: { hip: [0, -21], cou: [0, -35.6], tete: [0, -42.4], gG: [-3.9, -11], pG: [-5, 0], gD: [3.9, -11], pD: [5, 0], cG: [-8.4, -28.2], mG: [2, -28.6], cD: [8.4, -27.4], mD: [-2.6, -27.6] },
-  // fêtes de but
+  // célébrations
   glisse: { aGenoux: 1, hip: [0, -11.4], cou: [0, -25.6], tete: [0, -32.2], gG: [-6.6, -2], pG: [-6.6, -1.8], gD: [6.6, -2], pD: [6.6, -1.8], cG: [-12.6, -28], mG: [-19, -33.4], cD: [12.6, -28], mD: [19, -33.4] },
   avion1: { hip: [0, -21.2], cou: [-1.6, -35.4], tete: [-2.4, -42], gG: [-3.4, -11.4], pG: [-3.8, 0], gD: [4, -14.6], pD: [5, -9.4], cG: [-14, -31], mG: [-21.4, -28.4], cD: [10.4, -36.4], mD: [17.6, -40] },
   avion2: { hip: [0, -20.4], cou: [1.6, -34.6], tete: [2.4, -41.2], gG: [-4, -13.8], pG: [-5, -9], gD: [3.4, -11], pD: [3.8, 0], cG: [-10.4, -35.6], mG: [-17.6, -39.2], cD: [14, -30.2], mD: [21.4, -27.6] },
@@ -345,7 +357,7 @@ function figure(o) {
   };
   const jupe = () => { // le bas de la toge
     const a = loc(hip, -5.4, 1.6), b = loc(hip, 5.4, 1.6), gG = P(J.gG), gD = P(J.gD), g1 = [gD[0] + 3 * k, gD[1] + 5.4 * k], g0 = [gG[0] - 3 * k, gG[1] + 5.4 * k], r = rampe(t.c1);
-    B.poly([a, b, g1, g0].map(p => [p[0] / e, p[1] / e]), (x, y, X, Y) => { const h = (Y - a[1]) / (g0[1] - a[1]), x0 = a[0] + (g0[0] - a[0]) * h, x1 = b[0] + (g1[0] - b[0]) * h, q = (X - x0) / (x1 - x0) * 2 - 1, l = .62 - q * .42 + (tri(q * 2.4 + h * .35) - .55) * .7; return h > .93 ? rampe(t.c2)[l > .5 ? 2 : 1] : ton(r, l); });
+    B.poly([a, b, g1, g0].map(p => [p[0] / e, p[1] / e]), (x, y, X, Y) => { const h = (Y - a[1]) / (g0[1] - a[1]), x0 = a[0] + (g0[0] - a[0]) * h, x1 = b[0] + (g1[0] - b[0]) * h, q = (X - x0) / (x1 - x0) * 2 - 1, l = .62 - q * .42 + (tri(q * 2.4 + h * .35) - .55) * .7; return h > .93 || (t.robe && !dos && Math.abs(q - .36 + h * .2) < .07) ? rampe(t.c2)[l > .5 ? 2 : 1] : ton(r, l); });
   };
 
   /* ---- bras ---- */
@@ -370,13 +382,13 @@ function figure(o) {
     if (quoi & 1) {
       if (nu) { tube(ep, cd, q => (2.25 - .5 * q) * gr, (q, lat, l) => (sg > 0 && q < .62) ? ton(rampe(t.c1), l + (tri(q * 2.6 + lat * .5) - .5) * .4) : ton(rp, l), { R: 3 }); return; }
       const f = long ? cd : mel(ep, cd, .68);
-      tube(ep, f, q => (long ? 2.7 - .65 * q : 2.62 + .2 * q) * gr, (q, lat, l) => { if (o.brassard && sg < 0 && q > .42 && q < .78) return q < .48 || q > .72 ? K('#fffdf2') : ton(rampe(o.brassard), l); const pli = moy ? -.2 * cloche(q - .55 - lat * .22, .1) + .1 * cloche(q - .7 - lat * .22, .1) : 0; return ton(!long && q > .82 ? rc3 : r, l + pli); }, { p1: !long, R: 3.6 });
+      tube(ep, f, q => (long ? 2.7 - .65 * q : 2.62 + .2 * q) * gr, (q, lat, l) => { if (o.brassard && sg < 0 && q > .42 && q < .78) return q < .48 || q > .72 ? K('#fffdf2') : ton(rampe(o.brassard), l); if (t.tiraz && q > .36 && q < .54) return tonB(rampe(t.tiraz, 'm'), l + (tri(lat * 2.2 + .3) - .5) * .5); const pli = moy ? -.2 * cloche(q - .55 - lat * .22, .1) + .1 * cloche(q - .7 - lat * .22, .1) : 0; return ton(!long && q > .82 ? rc3 : r, l + pli); }, { p1: !long, R: 3.6 });
     }
   };
 
   /* ---- tête ---- */
   const cen = P(J.tete), q0 = o.coiffe || {}, style = COUPE[q0.s] ? q0.s : 'court', cch = q0.c || '#23191a', accs = (o.accs || []).filter(a => a && ACC[a.id]);
-  const T = { d: dos, rp, rc: rampe(cch, 'c'), coupe: COUPE[style], long: style === 'long' || style === 'locks', hum: o.humeur, tour: o.tour || 0, yeux: o.yeux || '', barbe: o.barbe, accs, coiffant: accs.some(a => ['casquette', 'envers', 'bonnet', 'turban', 'viking', 'bob', 'bain'].includes(a.id)), ca: Math.cos(ang), sa: Math.sin(ang), k, lien: o.lien || '#e0412f', iris: o.iris || (lumi(cch) > .5 ? '#3b6a8f' : '#3a2218'), sourcil: ['rase', 'aucun', 'couronne'].includes(style) && !o.barbe ? melange(rp[0], NOIR, .35) : lumi(cch) > .7 ? melange(cch, rp[0], .45) : rampe(['ciel', 'rouge'].some(n => CHEVEUX[n] === cch) || q0.fantaisie ? '#3a2a24' : cch, 'c')[1] };
+  const T = { d: dos, rp, rc: rampe(cch, 'c'), coupe: COUPE[style], long: style === 'long' || style === 'locks', hum: o.humeur, tour: o.tour || 0, yeux: o.yeux || '', barbe: o.barbe, accs, coiffant: accs.some(a => ['casquette', 'envers', 'bonnet', 'turban', 'viking', 'bob', 'bain', 'cheche', 'savant'].includes(a.id)), ca: Math.cos(ang), sa: Math.sin(ang), k, lien: o.lien || '#e0412f', iris: o.iris || (lumi(cch) > .5 ? '#3b6a8f' : '#3a2218'), sourcil: ['rase', 'aucun', 'couronne'].includes(style) && !o.barbe ? melange(rp[0], NOIR, .35) : lumi(cch) > .7 ? melange(cch, rp[0], .45) : rampe(['ciel', 'rouge'].some(n => CHEVEUX[n] === cch) || q0.fantaisie ? '#3a2a24' : cch, 'c')[1] };
   const cou_ = () => tube(loc(cou, 0, -.9), mel(cou, cen, .72), () => 1.98 * Math.sqrt(carr), (q, lat, l) => ton(rp, l - (q > .3 ? .34 : .12)), { R: 2.6, net: 1 });
   const tete = () => {
     const cx = Math.round(cen[0] * 2) / 2, cy = Math.round(cen[1] * 2) / 2, kt = k * TETE, R = 10.6 * kt, ca = Math.cos(-ang), sa = Math.sin(-ang), sil = new Map();
@@ -388,7 +400,7 @@ function figure(o) {
 
   /* ---- on assemble, du fond vers l'avant ---- */
   if (J.jambeDerriere) { jambe('D'); jambe('G'); } else { jambe('G'); jambe('D'); }
-  if (o.toge) jupe(); else short();
+  if (o.toge || t.robe) jupe(); else short();
   const derriere = dos && !J.mainsDevant && Math.abs(J.mG[0] - J.hip[0]) < 8 && J.mG[1] > J.cou[1] - 1; // vu de dos, les mains sur les hanches passent derrière
   if (derriere) { bras('G', 2); bras('D', 2); }
   cou_(); buste();
@@ -409,6 +421,7 @@ const GARDIENS = {
   euclide: { nom: 'Euclide', s: 1.04, peau: 1, coiffe: { s: 'couronne', c: '#ece6d6' }, accs: [{ id: 'lauriers' }], barbe: { t: 'pleine', c: '#f4efe2' }, barbeLongue: 1, gants: '#e0a43a', gants2: '#8a5a34', toge: 1, tenue: { c1: '#f7f1de', c2: '#e0a43a', short: '#f7f1de', bas: '#e6b48a', pieds: '#8a5a34' } },
   pythagore: { nom: 'Pythagore', s: 1.08, peau: 1, carrure: 1.05, humeur: 'mechant', coiffe: { s: 'mulet', c: '#5a4a40' }, accs: [{ id: 'turban', c: '#fbf6e6' }], barbe: { t: 'pleine', c: '#5f4d42' }, barbeLongue: 2, gants: '#7a3fa0', gants2: '#e0a43a', toge: 1, tenue: { c1: '#f3ecd6', c2: '#7a3fa0', short: '#f3ecd6', bas: '#e6b48a', pieds: '#6b4423' } },
   viete: { nom: 'François Viète', s: 1.07, peau: 0, carrure: 1.02, humeur: 'fier', coiffe: { s: 'court', c: '#6b5a4c' }, accs: [{ id: 'fraise', c: '#fbfbf4' }], barbe: { t: 'bouc', c: '#6b5a4c' }, gants: '#fbfbf4', gants2: '#d9b45a', tenue: { c1: '#2b2436', c2: '#d9b45a', m: 'pourpoint', short: '#4a1f3c', bas: '#e9e2d2', bas2: '#e9e2d2', pieds: '#2b2436', long: 1, manche: '#2b2436', ecusson: false, sponsor: false, c3: '#fbfbf4' } },
+  khwarizmi: { nom: 'Al-Khwarizmi', s: 1.08, peau: 2, carrure: 1.04, humeur: 'fier', coiffe: { s: 'aucun', c: '#cfc9bd' }, accs: [{ id: 'savant', c: '#fbf6e8', c2: '#1f5f8a' }], barbe: { t: 'pleine', c: '#d6d0c4' }, barbeLongue: 1, gants: '#f2c14e', gants2: '#1f5f8a', tenue: { c1: '#1c6f7c', c2: '#f2c14e', m: 'caftan', robe: 1, tiraz: '#f2c14e', short: '#1c6f7c', bas: '#f1e4c4', bas2: '#f1e4c4', pieds: '#8a4f2c', long: 1, manche: '#1c6f7c', c3: '#f2c14e', ecusson: false, sponsor: false, col: 'v' } },
   archimede: { nom: 'Archimède', s: 1.07, peau: 2, carrure: 1.03, coiffe: { s: 'boucles', c: '#b4aea2' }, barbe: { t: 'pleine', c: '#cbc5b6' }, barbeLongue: 1, gants: '#1f9a9a', gants2: '#e0a43a', toge: 1, tenue: { c1: '#eef4f2', c2: '#1f9a9a', short: '#eef4f2', bas: '#c98f62', pieds: '#6b4423' } }
 };
-(window.LV = window.LV || []).push(5);
+(window.LV = window.LV || []).push(6);

@@ -25,11 +25,14 @@ const VEDETTES = {
   // avec la finale de Syracuse
   baggio: ['Roberto Baggio', 'Baggio', 'Italie', 'Attaquant', 10, 1, 'queue', _b], pirlo: ['Andrea Pirlo', 'Pirlo', 'Italie', 'Milieu', 21, 1, 'long', _b, 'pleine'], cannavaro: ['Fabio Cannavaro', 'Cannavaro', 'Italie', '', 5, 1, 'rase', _n],
   // avec la finale de Tours : Kopa et Fontaine portent leurs numéros de la Coupe du monde 1958, Boli celui de la finale de 1993
-  papin: ['Jean-Pierre Papin', 'Papin', 'France', 'Attaquant', 9, 1, 'court', _n], boli: ['Basile Boli', 'Boli', 'France', 'Défenseur', 4, 5, 'court', _n], kopa: ['Raymond Kopa', 'Kopa', 'France', 'Attaquant', 18, 0, 'court', _c], fontaine: ['Just Fontaine', 'Fontaine', 'France', 'Attaquant', 17, 1, 'court', _n], thuram: ['Lilian Thuram', 'Thuram', 'France', 'Défenseur', 15, 5, 'rase', _n]
+  papin: ['Jean-Pierre Papin', 'Papin', 'France', 'Attaquant', 9, 1, 'court', _n], boli: ['Basile Boli', 'Boli', 'France', 'Défenseur', 4, 5, 'court', _n], kopa: ['Raymond Kopa', 'Kopa', 'France', 'Attaquant', 18, 0, 'court', _c], fontaine: ['Just Fontaine', 'Fontaine', 'France', 'Attaquant', 17, 1, 'court', _n], thuram: ['Lilian Thuram', 'Thuram', 'France', 'Défenseur', 15, 5, 'rase', _n],
+  // avec la finale de Bagdad : Madjer porte le numéro de sa talonnade de 1987, Hadji et Al-Owairan ceux de leurs Coupes du monde, Younis Mahmoud celui de la Coupe d'Asie 2007
+  madjer: ['Rabah Madjer', 'Madjer', 'Algérie', 'Attaquant', 8, 2, 'boucles', _n], younis: ['Younis Mahmoud', 'Younis', 'Irak', 'Attaquant', 10, 2, 'court', _n, 'ombre'], hadji: ['Mustapha Hadji', 'Hadji', 'Maroc', 'Milieu offensif', 7, 2, 'mulet', _n], alowairan: ['Saeed Al-Owairan', 'Al-Owairan', 'Arabie saoudite', 'Attaquant', 10, 3, 'court', _n], mahrez: ['Riyad Mahrez', 'Mahrez', 'Algérie', 'Attaquant', 7, 2, 'degrade', _n, 'ombre'], hakimi: ['Achraf Hakimi', 'Hakimi', 'Maroc', 'Défenseur', 2, 2, 'degrade', _n],
+  weah: ['George Weah', 'Weah', 'Liberia', 'Attaquant', 9, 5, 'court', _n], payet: ['Dimitri Payet', 'Payet', 'France', 'Milieu offensif', 10, 3, 'court', _n, 'ombre']
 };
-const vedette = id => { const v = VEDETTES[id]; return { id, nom: v[0], dos: v[1], pays: v[2], poste: v[3], num: v[4], peau: v[5], coiffe: { s: v[6], c: v[7] }, barbe: v[8] ? { t: v[8], c: v[7] } : null }; };
+const vedette = id => { const v = VEDETTES[id]; return { id, nom: v[0], dos: v[1].replace('Al-', ''), pays: v[2], poste: v[3], num: v[4], peau: v[5], coiffe: { s: v[6], c: v[7] }, barbe: v[8] ? { t: v[8], c: v[7] } : null }; };
 /** le nom court, tel qu'on le dit au micro : « Messi », « De Bruyne », « Cristiano Ronaldo » */
-const COURT = { cristiano: 'Cristiano Ronaldo', ronaldo: 'Ronaldo', distefano: 'Di Stéfano', debruyne: 'De Bruyne', vanbasten: 'Van Basten', vandijk: 'Van Dijk', robertocarlos: 'Roberto Carlos', vinicius: 'Vinícius', ytoure: 'Yaya Touré', delpiero: 'Del Piero', dimaria: 'Di María', derossi: 'De Rossi', etoo: 'Eto’o' };
+const COURT = { cristiano: 'Cristiano Ronaldo', ronaldo: 'Ronaldo', distefano: 'Di Stéfano', debruyne: 'De Bruyne', vanbasten: 'Van Basten', vandijk: 'Van Dijk', robertocarlos: 'Roberto Carlos', vinicius: 'Vinícius', ytoure: 'Yaya Touré', delpiero: 'Del Piero', dimaria: 'Di María', derossi: 'De Rossi', etoo: 'Eto’o', younis: 'Younis Mahmoud', alowairan: 'Al-Owairan' };
 const nomCourt = id => COURT[id] || VEDETTES[id][0].split(' ').pop();
 
 const uni = (c1, c2, short, bas, o = {}) => ({ c1, c2, m: 'uni', short, bas, bas2: c2, pieds: '#20202c', c3: c2, sponsor: false, ecusson: false, ...o });
@@ -43,16 +46,17 @@ const EQUIPES = {
   city: { court: 'Man City', nom: 'Manchester City', art: 'Manchester City', k: uni('#7cc0ea', '#fbfbf6', '#fbfbf6', '#7cc0ea', { num: '#1c2c5b' }), L: ['haaland', 'debruyne', 'aguero', 'ytoure', 'silva', 'kompany'] },
   chelsea: { court: 'Chelsea', nom: 'Chelsea', art: 'Chelsea', k: uni('#1f4bb0', '#fbfbf6', '#1f4bb0', '#fbfbf6'), L: ['drogba', 'lampard', 'terry', 'hazard', 'zola'] },
   arsenal: { court: 'Arsenal', nom: 'Arsenal', art: 'Arsenal', k: uni('#d8232a', '#fbfbf6', '#fbfbf6', '#d8232a', { manche: '#fbfbf6' }), L: ['henry', 'bergkamp', 'vieira', 'pires', 'adebayor'] },
-  milan: { court: 'Milan', nom: 'AC Milan', art: 'l’AC Milan', k: { ...uni('#c8202c', '#20202c', '#fbfbf6', '#20202c'), m: 'raies', manche: '#20202c', num: '#fbfbf6' }, L: ['maldini', 'vanbasten', 'kaka', 'gullit', 'shevchenko', 'rijkaard'] },
+  milan: { court: 'Milan', nom: 'AC Milan', art: 'l’AC Milan', k: { ...uni('#c8202c', '#20202c', '#fbfbf6', '#20202c'), m: 'raies', manche: '#20202c', num: '#fbfbf6' }, L: ['maldini', 'vanbasten', 'kaka', 'gullit', 'shevchenko', 'rijkaard', 'weah'] },
   juve: { court: 'Juventus', nom: 'Juventus', art: 'la Juventus', k: { ...uni('#fbfbf6', '#20202c', '#fbfbf6', '#fbfbf6'), m: 'raies', manche: '#20202c', num: '#d0242c' }, L: ['platini', 'zidane', 'delpiero', 'nedved', 'trezeguet', 'cristiano'], N: { zidane: 21 } },
   bayern: { court: 'Bayern', nom: 'Bayern Munich', art: 'le Bayern Munich', k: uni('#cf1f34', '#fbfbf6', '#cf1f34', '#cf1f34'), L: ['beckenbauer', 'lewandowski', 'gmuller', 'ribery', 'robben'] },
-  psg: { court: 'Paris', nom: 'Paris', art: 'Paris', k: { ...uni('#152448', '#c8202c', '#152448', '#152448'), m: 'centre', manche: '#152448', num: '#fbfbf6' }, L: ['mbappe', 'neymar', 'messi', 'ibra', 'cavani', 'dimaria', 'ramos', 'beckham', 'ronaldinho'], N: { mbappe: 7, messi: 30, beckham: 32 } },
+  psg: { court: 'Paris', nom: 'Paris', art: 'Paris', k: { ...uni('#152448', '#c8202c', '#152448', '#152448'), m: 'centre', manche: '#152448', num: '#fbfbf6' }, L: ['mbappe', 'neymar', 'messi', 'ibra', 'cavani', 'dimaria', 'ramos', 'beckham', 'ronaldinho', 'hakimi'], N: { mbappe: 7, messi: 30, beckham: 32 } },
   rome: { court: 'Rome', nom: 'AS Rome', art: 'l’AS Rome', k: uni('#8c1a2c', '#f2a93b', '#fbfbf6', '#20202c', { num: '#f2a93b' }), L: ['totti', 'batistuta', 'cafu', 'derossi', 'falcao'] },
   bresil: { court: 'Brésil', nom: 'Brésil', art: 'le Brésil', k: uni('#ffd83a', '#1f9a4c', '#2b5fd9', '#fbfbf6', { num: '#1f7a3c' }), L: ['pele', 'zico', 'ronaldo', 'ronaldinho', 'robertocarlos', 'kaka', 'neymar', 'vinicius'], N: { robertocarlos: 6, kaka: 8 } },
   euclide: { court: 'Anciens', nom: 'Les Anciens', art: 'les Anciens', k: uni('#f3ecd6', '#e0a43a', '#c9a24a', '#f3ecd6', { num: '#8a5a34' }), L: ['pele', 'maradona', 'cruyff', 'beckenbauer', 'platini', 'distefano'], fin: 1 },
   pythagore: { court: 'Modernes', nom: 'Les Modernes', art: 'les Modernes', k: uni('#4a2a78', '#e0a43a', '#2c1a4c', '#4a2a78', { num: '#ffd23e' }), L: ['messi', 'cristiano', 'zidane', 'ronaldo', 'ronaldinho', 'mbappe'], fin: 1 },
   archimede: { court: 'Squadra', nom: 'La Squadra', art: 'la Squadra', k: uni('#2f6fd0', '#fbfbf6', '#fbfbf6', '#2f6fd0', { num: '#fbfbf6' }), L: ['maldini', 'cannavaro', 'derossi', 'pirlo', 'totti', 'baggio', 'delpiero'], N: { derossi: 4, delpiero: 7 }, fin: 1 },
-  viete: { court: 'Les Bleus', nom: 'Les Bleus de toujours', art: 'les Bleus de toujours', k: uni('#23419c', '#fbfbf6', '#fbfbf6', '#d0242c', { num: '#fbfbf6' }), L: ['kopa', 'fontaine', 'platini', 'papin', 'zidane', 'henry', 'thuram'], N: { henry: 12 }, fin: 1 }
+  viete: { court: 'Les Bleus', nom: 'Les Bleus de toujours', art: 'les Bleus de toujours', k: uni('#23419c', '#fbfbf6', '#fbfbf6', '#d0242c', { num: '#fbfbf6' }), L: ['kopa', 'fontaine', 'platini', 'papin', 'zidane', 'henry', 'thuram'], N: { henry: 12 }, fin: 1 },
+  khwarizmi: { court: 'Les Étoiles', nom: 'Les Étoiles de Bagdad', art: 'les Étoiles de Bagdad', k: uni('#0f7f86', '#f2c14e', '#fbfbf6', '#0f7f86', { num: '#f2c14e' }), L: ['madjer', 'younis', 'hadji', 'alowairan', 'mahrez', 'salah', 'hakimi'], fin: 1 }
 };
 /** les équipes qu'on peut rencontrer dans un match normal */
 const CLUBS = Object.keys(EQUIPES).filter(k => !EQUIPES[k].fin && k !== 'quartier');
@@ -73,4 +77,4 @@ function distribue(J, equipe, adv, rnd = Math.random) {
   return R;
 }
 if (typeof module !== 'undefined') module.exports = { VEDETTES, EQUIPES, CLUBS, nomCourt };
-(window.LV = window.LV || []).push(5);
+(window.LV = window.LV || []).push(6);

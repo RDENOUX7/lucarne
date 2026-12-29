@@ -1,4 +1,4 @@
-/* LUCARNE : la scène du match (deux vues, le ballon, le filet, le gardien, la météo). Les actions sont dans actions.js, les fêtes dans fetes.js. */
+/* LUCARNE : la scène du match (deux vues, le ballon, le filet, le gardien, la météo). Les actions sont dans actions.js, les célébrations dans fetes.js. */
 'use strict';
 
 const douceur = { sort: t => 1 - (1 - t) ** 3, entre: t => t * t, va: t => t * t * (3 - 2 * t), rebond: t => Math.abs(Math.sin(t * Math.PI * 2.5)) * (1 - t) };
@@ -21,6 +21,8 @@ const PEAU_BALLON = {
   damier: (x, y, z) => ((Math.floor((Math.atan2(z, x) / Math.PI + 1) * 4) + Math.floor((y + 1) * 3)) % 2 + 2) % 2,
   disque: (x, y, z) => { const q = Math.hypot(x, y); return Math.abs(z) < .2 ? 0 : q < .34 ? 1 : (q * 9) % 1 < .3 ? 2 : 0; },
   code: (x, y, z) => { const c = Math.floor((y + 1) * 4.5), a = (Math.atan2(z, x) / Math.PI + 1) * (c === 0 || c === 8 ? 4 : 9), i = Math.floor(a), f = a - i, g = ((y + 1) * 4.5) % 1; return g > .28 && g < .78 && graineCase(i + 5, c + 9) < .74 && f < (graineCase(i, c) < .4 ? .42 : .78) ? 1 : 0; },
+  mosaique: (x, y, z) => { let m = -1, q = ICO[0]; for (const p of ICO) { const d = x * p[0] + y * p[1] + z * p[2]; if (d > m) { m = d; q = p; } } const h = Math.hypot(q[0], q[2]) || 1, u = (x * -q[2] + z * q[0]) / h, v = y * h - q[1] * (x * q[0] + z * q[2]) / h, a = Math.abs(u), b = Math.abs(v); return m > 0 && Math.max(a, b) < .1 ? 2 : m > 0 && (Math.max(a, b) < .26 || a + b < .37) ? 1 : 0; },
+  inconnue: (x, y, z) => { const a = Math.abs(x), b = Math.abs(y); return Math.abs(z) > .3 && Math.abs(a - b * .85) < .13 && b < .62 ? 1 : Math.abs(z) < .09 ? 2 : 0; },
   spirale: (x, y, z) => { const q = Math.hypot(x, y), t = Math.atan2(y, x * Math.sign(z || 1)) / 6.2832; return ((q * 3.1 - t) % 1 + 1) % 1 < .34 ? 1 : 0; },
   racine: (x, y, z) => { for (const s of [1, -1]) { const a = x * s, b = y; if (z * s > .2) { const q = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((a - x0) * dx + (b - y0) * dy) / (dx * dx + dy * dy))); return Math.hypot(a - x0 - t * dx, b - y0 - t * dy); }; if (Math.min(q(-.62, .05, -.42, -.02), q(-.42, -.02, -.18, .5), q(-.18, .5, .06, -.45), q(.06, -.45, .66, -.45)) < .085) return 1; } } return 0; }
 };
@@ -74,7 +76,7 @@ class Scene {
   }
   /** joue l'action jusqu'au bout. sons : { nom: fonction } ; promesse tenue à la fin */
   joue(bon, o = {}, sons = {}) { this.X = this.contexte(bon, o); this.sons = sons; this.faits = {}; this.etat = 'jeu'; this.debut = this.temps; this.geste = null; return new Promise(ok => { this.fini = ok; }); }
-  /** le joueur touche l'écran : au bon moment, c'est un geste parfait ; après le but, on abrège la fête */
+  /** le joueur touche l'écran : au bon moment, c'est un geste parfait ; après le but, on abrège la célébration */
   tape() {
     if (this.etat !== 'jeu' || this.A.c === 'fin') return; const T = this.X.T, e = this.temps - this.debut;
     if (e < T.TG + .3 && !this.geste && !window.__calme) { const d = Math.abs(e - T.TG); this.geste = { n: d < .085 ? 2 : d < .18 ? 1 : 0, e }; if (this.surGeste) this.surGeste(this.geste.n); return; }
@@ -194,7 +196,7 @@ class Scene {
   j3(role, p, z, X, o = {}) { const [x, y, s] = this.loin(z, X); this.j(role, p, x, y + (o.dy || 0) * s, { ...o, s, sol: y, z: o.prof ?? -z }); }
   b3(z, X, h = 0, a = 0, prof) { const [x, y] = this.loin(z, X), r = 4.9 / z; this.b({ x, y: y - r - h / z, r, a, sol: y }, prof ?? -z + .03); }
 
-  /* ---------- la fête du buteur ---------- */
+  /* ---------- la célébration du buteur ---------- */
   fetee(q, x, y, s, z) { const F = FETES[this.fete] || FETES.saut; if (!this.taches && F.sons) for (const [t, n] of F.sons) if (q > t && !this.faits['f' + n + t]) { this.faits['f' + n + t] = 1; if (typeof Son !== 'undefined') Son.joue(n); } this.L.push([z ?? y + .2, () => dessineFete(F(q), q, { g: this.g, x, y, s, j: this.roles.moi, amis: [this.roles.ami0, this.roles.ami1].filter(Boolean), W: this.W, ballon: this.ballonCol, motte: STADES[this.niv].motte, im: (c, o) => this.perso('f' + s + c, { ...o, s }), prop: (c, f) => this.taches ? { c: { lw: 1, lh: 1 }, ox: 0, oy: 0 } : this.memo('p' + c, f) })]); }
 
   /* ---------- une image ---------- */
@@ -239,6 +241,18 @@ class Scene {
     [[.1, '#c86af0', .55, 0], [.36, '#3fd0e8', .42, 2.1], [.64, '#ff5aa8', .48, 4], [.9, '#7ff0e0', .38, 1.2]].forEach(([u, c, v, p]) => { const x = u * W, a = Math.sin(t * v + p) * .5; g.fillStyle = c; for (const [l, o] of [[.085, .13], [.04, .16]]) { g.globalAlpha = o; g.beginPath(); g.moveTo(x - 3, y0); g.lineTo(x + Math.tan(a - l) * L, y0 - L); g.lineTo(x + Math.tan(a + l) * L, y0 - L); g.lineTo(x + 3, y0); g.fill(); } });
     [['#c86af0', .5, 0], ['#3fd0e8', .37, 3]].forEach(([c, v, p]) => { g.globalAlpha = .13; g.fillStyle = c; g.beginPath(); g.ellipse((.5 + Math.sin(t * v + p) * .36) * W, (this.yg + 44 + Math.cos(t * v * .7 + p) * 20) * F, 34 * F, 11 * F, 0, 0, 6.3); g.fill(); }); g.globalAlpha = 1;
   }
+  /** le vent de sable : des filets qui passent de gauche à droite, par rafales */
+  ventDeSable(t, dt) {
+    const g = this.g, W = this.W * FIN, H = this.H * FIN; if (!this.meteo) this.meteo = Array.from({ length: 74 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .5 + Math.random() * .8, p: Math.random() * 6, c: ['#ffeec4', '#f2cf94', '#d9a765'][(Math.random() * 3) | 0] }));
+    if (window.__calme) dt = 0; const raf = .75 + .45 * Math.sin(t * .7) + .2 * Math.sin(t * 2.3); for (const p of this.meteo) { p.x += p.v * 330 * raf * dt; p.y += Math.sin(t * 1.8 + p.p) * 16 * dt; if (p.x > W + 60) { p.x = -60 - Math.random() * 40; p.y = Math.random() * H; } const L = Math.round(p.v * 34 * raf); g.globalAlpha = .16 + p.v * .22; g.fillStyle = p.c; g.fillRect(p.x | 0, p.y | 0, L, 2); if (p.v > .9) g.fillRect((p.x + L * .4) | 0, (p.y + 3) | 0, L >> 1, 1); }
+    g.globalAlpha = 1;
+  }
+  /** les lumières des téléphones, dans les tribunes : elles s'allument et s'éteignent */
+  lumieres(t) {
+    const g = this.g, W = this.W * FIN, yb = this.stade.yb * FIN, B = this.but; if (!this.meteo) this.meteo = Array.from({ length: 96 }, () => ({ x: Math.random() * W, y: yb - (6 + Math.random() * 96) * FIN, p: Math.random() * 6.28, v: .8 + Math.random() * 1.6 })).filter(p => p.x < (B.x0 - 8) * FIN || p.x > (B.x1 + 8) * FIN || p.y < (B.yt - 12) * FIN);
+    const u = window.__calme ? 0 : t; for (const p of this.meteo) { const a = .5 + .5 * Math.sin(u * p.v + p.p); if (a < .35) continue; const x = p.x | 0, y = p.y | 0; g.globalAlpha = a; g.fillStyle = '#ffffff'; g.fillRect(x, y, 2, 2); g.globalAlpha = a * .3; g.fillRect(x - 2, y, 6, 2); g.fillRect(x, y - 2, 2, 6); }
+    g.globalAlpha = 1;
+  }
   /** les feuilles d'automne : elles tournent en tombant */
   feuilles(t, dt) {
     const g = this.g, W = this.W * FIN, H = this.H * FIN; if (!this.meteo) this.meteo = Array.from({ length: 24 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6, c: ['#e07a2c', '#f0b43c', '#c2452a', '#a8641c'][i % 4] }));
@@ -246,7 +260,7 @@ class Scene {
   }
   /** la pluie, la neige : quelques traits qui tombent devant tout le reste */
   dessineMeteo(t, dt) {
-    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'feuilles') return this.feuilles(t, dt);
+    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t);
     const g = this.g, W = this.W * FIN, H = this.H * FIN, neige = m === 'neige'; if (m === 'orage') this.eclair(t); if (!this.meteo) this.meteo = Array.from({ length: neige ? 90 : 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6 }));
     if (window.__calme) dt = 0; g.fillStyle = neige ? '#ffffff' : '#cfe4f2'; for (const p of this.meteo) { if (neige) { p.y += p.v * 62 * dt; p.x += (Math.sin(t * 1.3 + p.p) * 20 + 6) * dt; g.globalAlpha = .55 + p.v * .35; const s = p.v > .95 ? 3 : 2; g.fillRect(p.x | 0, p.y | 0, s, s); } else { p.y += p.v * 860 * dt; p.x -= p.v * 130 * dt; g.globalAlpha = .2 + p.v * .22; const L = Math.round(p.v * 15); for (let i = 0; i < 3; i++) g.fillRect(Math.round(p.x) - i, Math.round(p.y) + i * L / 3 | 0, 1, Math.ceil(L / 3)); } if (p.y > H) { p.y = -10; p.x = Math.random() * W * 1.15; } if (p.x < -4) p.x += W + 8; if (p.x > W + 60) p.x -= W + 60; } g.globalAlpha = 1;
   }
@@ -259,7 +273,7 @@ const melangeH = (a, b, t) => { const k = a + b + t; let v = _mh.get(k); if (!v)
 
 /* ---------- un personnage animé posé dans une page (vestiaire, résultat) ---------- */
 class Vedette {
-  /** W, H en pixels du jeu ; s : échelle ; o.y : ligne des pieds ; o.amis : coéquipiers pour les fêtes à plusieurs */
+  /** W, H en pixels du jeu ; s : échelle ; o.y : ligne des pieds ; o.amis : coéquipiers pour les célébrations à plusieurs */
   constructor(W, H, s, joueur, o = {}) { this.t = document.createElement('canvas'); this.t.width = W * FIN; this.t.height = H * FIN; this.t.lw = W; this.t.lh = H; this.g = this.t.getContext('2d'); this.g.imageSmoothingEnabled = false; this.W = W; this.H = H; this.s = s; this.j = joueur; this.o = o; this.cache = new Map(); this.d0 = performance.now(); this.mode = o.mode || 'repos'; this.actif = true; this.av = 0; const b = ms => { if (!this.actif || !(this.t.isConnected || ms - this.d0 < 3000)) return; requestAnimationFrame(b); if (ms - this.av < (this.mode === 'repos' ? 90 : 33)) return; this.av = ms; this.rend(ms); }; requestAnimationFrame(b); this.rend(this.d0); }
   memo(cle, f) { let v = this.cache.get(cle); if (!v) { v = f(); this.cache.set(cle, v); if (this.cache.size > 90) this.cache.delete(this.cache.keys().next().value); } return v; }
   image(cle, o) { return this.memo(cle, () => { const f = figure({ ...optsJoueur(this.j), large: 84, haut: 84, ...o, s: this.s }); return { c: f.b.toile(), ox: f.ox, oy: f.oy }; }); }
@@ -275,4 +289,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(5);
+(window.LV = window.LV || []).push(6);

@@ -65,5 +65,49 @@ const EXPO = Object.fromEntries([...'0123456789−+n'].map((c, i) => [c, [...'�
 /** le même texte, sans balises (lecteurs d'écran, messages) */
 const brut = s => String(s).replace(/`/g, '').replace(/\^\{([^}]+)\}/g, (_, e) => [...e].every(c => EXPO[c]) ? [...e].map(c => EXPO[c]).join('') : /^[a-z]{2,}$/.test(e) ? e : '^' + (/[ +×]/.test(e) ? `(${e})` : e)).replace(/\^(\w)/g, (_, e) => EXPO[e] || '^' + e).replace(/√\{([^{}]+)\}/g, (_, a) => /^[\d\u202f]+$|^[a-z]$/.test(a) ? '√' + a : `√(${a})`).replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b));
 
+/* ---------- la balance : résoudre une équation geste par geste ----------
+   un état : [a, b, c, d] pour ax + b = cx + d. Un geste, toujours des deux côtés : ['n', k] ajouter le nombre k, ['x', k] ajouter kx, ['/', k] diviser par k */
+const faitGeste = ([a, b, c, d], [t, k]) => t === 'n' ? [a, b + k, c, d + k] : t === 'x' ? [a + k, b, c + k, d] : [a, b, c, d].map(v => v === 0 ? 0 : v / k);
+/** x est-il tout seul, avec un nombre en face ? */
+const estIsole = ([a, b, c, d]) => (a === 1 && b === 0 && c === 0) || (c === 1 && d === 0 && a === 0);
+const memeGeste = (g, h) => g[0] === h[0] && g[1] === h[1];
+/** les gestes qui font avancer : supprimer un morceau, ou diviser quand tout se divise */
+function gestesUtiles([a, b, c, d]) {
+  const L = [], met = g => { if (g[1] && !L.some(h => memeGeste(g, h))) L.push(g); }, k = [a, b, c, d].reduce((m, v) => pgcd(m, v), 0);
+  met(['x', -c]); met(['x', -a]); met(['n', -b]); met(['n', -d]); if (!c && !b && a !== 1) met(['/', a]); else if (!a && !d && c !== 1) met(['/', c]); else if (k > 1) met(['/', k]); return L;
+}
+/** le nombre de gestes qu'il faut encore, au minimum (9 : hors de portée) */
+function resteGestes(E, max = 5) { let L = [E]; for (let n = 0; n <= max; n++) { if (L.some(estIsole)) return n; const S = [], vus = new Set(); for (const e of L) for (const g of gestesUtiles(e)) { const f = faitGeste(e, g), c = f.join(); if (!vus.has(c) && f.every(Number.isInteger)) { vus.add(c); S.push(f); } } L = S; } return 9; }
+/** les quatre gestes proposés dans un état : un ou deux qui avancent, les autres sont les erreurs classiques. Toujours les mêmes pour un même état */
+function proposeGestes(E) {
+  let u = E.reduce((h, v) => Math.imul(h ^ (v + 1009), 16777619) >>> 0, 2166136261); const al = () => { u = (Math.imul(u, 1664525) + 1013904223) >>> 0; return u / 4294967296; }, mel_ = L => L.map(v => [al(), v]).sort((p, q) => p[0] - q[0]).map(v => v[1]);
+  const [a, b, c, d] = E, n = resteGestes(E), avance = g => resteGestes(faitGeste(E, g)) < n, R = mel_(gestesUtiles(E).filter(avance)).slice(0, 2);
+  const met = g => { if (R.length < 4 && g[1] && !R.some(h => memeGeste(g, h)) && !avance(g) && faitGeste(E, g).every(v => Number.isInteger(v) && Math.abs(v) < 1000)) R.push(g); };
+  const seul = !b && !c ? a : !a && !d ? c : 0, k = seul || (Math.abs(a) > 1 ? a : c); // le nombre collé à x
+  if (seul) met(['n', -seul]); // soustraire au lieu de diviser
+  mel_([['n', b], ['n', d], ...(a && c ? [['x', a], ['x', c]] : [])]).slice(0, seul ? 1 : 2).forEach(met); if (Math.abs(k) > 1) met(['n', -k]);
+  mel_([['n', b], ['n', d], ['n', -d], ['n', -b], ['x', -(a || c)], ['x', a || c], ['n', k], ['n', 1], ['n', -1], ['x', 1], ['x', -1]]).forEach(met); [['n', 2], ['x', 2], ['n', -2]].forEach(met); return mel_(R);
+}
+const termeX = k => `${Math.abs(k) === 1 ? '' : nb(Math.abs(k))}x`;
+/** un geste, en toutes lettres, puis en marge du cahier */
+const ditGeste = ([t, k]) => t === '/' ? `Divise par ${nb(k)}` : `${k < 0 ? 'Enlève' : 'Ajoute'} ${t === 'x' ? termeX(k) : nb(Math.abs(k))}`;
+const margeGeste = ([t, k]) => t === '/' ? `÷ ${k < 0 ? `(${nb(k)})` : nb(k)}` : `${k < 0 ? '−' : '+'} ${t === 'x' ? termeX(k) : nb(Math.abs(k))}`;
+/** pourquoi un geste n'a pas fait avancer */
+function pourquoiGeste([a, b, c, d], [t, k]) {
+  const seul = !b && !c ? a : !a && !d ? c : 0;
+  if (t === 'n' && Math.abs(seul) > 1 && k === -seul) return `x est multiplié par ${nb(seul)}. Pour l’enlever, on divise par ${nb(seul)}.`;
+  if (t === 'n' && (k === b || k === d) && k) return `Pour supprimer ${k < 0 ? '−' : '+'} ${nb(Math.abs(k))}, on fait le geste contraire : on ${k < 0 ? 'ajoute' : 'enlève'} ${nb(Math.abs(k))}.`;
+  if (t === 'x' && (k === a || k === c) && a && c) return `Pour supprimer ${k < 0 ? '−' : ''}${termeX(k)}, on fait le geste contraire : on ${k < 0 ? 'ajoute' : 'enlève'} ${termeX(k)}.`;
+  if (t === 'n' && (k === -a || k === -c)) return `Le ${nb(-k)} est collé à x : il le multiplie. On ne peut pas l’enlever tout seul.`;
+  return 'Ce geste ne rapproche pas x d’être tout seul. Garde les x d’un côté, et les nombres de l’autre.';
+}
+/* ---------- les tuiles : construire une équation ----------
+   une suite de morceaux { t, v: [x, nombre] } et de signes '+', '−', '=' ; rend [X, N] pour Xx + N = 0, ou null si la phrase n'est pas finie */
+function litTuiles(L) {
+  let X = 0, N = 0, cote_ = 1, s = 1, attend = true, egal = 0;
+  for (const u of L) { if (typeof u === 'string') { if (u === '=') { if (attend || egal) return null; egal = 1; cote_ = -1; s = 1; attend = true; } else { if (attend && !(u === '−' && s === 1)) return null; s = u === '−' ? -1 : 1; attend = true; } } else { if (!attend) return null; X += cote_ * s * u.v[0]; N += cote_ * s * u.v[1]; s = 1; attend = false; } }
+  return egal && !attend ? [X, N] : null;
+}
+
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
-(window.LV = window.LV || []).push(5);
+(window.LV = window.LV || []).push(6);
