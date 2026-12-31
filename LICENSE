@@ -1,0 +1,73 @@
+LUCARNE — LICENCE PROPRIÉTAIRE, TOUS DROITS RÉSERVÉS
+Copyright (c) 2026 RDENOUX7 (https://github.com/RDENOUX7)
+
+Ce projet n'est PAS un logiciel libre ou « open source ». Le fait que le
+dépôt soit visible en ligne ne donne à personne le droit de s'en servir.
+
+1. CE QUI EST PROTÉGÉ
+   Tout le contenu du dépôt et du site : code source, questions, copies,
+   fiches, scripts, dessins, animations, sons, musiques, vidéos, sous-titres,
+   textes et mise en page, dans toutes leurs versions. Les polices du dossier
+   « fonts » font exception (voir l'article 5).
+
+2. CE QUI EST PERMIS
+   a) Jouer à Lucarne gratuitement, pour un usage personnel et privé, sur
+      l'adresse officielle : https://rdenoux7.github.io/lucarne/
+      L'installation sur l'écran d'accueil et les copies faites
+      automatiquement par le navigateur sont comprises.
+   b) Consulter le dépôt sur GitHub et utiliser le bouton « Fork », dans la
+      seule limite de ce que les conditions d'utilisation de GitHub imposent.
+      Un « fork » ne donne aucun autre droit.
+
+3. CE QUI EST INTERDIT SANS ACCORD ÉCRIT PRÉALABLE
+   a) Copier, reproduire ou télécharger tout ou partie du contenu en dehors
+      des cas de l'article 2.
+   b) Modifier, traduire, adapter le contenu ou créer une œuvre dérivée.
+   c) Publier, distribuer, partager, héberger ou mettre en ligne le jeu, une
+      copie ou une version modifiée, y compris sur un magasin d'applications.
+   d) Vendre, louer, accorder une licence ou tirer un revenu du contenu, y
+      compris par la publicité.
+   e) Réutiliser séparément le code, les questions, les images, les sons ou
+      les vidéos dans un autre projet.
+   f) Retirer ou modifier cette licence, ou se présenter comme l'auteur.
+   g) Utiliser le contenu pour constituer un jeu de données, ou pour
+      entraîner, affiner ou évaluer un modèle d'intelligence artificielle.
+
+4. DEMANDER UN ACCORD
+   Toute demande se fait en ouvrant une « issue » sur
+   https://github.com/RDENOUX7/lucarne/issues
+   Sans réponse écrite et explicite, la demande est refusée.
+
+5. CONTENU D'AUTRES AUTEURS
+   Les polices du dossier « fonts » restent sous leur propre licence, la SIL
+   Open Font License 1.1 (voir « fonts/LICENCE-Jersey.txt »). Les noms de
+   joueurs, de clubs et de jeux cités appartiennent à leurs propriétaires ;
+   ce projet n'est ni affilié à eux, ni approuvé par eux.
+
+6. FIN DE L'AUTORISATION
+   Toute utilisation contraire à cette licence met fin immédiatement aux
+   autorisations de l'article 2, sans avertissement. Les copies doivent alors
+   être supprimées. Le titulaire peut demander leur retrait et engager les
+   recours prévus par la loi.
+
+7. ABSENCE DE GARANTIE
+   Le jeu est fourni « en l'état », sans garantie. Dans les limites permises
+   par la loi, le titulaire n'est pas responsable des dommages liés à son
+   utilisation.
+
+8. DROITS RÉSERVÉS PAR LA LOI
+   Cette licence ne retire à personne les droits que la loi rend
+   obligatoires. Tout droit qui n'est pas accordé ici est réservé. Le droit
+   français s'applique. En cas de différence, le texte français prévaut.
+
+------------------------------------------------------------------------------
+
+ENGLISH SUMMARY
+
+All rights reserved. This project is NOT open source. You may play the game,
+for personal and private use, at its official address, and view or fork the
+repository on GitHub only as far as GitHub's Terms of Service require. Without
+prior written permission you may not copy, modify, distribute, host, sell or
+reuse any part of the code, questions, artwork, sounds or videos, nor use them
+in a dataset or to train, fine-tune or evaluate an AI model. Fonts in the
+"fonts" folder remain under the SIL Open Font License 1.1.

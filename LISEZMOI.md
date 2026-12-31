@@ -31,3 +31,7 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 - `js/jeu.js`, `js/match.js`, `js/coach.js`, `js/depart.js` : les écrans.
 
 Tout est dessiné et mis en musique par le code. Polices Jersey 10 et Jersey 15 : licence OFL, dans `fonts/LICENCE-Jersey.txt`.
+
+## Licence
+
+**Tous droits réservés.** Ce projet n'est pas libre de droits. Tu peux jouer sur le site officiel, mais il est interdit de copier, de modifier, de redistribuer, de vendre ou de réutiliser le code, les questions, les dessins, les sons et les vidéos sans accord écrit. Le texte complet est dans [`LICENSE`](LICENSE).
