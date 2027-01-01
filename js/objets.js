@@ -81,11 +81,12 @@ const TENUES = [
   { id: 'camo', nom: 'Camouflage', k: { c1: '#7a8a4a', c2: '#4a5a34', m: 'camo', short: '#3a4428', bas: '#4a5a34', bas2: '#7a8a4a', pieds: '#20202c' }, prix: 50 },
   { id: 'volt', nom: 'Foudre', k: { c1: '#20202c', c2: '#ffd23e', m: 'eclair', short: '#20202c', bas: '#20202c', bas2: '#ffd23e', pieds: '#ffd23e', sponsor: false }, prix: 60 },
   { id: 'pixels', nom: '8 bits', k: { c1: '#f4efe0', c2: '#7a3fa0', m: 'pixels', short: '#7a3fa0', bas: '#7a3fa0', bas2: '#f4efe0', pieds: '#20202c', sponsor: false }, prix: 75 },
-  { id: 'lave', nom: 'Volcan', k: { c1: '#2a1418', c2: '#ff5a2c', m: 'pixels', short: '#2a1418', bas: '#ff5a2c', bas2: '#ffd23e', pieds: '#ffd23e', c3: '#ff5a2c', manche: '#2a1418', num: '#ffd23e', sponsor: false }, prix: 90 }
+  { id: 'lave', nom: 'Volcan', k: { c1: '#2a1418', c2: '#ff5a2c', m: 'pixels', short: '#2a1418', bas: '#ff5a2c', bas2: '#ffd23e', pieds: '#ffd23e', c3: '#ff5a2c', manche: '#2a1418', num: '#ffd23e', sponsor: false }, prix: 90 },
+  { id: 'fournaise', nom: 'Fournaise', k: { c1: '#2a1016', c2: '#ff6a2c', c4: '#ffd23e', m: 'flammes', short: '#2a1016', bas: '#2a1016', bas2: '#ff6a2c', pieds: '#ffd23e', c3: '#ff6a2c', manche: '#2a1016', num: '#ffe9a8', sponsor: false }, ...exploit('Garde ta flamme 30 jours', E => E.fl.m, 30) }
 ];
 const BALLONS = [
   { id: 'blanc', nom: 'Classique', c: ['#fffdf5', '#2a3040'] },
-  { id: 'orange', nom: 'Neige', c: ['#ff8a3c', '#5a2410'], si: 'Réussis un décrassage à 3 sur 3', ok: E => E.deca.parfait > 0 },
+  { id: 'orange', nom: 'Neige', c: ['#ff8a3c', '#5a2410'], si: 'Réussis un défi du jour sans faute', ok: E => E.deca.parfait > 0 },
   { id: 'ciel', nom: 'Grand bleu', c: ['#7cc9f2', '#1c4a78'], si: 'Réussis 8 actions d’affilée', ok: E => E.serieMax >= 8 },
   { id: 'nuit', nom: 'Nocturne', c: ['#3a4470', '#ffd23e'], si: 'Réussis 50 actions en tout', ok: E => E.buts >= 50 },
   { id: 'rose', nom: 'Bonbon', c: ['#ff9ec2', '#8a2450'], si: 'Fais valider deux copies', ok: E => nbCopies(E) >= 2 },
@@ -105,7 +106,8 @@ const BALLONS = [
   { id: 'etoiles', nom: 'Étoilé', c: ['#fbfbf4', '#2b5fd9'], m: 'etoiles', prix: 30 },
   { id: 'plage', nom: 'Ballon de plage', c: ['#fbfbf4', '#e0412f', '#4fb3e8'], m: 'plage', prix: 40 },
   { id: 'planete', nom: 'La Terre', c: ['#2b7fd0', '#5fae4a', '#f4f8fb'], m: 'planete', prix: 65 },
-  { id: 'flammes', nom: 'En feu', c: ['#ffd23e', '#b0201c', '#ff7a2c'], m: 'flammes', prix: 80 }
+  { id: 'flammes', nom: 'En feu', c: ['#ffd23e', '#b0201c', '#ff7a2c'], m: 'flammes', prix: 80 },
+  { id: 'feu', nom: 'Ballon de feu', c: ['#2a1016', '#ff5a2c', '#ffe07a'], m: 'braise', ...exploit('Garde ta flamme 14 jours', E => E.fl.m, 14) }
 ];
 const COUPES_ = [
   { id: 'degrade', nom: 'Dégradé' }, { id: 'court', nom: 'Court' }, { id: 'boucles', nom: 'Boucles' }, { id: 'afro', nom: 'Afro' }, { id: 'tresses', nom: 'Tresses' }, { id: 'crete', nom: 'Crête' }, { id: 'long', nom: 'Long' }, { id: 'rase', nom: 'Rasé' },
@@ -127,7 +129,8 @@ const CHAPEAUX = [
   { id: 'feuilles', nom: 'Couronne de feuilles', si: 'Gagne deux matchs au parc, en automne', ok: E => gagnes(E, epsDe(4), 'm') >= 2 },
   { id: 'cheche', nom: 'Chèche', c: '#2f6fc4', si: 'Gagne deux matchs dans les dunes', ok: E => gagnes(E, epsDe(5), 'f') >= 2 }, { id: 'savant', nom: 'Turban d’al-Khwarizmi', c: '#fbf6e8', c2: '#1f5f8a', si: 'Bats al-Khwarizmi à Bagdad', ok: E => E.u.ok },
   { id: 'chapka', nom: 'Chapka', c: '#234a6a', c2: '#f4efe0', si: 'Gagne deux matchs sous les aurores', ok: E => gagnes(E, epsDe(6), 'm') >= 2 }, { id: 'capotain', nom: 'Chapeau de Harriot', c: '#2a2a3c', c2: '#7a2f3a', si: 'Bats Harriot à Londres', ok: E => E.t.ok },
-  { id: 'couronne', nom: 'Couronne', si: 'Gagne 5 matchs au niveau Légende', ok: E => EPS.filter(n => E.ep[n].l.ok).length >= 5 }
+  { id: 'couronne', nom: 'Couronne', si: 'Gagne 5 matchs au niveau Légende', ok: E => EPS.filter(n => E.ep[n].l.ok).length >= 5 },
+  { id: 'etincelle', nom: 'Bandeau « Étincelle »', c: '#ff6a2c', c2: '#ffd23e', ...exploit('Garde ta flamme 3 jours', E => E.fl.m, 3) }
 ];
 const VISAGES = [
   { id: 'rien', nom: 'Rien sur le visage' }, { id: 'peinture', nom: 'Peinture de guerre', c: '#2b5fd9', c2: '#fffdf2', prix: 10 }, { id: 'lunettes', nom: 'Lunettes de sport', c: '#ffd23e', prix: 25 }, { id: 'soleil', nom: 'Lunettes de soleil', c: '#7a3fa0', prix: 40 }, { id: 'masque', nom: 'Masque de protection', c: '#2a2f3d', prix: 55 }, { id: 'brillants', nom: 'Brillants', prix: 100 },
@@ -139,7 +142,8 @@ const CRAMPONS = [
   { id: 'fusee', nom: 'Fusée', c: '#8a4fd0', c2: '#7ff0e0', s: '#7ff0e0', si: 'Réussis 12 actions d’affilée', ok: E => E.serieMax >= 12 }, { id: 'boue', nom: 'Tout-terrain', c: '#6b5a3a', c2: '#a8c86a', s: '#3a2a1c', si: 'Gagne un match sous la pluie', ok: E => epsDe(2).some(n => E.ep[n].m.ok) }, { id: 'espadrilles', nom: 'Espadrilles', c: '#f0dfb8', c2: '#2b6fc0', s: '#c9a24a', si: 'Gagne un match au port', ok: E => epsDe(3).some(n => E.ep[n].m.ok) },
   { id: 'or', nom: 'Soulier d’or', c: '#ffd23e', c2: '#fff6cf', s: '#b8801c', si: 'Réussis 150 actions en tout', ok: E => E.buts >= 150 }, { id: 'diamant', nom: 'Diamant', c: '#aee6f8', c2: '#ffffff', s: '#5fb0d8', prix: 95 }, { id: 'neon', nom: 'Néon', c: '#ff5aa8', c2: '#7ff0e0', s: '#7ff0e0', si: 'Gagne un match le soir du concert', ok: E => epsDe(4).some(n => E.ep[n].l.ok) },
   { id: 'babouches', nom: 'Babouches', c: '#c9563c', c2: '#ffd98a', s: '#8a4f2c', si: 'Gagne un match au village, dans la montagne', ok: E => epsDe(5).some(n => E.ep[n].m.ok) }, { id: 'lumieres', nom: 'Dix mille étoiles', c: '#1a2150', c2: '#ffe9a8', s: '#ffe9a8', si: 'Gagne un match le soir des lumières', ok: E => epsDe(5).some(n => E.ep[n].l.ok) },
-  { id: 'givre', nom: 'Givre', c: '#dff2f8', c2: '#3f9ad8', s: '#7dffb4', si: 'Gagne un match sous les aurores', ok: E => epsDe(6).some(n => E.ep[n].m.ok) }, { id: 'patrouille', nom: 'Patrouille', c: '#2b5fd9', c2: '#fbfbf4', s: '#e0412f', si: 'Gagne un match le jour de la parade', ok: E => epsDe(6).some(n => E.ep[n].d.ok) }
+  { id: 'givre', nom: 'Givre', c: '#dff2f8', c2: '#3f9ad8', s: '#7dffb4', si: 'Gagne un match sous les aurores', ok: E => epsDe(6).some(n => E.ep[n].m.ok) }, { id: 'patrouille', nom: 'Patrouille', c: '#2b5fd9', c2: '#fbfbf4', s: '#e0412f', si: 'Gagne un match le jour de la parade', ok: E => epsDe(6).some(n => E.ep[n].d.ok) },
+  { id: 'braise', nom: 'Braise', c: '#ff5a2c', c2: '#ffe07a', s: '#4a1420', ...exploit('Garde ta flamme 7 jours', E => E.fl.m, 7) }
 ];
 const GESTES = [
   { id: 'saut', nom: 'Bras au ciel' }, { id: 'avion', nom: 'L’avion' },
@@ -163,7 +167,9 @@ const GESTES = [
   { id: 'tapis', nom: 'Le tapis volant', de: 'du pays des Mille et Une Nuits', rar: 3, secret: 'La nuit, au-dessus de Bagdad, quelque chose vole. Il attend celui qui gagne une finale sans demander un seul indice.', ...exploit('Gagne une finale sans demander d’indice', E => E.fsi) },
   // avec le chapitre 6
   { id: 'griddy', nom: 'Le griddy', de: 'Justin Jefferson, une star du football américain', rar: 1, prix: 110 }, { id: 'cireur', nom: 'Le cireur de chaussures', rar: 1, prix: 100 }, { id: 'ola', nom: 'La ola', de: 'des tribunes du Mexique, à la Coupe du monde 1986', rar: 2, ...exploit('Gagne 60 matchs', E => E.mg, 60) }, { id: 'signes', nom: 'Plus grand que', de: 'Thomas Harriot, avec ses signes &lt; et &gt;', rar: 3, si: 'Bats Harriot à Londres', ok: E => E.t.ok },
-  { id: 'bus', nom: 'Le tour en bus', de: 'des champions, dans les rues de Londres', rar: 3, secret: 'Il est rouge, il a un étage et pas de toit. Il attend celui qui gagne les six coupes de la saison.', va: E => [PRETS.filter(C => E[C.fin].ok).length, 6], ok: E => PRETS.length >= 6 && PRETS.slice(0, 6).every(C => E[C.fin].ok) }
+  { id: 'bus', nom: 'Le tour en bus', de: 'des champions, dans les rues de Londres', rar: 3, secret: 'Il est rouge, il a un étage et pas de toit. Il attend celui qui gagne les six coupes de la saison.', va: E => [PRETS.filter(C => E[C.fin].ok).length, 6], ok: E => PRETS.length >= 6 && PRETS.slice(0, 6).every(C => E[C.fin].ok) },
+  // avec la flamme
+  { id: 'brasier', nom: 'Le brasier', rar: 2, ...exploit('Garde ta flamme 30 jours', E => E.fl.m, 30) }
 ];
 /** les coéquipiers : quatre de départ, les autres à recruter */
 const R_ = (id, rar, o) => ({ id, nom: VEDETTES[id][0], rar, ...o });
@@ -181,7 +187,7 @@ const BRASSARDS = [{ id: 'rien', nom: 'Sans brassard' }, { id: 'jaune', nom: 'Ca
 /** les rayons : lettre, nom, liste, champ du joueur */
 const RAYONS = { t: { nom: 'Nouvelle tenue', L: TENUES, ch: 'tenue', ic: 'maillot' }, b: { nom: 'Nouveau ballon', L: BALLONS, ch: 'ballon', ic: 'ballon' }, h: { nom: 'Nouvelle coupe', L: COUPES_, ch: 'coupe', ic: 'visage' }, c: { nom: 'Nouvelle couleur', L: TEINTES, ch: 'teinte', ic: 'visage' }, r: { nom: 'Nouvelle barbe', L: BARBES, ch: 'barbe', ic: 'visage' }, a: { nom: 'Nouvel accessoire', L: CHAPEAUX, ch: 'chapeau', ic: 'visage' }, v: { nom: 'Nouvel accessoire', L: VISAGES, ch: 'visage', ic: 'visage' }, p: { nom: 'Nouveaux crampons', L: CRAMPONS, ch: 'crampons', ic: 'chaussure' }, f: { nom: 'Nouvelle célébration', L: GESTES, ch: 'fete', ic: 'fete' }, s: { nom: 'Nouveau brassard', L: BRASSARDS, ch: 'brassard', ic: 'maillot' }, j: { nom: 'Nouveau coéquipier', L: RECRUES, ch: 'equipe', ic: 'copain' } };
 const RARETES = [{ nom: 'Commun', c: '#9fb0c2' }, { nom: 'Rare', c: '#4f9ff0' }, { nom: 'Épique', c: '#b06af0' }, { nom: 'Légendaire', c: '#ffb52e' }];
-const FORTS = { 't:toge': 2, 't:or': 3, 't:togep': 2, 't:platine': 3, 't:racine': 2, 't:mur': 2, 'b:or': 2, 'b:lune': 2, 'c:dore': 1, 'a:couronne': 3, 'a:lauriers': 2, 'a:turban': 2, 'a:bonnet': 1, 'p:or': 2, 'p:fusee': 2, 's:rouge': 2, 's:azur': 2, 's:jaune': 1, 't:togea': 2, 't:diamant': 3, 't:grecque': 2, 'a:bain': 2, 'b:spirale': 2, 'h:eclair': 1, 't:pourpoint': 2, 't:emeraude': 3, 'b:code': 2, 'b:neon': 2, 'v:fraise': 2, 'p:neon': 2, 's:emeraude': 2, 't:caftan': 2, 't:rubis': 3, 'b:mosaique': 2, 'b:inconnue': 2, 'a:savant': 2, 'p:lumieres': 2, 's:turquoise': 2, 't:lune': 2, 't:saphir': 3, 'b:signes': 2, 'b:sixcoupes': 2, 'a:capotain': 2, 'v:plusmoins': 2, 'p:patrouille': 2, 's:lune': 2 };
+const FORTS = { 't:fournaise': 3, 'b:feu': 2, 'p:braise': 1, 'a:etincelle': 1, 't:toge': 2, 't:or': 3, 't:togep': 2, 't:platine': 3, 't:racine': 2, 't:mur': 2, 'b:or': 2, 'b:lune': 2, 'c:dore': 1, 'a:couronne': 3, 'a:lauriers': 2, 'a:turban': 2, 'a:bonnet': 1, 'p:or': 2, 'p:fusee': 2, 's:rouge': 2, 's:azur': 2, 's:jaune': 1, 't:togea': 2, 't:diamant': 3, 't:grecque': 2, 'a:bain': 2, 'b:spirale': 2, 'h:eclair': 1, 't:pourpoint': 2, 't:emeraude': 3, 'b:code': 2, 'b:neon': 2, 'v:fraise': 2, 'p:neon': 2, 's:emeraude': 2, 't:caftan': 2, 't:rubis': 3, 'b:mosaique': 2, 'b:inconnue': 2, 'a:savant': 2, 'p:lumieres': 2, 's:turquoise': 2, 't:lune': 2, 't:saphir': 3, 'b:signes': 2, 'b:sixcoupes': 2, 'a:capotain': 2, 'v:plusmoins': 2, 'p:patrouille': 2, 's:lune': 2 };
 const rarete = (r, o) => o.rar ?? FORTS[r + ':' + o.id] ?? (o.prix ? (o.prix >= 90 ? 2 : o.prix >= 55 ? 1 : 0) : o.ok ? 1 : 0);
 /** un objet secret reste caché tant qu'on ne l'a pas */
 const cache_ = (E, r, o) => !!o.secret && !possede(E, r, o);
@@ -202,4 +208,4 @@ function habille(j) {
 }
 
 if (typeof module !== 'undefined') module.exports = { TENUES, BALLONS, COLLECTION, RAYONS, RECRUES, GESTES, objet, possede, nbObjets, rarete, equipeDe, exploit };
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

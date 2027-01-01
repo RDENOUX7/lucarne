@@ -40,4 +40,4 @@ function peintApercu([a, b, ga, gb], W, encre, contour = '#161226') {
 }
 
 if (typeof module !== 'undefined') module.exports = { peintDroite, peintApercu };
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

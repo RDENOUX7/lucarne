@@ -4,11 +4,13 @@ Le jeu de révision de maths de seconde où chaque question est une action de ma
 
 La bonne réponse décide toujours de l'action. Il y a trente-six actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre. Les six coupes réunies, c’est la parade des champions.
 
+Chaque jour, une flamme grandit quand on joue, et un défi de cinq questions fait revenir les anciennes erreurs. Tonton Gégé, l'entraîneur, explique le jeu et dit comment gagner chaque objet.
+
 Les joueurs et les clubs cités existent, les matchs sont imaginaires. Tout est dessiné en pixels : pas de logo, pas de photo, pas de statistique.
 
 ## L'installer sur le téléphone
 
-L'adresse du jeu est affichée sur GitHub dans Settings, Pages. Ouvre-la sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos. Il prend moins de 3 Mo sur le téléphone : les vidéos sont lues en ligne, elles n'y restent pas.
+L'adresse du jeu est affichée sur GitHub dans Settings, Pages. Ouvre-la sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos. Il prend moins de 4 Mo sur le téléphone : les vidéos sont lues en ligne, elles n'y restent pas.
 
 La partie est gardée sur le téléphone. Pour changer d'appareil : onglet Coach, Sauvegarde, Copier, puis « Coller une partie » sur l'autre.
 
@@ -24,11 +26,12 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 ## Où se trouve quoi
 
 - `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre6.js` : celles des chapitres 2 à 6, avec les copies, les fiches et les repères des vidéos. `js/dessins.js` : les petits dessins de maths.
+- `js/bonus.js` : les épisodes bonus et leur match amical.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
-- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.
+- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/jour.js` : la flamme, les anciennes erreurs, le défi du jour et le match du dimanche. `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.
 - `js/actions.js` : les actions de match. `js/fetes.js` : les célébrations. `js/finale.js` : le couloir, la remise de la coupe, la une du journal.
 - `js/pixel.js`, `js/joueurs.js`, `js/stades.js`, `js/decor.js`, `js/scene.js`, `js/terrain.js` : tout ce qui est dessiné.
-- `js/jeu.js`, `js/match.js`, `js/coach.js`, `js/depart.js` : les écrans.
+- `js/jeu.js`, `js/match.js`, `js/coach.js`, `js/gege.js`, `js/depart.js` : les écrans.
 
 Tout est dessiné et mis en musique par le code. Polices Jersey 10 et Jersey 15 : licence OFL, dans `fonts/LICENCE-Jersey.txt`.
 

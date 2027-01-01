@@ -49,7 +49,7 @@ const EPISODES = [
   { n: 23, ch: 6, titre: 'De combien, ou combien de fois ?', sujet: 'Comparer et encadrer', video: 'e23', duree: 462, promesse: 'Comparer deux nombres, et savoir quand l’ordre se retourne.' },
   { n: 24, ch: 6, titre: 'Rester dans le budget', sujet: 'Les inéquations', video: 'e24', duree: 476, promesse: 'Trouver toutes les solutions d’une inéquation, et répondre à la question.' },
   { n: 25, ch: 6, titre: 'Dans le vert ou dans le rouge', sujet: 'Le signe d’un produit', video: 'e25', duree: 473, promesse: 'Remplir un tableau de signes, et lire les solutions.' },
-  { n: 26, ch: 6, titre: 'La case interdite', sujet: 'Le signe d’un quotient', video: 'e26', duree: 545, promesse: 'Étudier un quotient, sans oublier la valeur interdite.' }
+  { n: 26, ch: 6, titre: 'La case interdite', sujet: 'Le signe d’un quotient', video: 'e26', duree: 546, promesse: 'Étudier un quotient, sans oublier la valeur interdite.' }
 ];
 
 const Q = {}; // toutes les recettes, rangées par clé : épisode + niveau
@@ -596,4 +596,4 @@ const REPERES = {
 };
 
 if (typeof module !== 'undefined') module.exports = { CHAPITRES, NIVEAUX, FINALE, EPISODES, Q, COPIES, FICHES, REPERES };
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

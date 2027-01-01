@@ -3,6 +3,10 @@
 
 const PAL = { K: ENCRE, W: '#fffaea', G: '#4fa84a', g: '#3a8a3e', B: '#4fb3e8', b: '#2b7fb4', Y: '#ffd23e', y: '#d08e1c', R: '#e0412f', r: '#9c2a20', P: '#fbf3dc', p: '#d9cca6', S: '#c3ccd6', s: '#7f8a9b', O: '#b0713a', o: '#7a4a24', N: '#232c42', V: '#6cc067', v: '#3b8a45', M: '#f3cfac' };
 const ICONES = {
+  flamme: ['......KK......', '.....KRRK.....', '.....KRRRK....', '....KRRRRK....', '....KRRRRRK...', '...KRRYRRRRK..', '..KRRRYYRRRK..', '..KRRYYYYRRRK.', '.KRRRYYYYYRRK.', '.KRRYYWWYYRRK.', '.KRRYYWWWYRRK.', '..KRRYWWWYRK..', '...KRRYYYRK...', '....KKKKKK....'],
+  eteinte: ['......KK......', '.....KssK.....', '.....KsssK....', '....KssssK....', '....KsssssK...', '...KssSssssK..', '..KsssSSsssK..', '..KssSSSSsssK.', '.KsssSSSSSssK.', '.KssSSWWSSssK.', '.KssSSWWWSssK.', '..KssSWWWSsK..', '...KssSSSsK...', '....KKKKKK....'],
+  casquette: ['....KKKKKK.....', '..KKRRRRRRKK...', '.KRRRWWRRRRRK..', '.KRRWWWWRRRRRK.', 'KRRRWWWWRRRRRK.', 'KRRRRWWRRRRRRK.', 'KRRRRRRRRRRRRK.', 'KrrrrrrrrrrrKKK', 'KKKKKKKKKKKRRRK', '..KMMMMMMMKKKK.', '..KMKMMKMMK....', '..KMMMMMMMK....', '..KMssssMMK....', '...KMMMMMK.....', '....KKKKK......'],
+  rem: ['...KK....KK...', '..KWWKKKKWWK..', '.KWWWWWWWWWWK.', 'KWWWWWWWWWWWWK', 'KWWKWVVWVVKWWK', '.KKKWVWWVWKKK.', '..KWVVWVVWK...', '..KWWWWWWWK...', '..KWWWWWWWK...', '..KKKKKKKKK...'],
   terrain: ['KKKKKKKKKKKKKKKK', 'KGGGGGGWWGGGGGGK', 'KgggggGWWggggggK', 'KWWWGGGWWGGGWWWK', 'KggWggWWWWggWggK', 'KGGWGWGWWGWGWGGK', 'KggWgWgWWgWgWggK', 'KGGWGWGWWGWGWGGK', 'KggWggWWWWggWggK', 'KWWWGGGWWGGGWWWK', 'KggggggWWggggggK', 'KGGGGGGWWGGGGGGK', 'KKKKKKKKKKKKKKKK'],
   maillot: ['....KKKKKKKK....', '..KKBKWWWWKBKK..', '.KBBBWKKKKWBBBK.', 'KBBBWWWWWWWWBBBK', 'KBBBWWWWWWWWBBbK', 'KBBKWWWWWWWSKBbK', '.KK.KWWWWWWSK.KK.', '....KWWWWWWSK...', '....KWWWWWWSK...', '....KWWWWWWSK...', '....KWWWWWWSK...', '....KWWWWWSSK...', '....KKKKKKKKK...'],
   coupe: ['...KKKKKKKKKK...', '.KKKYYYYYYYyKKK.', 'KyKKYWYYYYYyKKyK', 'Ky.KYWYYYYYyK.yK', 'Ky.KYWYYYYyyK.yK', '.KyKYWYYYYyyKyK.', '..KKYYYYYYyyKK..', '....KYYYYyyK....', '.....KYYyyK.....', '......KYyK......', '......KYyK......', '.....KYYyyK.....', '....KOOOOooK....', '....KOOOOooK....', '....KKKKKKKK....'],
@@ -163,7 +167,7 @@ const TROPHEES = [
   { id: 'tetu', nom: 'Têtu', t: 'Perds un match, puis reviens le gagner.' },
   { id: 'aveugle', nom: 'Sans filet', t: 'Gagne un match Difficile sans demander d’indice.' },
   { id: 'serie', nom: 'Série de 15', t: 'Réussis 15 actions d’affilée.' },
-  { id: 'elephant', nom: 'Mémoire d’éléphant', t: 'Réussis 3 sur 3 à cinq décrassages.' },
+  { id: 'elephant', nom: 'Mémoire d’éléphant', t: 'Cinq fois : un match retour à 3 sur 3, ou un défi du jour sans faute.' },
   { id: 'jours', nom: 'Toujours là', t: 'Joue 5 jours différents.' },
   { id: 'stylo', nom: 'Stylo rouge', t: 'Fais valider ta première copie.' },
   { id: 'cqfd', nom: 'CQFD', t: 'Fais valider la copie de démonstration de l’épisode 2.' },
@@ -260,7 +264,12 @@ const TROPHEES = [
   { id: 'voltige', nom: 'Haute voltige', t: 'Gagne les quatre matchs Difficile du chapitre 6, le jour de la parade.' },
   { id: 'harriot', nom: 'Harriot battu', t: 'Gagne la finale à Londres.' },
   { id: 'sixcoupes', nom: 'Champion de la saison', t: 'Gagne les finales des chapitres 1 à 6.' },
-  { id: 'platinef', nom: 'Sextuple platine', t: 'Termine le chapitre 6 à 100 %.' }
+  { id: 'platinef', nom: 'Sextuple platine', t: 'Termine le chapitre 6 à 100 %.' },
+  // avec la flamme
+  { id: 'flammea', nom: 'L’étincelle', t: 'Garde ta flamme 3 jours.' }, { id: 'flammeb', nom: 'La braise', t: 'Garde ta flamme 7 jours.' }, { id: 'flammec', nom: 'Le feu', t: 'Garde ta flamme 14 jours.' }, { id: 'flammed', nom: 'La fournaise', t: 'Garde ta flamme 30 jours.' },
+  { id: 'flammee', nom: 'Le volcan', t: 'Garde ta flamme 60 jours.' }, { id: 'flammef', nom: 'Le soleil', t: 'Garde ta flamme 100 jours.' }, { id: 'defia', nom: 'Réveil musculaire', t: 'Termine 10 défis du jour.' }, { id: 'defib', nom: 'Réglé comme une horloge', t: 'Termine 50 défis du jour.' },
+  { id: 'cinqcinq', nom: 'Cinq sur cinq', t: 'Réussis 5 défis du jour sans faute.' }, { id: 'dimanche', nom: 'Le match du dimanche', t: 'Gagne 4 matchs du dimanche.' }, { id: 'retoura', nom: 'Match retour', t: 'Bats 5 anciennes erreurs.' }, { id: 'retourb', nom: 'La gomme', t: 'Bats 25 anciennes erreurs.' },
+  { id: 'retourc', nom: 'Plus jamais', t: 'Bats 60 anciennes erreurs.' }, { id: 'ami', nom: 'Entre amis', t: 'Gagne un match amical.' }
 ];
 function peintTrophee(id, ok) {
   const B = new Buf(28, 28), or = ['#ffd23e', '#d08e1c', '#fff3bf'], ar = ['#dfe6ee', '#9aa7b6', '#ffffff'], socle = () => { B.rect(7, 23, 14, 3, '#7a4a24'); B.rect(7, 23, 14, 1, '#b0713a'); };
@@ -378,8 +387,23 @@ function peintTrophee(id, ok) {
     sixcoupes: () => { mini(14, 0, or[0], or[2]); mini(5.4, 3.4, '#b78af0', '#e8d8ff'); mini(22.6, 3.4, '#4fd0c4', '#d6fff8'); mini(8.4, 10, '#6cc067', '#d8ffd0'); mini(19.6, 10, '#2f9ab0', '#c8f4ff'); mini(14, 11.4, '#ff6a6a', '#ffd8d0'); B.rect(1, 22, 26, 2.6, '#7a4a24'); B.rect(1, 22, 26, 1, '#b0713a'); B.rect(3, 24.6, 22, 1.8, '#5b3820'); },
     platinef: () => { D.platine(); B.disc(22, 21, 5.4, ar[1]); B.disc(21.6, 20.6, 4.4, '#a8c4ff'); mot(B, '6', 20.2, 18.2, '#16296e'); }
   });
+  { // la flamme : un anneau de couleur, la flamme, et le nombre de jours
+    const jours = (n, a, b, c, d) => () => { for (let i = 0; i < 24; i++) { const q = i / 24 * 6.283, r = 12 + (i % 2); B.disc(14 + Math.cos(q) * r * .92, 14 + Math.sin(q) * r * .92, 1.6, i % 2 ? a : b); } B.disc(14, 14, 10.6, '#2a1830'); B.poly([[14, 3], [18, 9.6], [21, 13.6], [20, 19], [14, 22.4], [8, 19], [7, 13.6], [10, 10.4], [11, 13], [13, 8.6]], c); B.poly([[14, 9.6], [17, 13.6], [17.6, 18], [14, 21.4], [10.4, 18], [11, 14.4], [12.6, 16]], d); const t = String(n); B.rect(14 - t.length * 2.4 - 1, 19, t.length * 4.8 + 2, 7.6, ENCRE); mot(B, t, 14 - t.length * 2.1 + .4, 20.3, '#fffaea'); };
+    const croixb = (x, y, r, c) => { B.cap(x - r, y - r, x + r, y + r, 1, 1, c); B.cap(x + r, y - r, x - r, y + r, 1, 1, c); }, coche = (x, y, c) => { B.cap(x - 3, y, x - .6, y + 2.6, 1, 1, c); B.cap(x - .6, y + 2.6, x + 3.6, y - 3, 1, 1, c); };
+    Object.assign(D, {
+      flammea: jours(3, '#c98a4c', '#e0a86a', '#ff7a2c', '#ffd23e'), flammeb: jours(7, '#9aa7b6', '#dfe6ee', '#ff6a2c', '#ffd23e'), flammec: jours(14, '#d08e1c', '#ffd23e', '#ff5a2c', '#ffe07a'), flammed: jours(30, '#9c2a20', '#ff7a5c', '#ff5a2c', '#fff0a8'), flammee: jours(60, '#7a3fa0', '#c98af0', '#ff4a5a', '#ffd8a0'), flammef: jours(100, '#ffd23e', '#fff3bf', '#4fb3e8', '#e8fbff'),
+      defia: () => { B.disc(14, 15, 10.5, '#e0412f'); B.disc(14, 15, 8.4, '#fffaea'); B.cap(7, 5.4, 4.4, 8, 2, 2, '#e0412f'); B.cap(21, 5.4, 23.6, 8, 2, 2, '#e0412f'); B.cap(14, 15, 14, 9.6, .8, .8, ENCRE); B.cap(14, 15, 18, 17, .8, .8, ENCRE); B.disc(14, 15, 1.4, '#e0412f'); B.cap(7.4, 23.6, 5.6, 26, 1, 1, '#9c2a20'); B.cap(20.6, 23.6, 22.4, 26, 1, 1, '#9c2a20'); },
+      defib: () => { B.disc(14, 14, 11.6, or[1]); B.disc(14, 14, 10.2, or[0]); B.disc(14, 14, 8.4, '#232c42'); for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283; B.rect(14 + Math.cos(q) * 7 - .5, 14 + Math.sin(q) * 7 - .5, 1, 1, '#fffaea'); } mot(B, '50', 10.4, 11.6, '#ffd23e'); },
+      cinqcinq: () => { for (let i = 0; i < 5; i++) { const q = -Math.PI / 2 + i * 1.2566; dessineBallon(B, 14 + Math.cos(q) * 8.6, 14 + Math.sin(q) * 8.6, 4.2, .4 + i); } B.disc(14, 14, 4.2, '#6cc067'); coche(13.6, 14, '#fffaea'); },
+      dimanche: () => { B.rect(4, 5, 20, 20, '#fffaea'); B.rect(4, 5, 20, 7, '#7a3fa0'); mot(B, 'DIM', 8.6, 6.2, '#fffaea'); B.rect(8, 2.6, 2, 4, ENCRE); B.rect(18, 2.6, 2, 4, ENCRE); dessineBallon(B, 14, 18.4, 5, .5); },
+      retoura: () => { B.disc(14, 14, 10.8, '#2b7fb4'); B.disc(13.6, 13.6, 9.6, '#4fb3e8'); croixb(10, 11, 3, '#e0412f'); coche(17.6, 17.4, '#fffaea'); },
+      retourb: () => { B.poly([[4, 16], [14, 6], [23, 13], [13, 24]], '#f07a9a'); B.poly([[4, 16], [9, 11], [18, 18], [13, 24]], '#fbfbf4'); B.poly([[4, 16], [6, 14], [15, 21.6], [13, 24]], '#d9cca6'); B.rect(14, 24, 11, 1, '#c3ccd6'); croixb(22, 22, 1.6, '#c3ccd6'); },
+      retourc: () => { B.poly([[14, 2], [24, 5], [23, 17], [14, 26], [5, 17], [4, 5]], '#3b8a45'); B.poly([[14, 4], [22, 6.4], [21.2, 16.2], [14, 23.6], [6.8, 16.2], [6, 6.4]], '#6cc067'); B.cap(10, 13.4, 13, 16.6, 1.4, 1.4, '#fffaea'); B.cap(13, 16.6, 18.6, 9.4, 1.4, 1.4, '#fffaea'); },
+      ami: () => { B.cap(3, 18, 11, 13, 2.8, 2.6, '#e0412f'); B.cap(25, 18, 17, 13, 2.8, 2.6, '#2b5fd9'); B.cap(11, 13, 16, 14.6, 2.4, 2.2, '#c98f62'); B.cap(17, 13, 12.6, 15.6, 2.2, 2, '#f3cfac'); dessineBallon(B, 14, 6, 4.2, .5); B.rect(9, 22, 10, 2, or[0]); }
+    });
+  }
   (D[id] || D.platine)(); B.contour(ENCRE);
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

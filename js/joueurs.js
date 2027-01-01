@@ -55,6 +55,8 @@ const borne01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 /* ---------- les accessoires de tête : même repère ; renvoient une couleur ou 0 ---------- */
 const dome = (u, v, x, y, a, b) => { const p = (u - x) / a, q = (v - y) / b, z = 1 - p * p - q * q; return z < 0 ? -1 : p * LX + q * LY + Math.sqrt(z) * LZ; };
 const ACC = {
+  /** un bandeau de braises : orange, avec des langues jaunes */
+  etincelle: (u, v, d, c, c2) => { const m = v + .045 * u * u; return m > -3.35 && m < -2.15 && Math.abs(u) < 4.12 ? ACC.bandeau(u, v, d, m > -2.95 + tri(u * .62 + .2) * .62 ? c2 : c) : ACC.bandeau(u, v, d, c); },
   bandeau: (u, v, d, c) => { const m = v + .045 * u * u; if (m > -3.35 && m < -2.15 && Math.abs(u) < 4.12) return ton(rampe(c), dome(u, v, 0, -1, 4.6, 5) + (Math.abs(m + 2.75) > .48 ? -.12 : .04)); if (d) for (const s of [-1, 1]) if (Math.abs(u - s * (.5 + (v + 2.4) * .22)) < .5 && v > -2.4 && v < 1.6) return rampe(c)[s < 0 ? 2 : 1]; return 0; },
   serre: (u, v, d, c) => { const m = v + .1 * u * u; return m > -4 && m < -3.45 && Math.abs(u) < 4.2 ? rampe(c)[u > 1.6 ? 1 : 2] : 0; },
   casquette: (u, v, d, c, c2) => { const r = rampe(c); if (!d) { const y = v + 2.75 - .1 * u * u, x = Math.abs(u) / 4.55; if (x < 1 && y > 0 && y < 1.95 * Math.sqrt(1 - x * x)) return y < .28 ? r[3] : y < 1.05 ? r[u > 1.8 ? 1 : 2] : r[0]; } const l = dome(u, v, 0, -2.2, 4.4, 4.05); if (l > -1 && v < (d ? -.4 - .02 * u * u : -2.4)) { if (Math.hypot(u, v + 6.15) < .5) return r[3]; if (d && v > -1.9 && Math.abs(u) < 1.7 && Math.hypot(u, v + .4) < 1.5) return v > -.95 ? r[1] : 0; if (!d && v > -4.7 && v < -3.15 && Math.abs(u) < .95 && (u < -.4 || v > -3.65)) return K(c2 || '#fffdf2'); return ton(r, l - (Math.abs(Math.abs(u) - 1.75 - (v + 6) * .2) < .12 ? .3 : 0)); } return 0; },
@@ -166,6 +168,7 @@ function couleurTete(u, v, X, Y, T) {
 function motif(t, a, b, X, Y, k) { // a : gauche-droite, b : du col vers le bas, en unités ; renvoie 1 ou 2 (couleur)
   const f = Math.floor;
   switch (t.m) {
+    case 'flammes': { const h = 15.6 - b, l = 5.2 + 3.4 * tri(a * .31 + .28) + 2.1 * tri(a * .83 + .1); return h < l * .55 ? 9 : h < l ? 2 : 1; }
     case 'raies': return f((a + 21.1) / 2.2) % 2 ? 1 : 2;
     case 'fines': return ((a + 20.5) % 1.9 + 1.9) % 1.9 > .5 ? 1 : 2;
     case 'cerceaux': return f((b + 20) / 2.9) % 2 ? 1 : 2;
@@ -358,7 +361,7 @@ function figure(o) {
       const col = t.col || 'rond'; let r;
       if (!dos) { const v0 = col === 'v' ? b - (2.9 - a * 1.35) : 1 - ((A / 2.25) ** 2 + (Math.max(0, b + .2) / 2) ** 2), dedans = col === 'v' ? v0 < 0 && a < 2.4 : v0 > 0; if (dedans) { D[i] = rp[a < 1.5 || b < .6 ? 1 : 1]; continue; } const bande = col === 'v' ? v0 < .85 && a < 2.9 : ((A / 2.95) ** 2 + (Math.max(0, b + .2) / 2.65) ** 2) < 1; if (bande) r = rc3; }
       else if (b < .95 && a < 2.75) r = rc3;
-      if (!r) { const m = motif(t, A, b, X, Y, k); r = m > 2 ? rampe(GEMMES[m - 3]) : coul12[m]; if (t.flanc && a > w - 1.15) r = rampe(t.flanc); if (b > hem - .62 && t.ourlet) r = rampe(t.ourlet); if (b > hem - .5) l -= .12; }
+      if (!r) { const m = motif(t, A, b, X, Y, k); r = m === 9 && t.c4 ? rampe(t.c4) : m > 2 ? rampe(GEMMES[m - 3]) : coul12[m]; if (t.flanc && a > w - 1.15) r = rampe(t.flanc); if (b > hem - .62 && t.ourlet) r = rampe(t.ourlet); if (b > hem - .5) l -= .12; }
       D[i] = ton(r, l);
     }
     if (o.toge) return;
@@ -445,4 +448,4 @@ const GARDIENS = {
   harriot: { nom: 'Thomas Harriot', s: 1.09, peau: 0, carrure: 1.02, humeur: 'fier', coiffe: { s: 'court', c: '#8a4a24' }, accs: [{ id: 'colrabat', c: '#fbfbf4' }, { id: 'capotain', c: '#2a2a3c', c2: '#7a2f3a' }], barbe: { t: 'bouc', c: '#8a4a24' }, gants: '#e9e0cc', gants2: '#f2c14e', tenue: { c1: '#25305c', c2: '#d9deff', m: 'lune', short: '#3a2438', bas: '#d9d2c4', bas2: '#d9d2c4', pieds: '#3a2a2c', long: 1, manche: '#25305c', c3: '#d9deff', ecusson: false, sponsor: false } },
   archimede: { nom: 'Archimède', s: 1.07, peau: 2, carrure: 1.03, coiffe: { s: 'boucles', c: '#b4aea2' }, barbe: { t: 'pleine', c: '#cbc5b6' }, barbeLongue: 1, gants: '#1f9a9a', gants2: '#e0a43a', toge: 1, tenue: { c1: '#eef4f2', c2: '#1f9a9a', short: '#eef4f2', bas: '#c98f62', pieds: '#6b4423' } }
 };
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

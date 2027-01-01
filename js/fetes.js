@@ -124,7 +124,7 @@ function peintMaillot(t, nom, num, s = 1, o = {}) {
     const a = (X + .5 - cx) / k, b = (Y + .5 - y0) / k, A = Math.abs(a), haut = A < 2.6 ? .1 : (A - 2.6) * .3; let c = 0;
     const corps = b > haut && b < 19.4 + .3 * Math.sin(a * .8) && A < 8.2 + (b > 17 ? .2 : 0) - .5 * cloche(b - 12, 4);
     const mx = A - 7.6, manche = !corps && mx > -.6 && mx < 6.6 && b > .6 + mx * .62 && b < 8.8 + mx * .36 - Math.max(0, mx - 5.6) * 2;
-    if (corps) { if (b < 1.5 && A < 3) c = ton(r3, .5 - a * .06); else { const m = motif(t, a, b, X, Y, k), l = .62 - a * .055 - .3 * cloche(Math.abs(a) - 5.4 - b * .06, .5) * (b > 6 ? 1 : 0) - (b > 18.6 ? .2 : 0); c = ton(m > 2 ? rampe(GEMMES[m - 3]) : m === 2 ? r2 : r1, l); } }
+    if (corps) { if (b < 1.5 && A < 3) c = ton(r3, .5 - a * .06); else { const m = motif(t, a, b, X, Y, k), l = .62 - a * .055 - .3 * cloche(Math.abs(a) - 5.4 - b * .06, .5) * (b > 6 ? 1 : 0) - (b > 18.6 ? .2 : 0); c = ton(m === 9 && t.c4 ? rampe(t.c4) : m > 2 ? rampe(GEMMES[m - 3]) : m === 2 ? r2 : r1, l); } }
     else if (manche) c = ton(mx > 5.1 ? r3 : man, .66 - a * .045 - (b > 7.4 + mx * .36 ? .25 : 0));
     if (c) B.d[Y * B.W + X] = c;
   }
@@ -171,6 +171,7 @@ const OBJETS_F = {
    av / ap accessoires derrière / devant [nom, x, y, options], amis [{ i, p, dx... }], mots [texte, x, y, couleur, taille] */
 const fete_ = (d, f, z = {}) => Object.assign(f, { d }, z);
 const FETES = {
+  brasier: fete_(2.2, q => ({ p: q < .3 ? 'danse3' : pasDe(q, .2, ['joie2', 'muscles']), dy: q < .3 ? 1 : -Math.abs(Math.sin(q * 7)) * 1.6, hum: 'crie', feu: borne01((q - .3) * 3) }), { sons: [[.3, 'boum']] }),
   saut: fete_(1.7, q => ({ p: pasDe(q, .16, ['joie', 'joie2']), dy: -Math.abs(Math.sin(q * 9)) * 5.4 })),
   glissade: fete_(1.7, q => ({ p: q < .22 ? 'joie2' : 'glisse', dx: 24 * sortie(borne01((q - .22) / 1)) - 6, herbe: q > .22 && q < .9 }), { boucle: 2 }),
   avion: fete_(1.7, q => ({ p: pasDe(q, .17, ['avion1', 'avion2']), dx: Math.sin(q * 3.1) * 13, dy: -Math.abs(Math.sin(q * 18.5)) * 1.2, tour: Math.cos(q * 3.1) * .7 })),
@@ -305,6 +306,7 @@ function dessineFete(r, q, o) {
   const a_ = z => !!z.ang || z.p === 'etoile';
   const prop = (n, z = {}) => o.prop(n + s + (z.v || 0) + (z.c || ''), () => { const [b, ox, oy] = OBJETS_F[n](s, z); return { c: b.toile(), ox, oy }; });
   const pose = (n, x, y, z) => { const p = prop(n, { c1: j.tenue.c1, c2: j.tenue.c2, t: j.tenue, nom: j.nom, num: j.num, j, c: n === 'drapeau' || n === 'masqueheros' ? vif : n === 'col' ? j.tenue.c3 || c1 : undefined, v: n === 'drapeau' ? Math.floor(q * 7) % 3 : 0, ...z }); colle(p.c, X + x * s - p.ox, Y + y * s - p.oy); };
+  if (r.feu) jetsFlammes(g, [[o.x - 20 * s, o.y + 1], [o.x + 20 * s, o.y + 1]], 40 * s * r.feu, q);
   if (r.aura) { const R = 26 * s * F, G = g.createRadialGradient(X * F, (Y - 20 * s) * F, 2, X * F, (Y - 20 * s) * F, R); G.addColorStop(0, `rgba(255,240,170,${.55 * r.aura})`); G.addColorStop(1, 'rgba(255,240,170,0)'); g.fillStyle = G; g.fillRect(X * F - R, (Y - 20 * s) * F - R, R * 2, R * 2); }
   if (r.vent) { g.fillStyle = '#ffffff'; g.globalAlpha = .6; for (let i = 0; i < 9; i++) { const a = (q * 5 + i * .37) % 1; g.fillRect(Math.round((X - (14 + a * 46) * s) * F), Math.round((o.y - (4 + (i * 17) % 44) * s) * F), Math.round((6 + (i % 3) * 3) * s * F), 2); } g.globalAlpha = 1; }
   const amis = r.amis || []; const ami = z => { const A = (o.amis || [])[z.i % Math.max(1, (o.amis || []).length)] || { peau: 3, coiffe: { s: 'court', c: '#23191a' }, num: 9 }, x = o.x + (z.dx || 0) * s, y = o.y + (z.dy || 0) * s, f = perso(z, { ...A, tenue: { ...j.tenue, toge: 0 } }, 'ami' + z.i); ombre(x, o.y, 11); colle(f.c, x - f.ox, y - f.oy); };
@@ -335,4 +337,4 @@ function dessineFete(r, q, o) {
   for (const [t, x, y, c, e, mil] of r.mots || []) { const m = motGros(t, c, e); let px = X + x * s - m.lw / 2; if (o.W) px = Math.max(1, Math.min(o.W - m.lw - 1, px)); colle(m, px, Math.max(1, Y + y * s - (mil ? m.lh / 2 : m.lh))); }
   if (r.flash) { g.globalAlpha = r.flash; g.fillStyle = '#ffffff'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalAlpha = 1; }
 }
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

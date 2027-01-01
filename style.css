@@ -3,10 +3,10 @@
 @font-face{font-family:"Jersey 10";src:url(fonts/jersey10-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-202E,U+2030-206F,U+20AC,U+2122,U+2212;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
-@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=7) format("woff2");font-display:block}
+@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=8) format("woff2");font-display:block}
 
 :root{
-  --version:7;
+  --version:8;
   --p:2px;
   --encre:#1a2233;      /* contour de tout */
   --craie:#fffaea;      /* blanc du terrain */
@@ -704,3 +704,45 @@ button.zo:active,button.po:active i{transform:translateY(var(--p))}
 .saisonch i{font:30px/1 var(--gros);font-style:normal;color:#b8371f;min-width:44px;text-align:right}
 @media (max-height:720px){.e-saison .verdict{padding-top:calc(12px + env(safe-area-inset-top,0px))}.e-saison .verdict h1.long{font-size:min(44px,11.3vw);white-space:nowrap}.e-saison h1 br{display:none}}
 @media (max-height:640px){.saisonch{padding:7px 9px}.saisonch li{font-size:16.5px;gap:6px}.saisonch i{font-size:25px;min-width:36px}.saisonch ul{gap:3px 8px}}
+
+/* ---------- version 8 : la bande du jour, la flamme, Tonton Gégé ---------- */
+.jour{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;margin:auto 8px 6px;position:relative;flex:none}.jour+.nav,.decra+.jour{margin-top:0}
+.jour button{min-height:54px;--f:#3a4661;--c1:rgb(255 255 255/.16);--c2:rgb(26 34 51/.4);color:var(--craie)}
+.jour .fl{display:flex;align-items:center;gap:5px;padding:0 12px 2px 9px;--f:#3c4354}.jour .fl b{font:34px/1 var(--gros);min-width:.5em;text-align:center;color:#cfd6df}.jour .fl.on{--f:#4a1f2a}.jour .fl.on b{color:var(--jaune)}
+.jour .def{display:flex;align-items:center;gap:8px;padding:3px 12px 6px;text-align:left}.jour .def span{flex:1;display:grid;gap:1px}.jour .def b{font:26px/1 var(--gros);white-space:nowrap;overflow:hidden;text-overflow:clip}.jour .def small{font:18.5px/1 var(--txt);opacity:.85;white-space:nowrap}.jour .def em{font:24px/1 var(--gros);font-style:normal}
+.jour .def.va{--f:var(--jaune);color:var(--encre);--c1:rgb(255 255 255/.5);--c2:rgb(120 70 0/.3)}
+.jour .gg{padding:3px 8px 0;display:grid;place-items:end center;--f:#7a2f45;overflow:hidden}
+.semaine{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}.semaine>div{display:grid;justify-items:center;gap:3px;font:19px/1 var(--gros);color:#5b6475}.semaine>div.feu{color:var(--encre)}.semaine>div.ici{color:#b3261e}.semaine>div.futur:not(.ici) canvas,.semaine>div.rien canvas{opacity:.45}.semaine>div.ici:not(.feu) canvas{filter:none}
+.fiche.defi .regle{text-align:center;margin-top:9px;text-wrap:balance}.fiche.defi .but{text-align:center}.fiche.defi .but b{color:#b3261e}
+.fiche .retourq,.fiche .conseil{display:flex;align-items:center;gap:10px;--f:#fde6c4;padding:8px 12px 9px;font-size:20.5px;line-height:1.12;margin-bottom:9px}.fiche .retourq .ic,.fiche .conseil .ic{flex:none}.fiche .conseil{margin:9px 0 2px}.fiche .conseil b{color:#7a2f45}
+.occ .chrono{min-width:3.1em}.occ .chrono.tard{color:#ff9a8a}
+
+/* Gégé montre quelque chose */
+.pardessus.visite{background:none;display:block;overflow:hidden}.pardessus.visite.plein{background:rgb(16 22 43/.78);display:flex;flex-direction:column;justify-content:flex-end;padding:0 8px calc(10px + env(safe-area-inset-bottom,0px))}
+.visite .rond{position:absolute!important;box-shadow:0 0 0 200vmax rgb(16 22 43/.74),0 0 0 calc(var(--p)*2) var(--jaune)}
+.visite .dit{display:grid;gap:8px}.visite .dit.enbas,.visite .dit.enhaut{position:absolute;left:8px;right:8px}.visite .dit canvas.gg{justify-self:center;margin-bottom:calc(var(--p)*-4 - 8px)}
+.visite .dit>.pan:not(.btn){--f:var(--craie);padding:12px 15px 14px;display:flex;gap:12px;align-items:center;font-size:21.5px;line-height:1.16}.visite .dit>.pan:not(.btn) b{font:27px/1 var(--gros);color:#7a2f45;display:block;margin-bottom:5px}.visite .dit>.pan .tg{flex:none;align-self:flex-start}
+.visite .rang{display:flex;gap:8px}.visite .rang .btn{flex:1}.visite .rang .btn.petit{flex:0 1 auto;padding-inline:18px;font-size:22px}
+.visite .quatre{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pardessus.gegep .defile{padding-top:8px}
+.bloc.q{padding:0;gap:0}.bloc.q button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;padding:4px 14px 6px;font:27px/1 var(--gros);text-align:left}.bloc.q em::before{content:"+";font-style:normal}.bloc.q em{font-style:normal}.bloc.q.on em::before{content:"−"}.bloc.q p{display:none;padding:0 14px 14px}.bloc.q.on p{display:block}
+.decra.objp{width:calc(100% - 0px);margin:0 0 8px}.decra.objp b{font-size:24px}.decra.objp em{font-size:21px}.decra .bar{display:block;height:calc(var(--p)*5);background:var(--encre);padding:var(--p);margin-top:5px}.decra .bar u{display:block;height:100%;background:var(--jaune)}
+.defile>.decra{width:100%;margin:0 0 9px}
+
+/* la page de la flamme */
+.grosse .qt{display:flex;align-items:center;justify-content:center;gap:18px}.grosse .qt b{display:block;font:84px/.8 var(--gros)}.grosse .qt div{display:grid;gap:5px}.grosse .qt span{font:25px/1 var(--gros)}.grosse .qt small{font:19px/1 var(--txt);opacity:.75}
+.rems{grid-template-columns:auto 1fr!important;align-items:center}.rems .rr{display:flex;gap:5px}.rems i{font-style:normal;opacity:.28;filter:grayscale(1)}.rems i.on{opacity:1;filter:none}
+.paliers{list-style:none;padding:0;display:grid;gap:7px}.paliers li{display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:9px;opacity:.62}.paliers li.ok,.paliers li.ici{opacity:1}.paliers em{font:24px/1 var(--gros);font-style:normal;text-align:center;background:#cfc6ad;padding:5px 0 7px}.paliers .ok em{background:#6cc067}.paliers .ici em{background:var(--jaune)}.paliers span{line-height:1.05}.paliers span i{display:block;height:calc(var(--p)*5);background:var(--encre);padding:var(--p);margin-top:5px}.paliers span u{display:block;height:100%;background:#f0712d}.paliers b{font:22px/1 var(--gros)}
+.puc{list-style:none;padding:0;display:grid;gap:7px}.puc li{padding-left:18px;position:relative}.puc li::before{content:"";position:absolute;left:2px;top:.45em;width:calc(var(--p)*4);height:calc(var(--p)*4);background:#f0712d}
+.errs{list-style:none;padding:0;display:grid;gap:8px}.errs li{display:flex;align-items:center;gap:9px}.errs li>span{flex:1;line-height:1.05}.errs small{display:block;font:18px/1.1 var(--txt);opacity:.7}.errs em{font:21px/1 var(--gros);font-style:normal;white-space:nowrap}.pts{display:flex;gap:3px}.pts u{width:calc(var(--p)*5);height:calc(var(--p)*5);background:#cfc6ad}.pts u.ok{background:#3f9d4c}
+/* la flamme s'allume */
+.brule{flex:1;display:grid;place-content:center;justify-items:center;gap:12px;color:var(--craie)}.brule .nj{display:grid;justify-items:center}.brule .nj b{font:120px/.78 var(--gros);color:var(--jaune)}.brule .nj b.monte{animation:saute .3s steps(6)}.brule .nj span{font:32px/1 var(--gros);margin-top:8px}
+.e-flamme .bas.fixe{display:grid;gap:8px}.e-flamme .sem{--f:var(--craie);padding:9px 8px 9px}.e-flamme p.gain{--f:#fde6c4;display:flex;align-items:center;gap:12px;padding:10px 14px 12px;font-size:20.5px;line-height:1.1}.e-flamme p.gain b{display:block;font:26px/1 var(--gros);margin-bottom:3px}.e-flamme p.gain .ic{flex:none}.e-flamme .bas .mot{text-align:center}
+.carte-s{display:grid;place-content:center;justify-items:center}.carte-s canvas{height:auto;width:auto;max-width:100%;max-height:calc(100dvh - 190px);min-height:0}
+.e-erreurs .petit{opacity:.7;font-size:19px}
+@media (max-height:620px){.jour button{min-height:46px}.jour .fl b{font-size:29px}.visite .dit>.pan:not(.btn){font-size:20px;padding:10px 13px 12px}.brule .nj b{font-size:92px}}
+@media (max-width:350px){.jour .def b{font-size:23px}.jour .def small{font-size:17px}.jour .fl{padding:0 8px 2px 6px}}
+.entree{position:absolute;left:0;top:0;z-index:8!important;pointer-events:none}
+.jour .def small i{font-style:normal}
+@media (max-width:350px){.jour .def small i{display:none}.jour .def{padding-inline:9px;gap:4px}.jour .fl b{font-size:27px}}
+@media (max-width:350px){.haut.chap h1{font-size:22px}}

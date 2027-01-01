@@ -2160,10 +2160,10 @@ const SOUS_TITRES = {
     [510.5, 515.46, "C'est faux ! Quand le bas vaut zéro, le quotient n'existe pas."],
     [515.46, 520.35, "C'est le haut qui doit valoir zéro. Zéro sur 5, ça fait zéro."],
     [520.35, 522.92, "5 sur zéro, c'est impossible."],
-    [523.77, 529.38, "Bravo : tu as fini le chapitre des inéquations. Tu peux faire le test 1.6."],
-    [529.38, 535.3, "Prochain épisode, un peu de logique. Tu cherches un joueur gaucher, et rapide."],
-    [535.3, 538.18, "Ou bien, un joueur gaucher, ou rapide."],
-    [538.18, 542.98, "Quelle recherche te donne le plus de joueurs ? À très vite !"]
+    [523.77, 529.11, "Bravo : tu as fini le chapitre des inéquations, et toute la saison 1 !"],
+    [529.11, 533.54, "Tu peux faire le test 1.6. Prochain épisode, la géométrie."],
+    [533.54, 541.25, "Mbappé, Dembélé et Olise partent de trois endroits différents, et ils font exactement la même course."],
+    [541.25, 544.41, "Comment c'est possible ? À très vite !"]
   ]
 };
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

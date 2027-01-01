@@ -37,7 +37,9 @@ const STADES = [
   { nom: 'Le village, sous les aurores', base: 16, polaire: 1, meteo: 'aurore', pelouse: ['#3d7a63', '#366e59'], craie: '#eafff6', gardien: 'bastos', habit: { accs: [{ id: 'bonnet', c: '#e8f4f4', c2: '#c23a2c' }], tenue: { c1: '#234a6a', c2: '#eef6f8', m: 'flocons', short: '#1a2c48', bas: '#234a6a', bas2: '#eef6f8', pieds: '#ffb43c', long: 1, manche: '#234a6a', ecusson: false } } },
   { nom: 'Le grand stade, jour de parade', base: 3, parade: 1, meteo: 'confettis', pelouse: ['#58ab56', '#4d9f4c'], craie: '#fffdf2', gardien: 'igor', habit: { tenue: { c1: '#fbfbf4', c2: '#e0412f', m: 'bande', short: '#2b5fd9', bas: '#fbfbf4', bas2: '#2b5fd9', pieds: '#2b5fd9', long: 1, manche: '#2b5fd9', c3: '#2b5fd9', num: '#2b5fd9', ecusson: '#ffd23e', sponsor: false } } },
   { nom: 'Le chaudron, vert et rouge', base: 4, signes: 1, meteo: 'fumees', pelouse: ['#35804a', '#2d7441'], craie: '#f4fbee', gardien: 'mur', habit: { tenue: { c1: '#2f8a4a', c2: '#c8302c', m: 'moitie', short: '#20242e', bas: '#2f8a4a', bas2: '#c8302c', pieds: '#fbfbf4', long: 1, manche: '#20242e', c3: '#fbfbf4', num: '#fbfbf4', ecusson: false, sponsor: false } } },
-  { nom: 'Londres', heure: 'nuit de pleine lune', base: 17, pelouse: ['#4c8258', '#43764e'], craie: '#f6f2dc', gardien: 'harriot' }
+  { nom: 'Londres', heure: 'nuit de pleine lune', base: 17, pelouse: ['#4c8258', '#43764e'], craie: '#f6f2dc', gardien: 'harriot' },
+  // le stade secret, après cent jours de flamme
+  { nom: 'La Fournaise', base: 4, fumee: 1, fournaise: 1, meteo: 'braises', pelouse: ['#4a2230', '#411d2a'], craie: '#ffc04a', gardien: 'mur', motte: '#7a3040', habit: { accs: [{ id: 'etincelle', c: '#ff6a2c', c2: '#ffd23e' }], tenue: { c1: '#2a1016', c2: '#ff6a2c', c4: '#ffd23e', m: 'flammes', short: '#1c0a10', bas: '#2a1016', bas2: '#ff6a2c', pieds: '#ffd23e', long: 1, manche: '#2a1016', ecusson: false, sponsor: false, num: '#ffd23e' } } }
 ];
 /** le gardien du jour : le même homme, habillé pour la météo */
 const gardienDe = niv => ({ ...GARDIENS[STADES[niv].gardien], ...(STADES[niv].habit || {}) });
@@ -164,7 +166,7 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
     B.avant = b => {
       b.rect(0, yb - ht - 6, W, 8, '#1a2040'); b.rect(0, yb - ht - 7, W, 1, '#5a6bb0'); b.rect(0, yb - ht + 2, W, 1, '#0a0e22');
       // bâche
-      const bw = Math.min(150, W - 30), bx = (W - bw) >> 1; if (!S.signes) { b.rect(bx, yb - ht + 25, bw, 11, '#f4efe0'); b.rect(bx, yb - ht + 35, bw, 1, '#b9b39f'); const m = S.fumee ? 'ICI ON NE LACHE RIEN' : S.tifo ? 'CE SOIR ON ECRIT L HISTOIRE' : S.concert ? 'CE SOIR LE STADE CHANTE' : S.lumieres ? 'DIX MILLE ETOILES' : 'PERSONNE NE PASSE LE MUR', w = largeurMot(m); mot(b, m, (W - w) >> 1, yb - ht + 28, '#d8352f'); }
+      const bw = Math.min(150, W - 30), bx = (W - bw) >> 1; if (!S.signes) { b.rect(bx, yb - ht + 25, bw, 11, '#f4efe0'); b.rect(bx, yb - ht + 35, bw, 1, '#b9b39f'); const m = S.fournaise ? 'CENT JOURS SANS LACHER' : S.fumee ? 'ICI ON NE LACHE RIEN' : S.tifo ? 'CE SOIR ON ECRIT L HISTOIRE' : S.concert ? 'CE SOIR LE STADE CHANTE' : S.lumieres ? 'DIX MILLE ETOILES' : 'PERSONNE NE PASSE LE MUR', w = largeurMot(m); mot(b, m, (W - w) >> 1, yb - ht + 28, '#d8352f'); }
       for (const x of [W * .16, W * .84 - 30]) { b.halo(x + 14, yb - ht - 26, 36, '#c9d4ff', 1, 1); projecteur(b, x | 0, yb - ht - 33, 6, 1); b.rect((x + 13) | 0, yb - ht - 18, 3, 12, '#1a2040'); }
       if (S.tifo) for (const [x, y, k, c] of [[.1, 60, 30, '#3f9fe8'], [.9, 58, 30, '#3f9fe8'], [.5, 100, 26, '#7ff0e0']]) b.halo(W * x, yb - y, k * 1.4, c, .55, 1);
       if (S.concert) { for (const [x, y, k, c] of [[.12, 70, 34, '#c86af0'], [.88, 66, 34, '#3fd0e8'], [.5, 96, 30, '#ff5aa8'], [.32, 48, 24, '#3fd0e8'], [.7, 46, 24, '#c86af0']]) b.halo(W * x, yb - y, k * 1.5, c, .6, 1); const q = graine(21); for (let i = 0; i < W * .55; i++) { const x = q() * W, y = yb - 100 + q() * 94; b.rect(x, y, 1, 1, q() < .7 ? '#ffffff' : '#ffe9a8'); } }
@@ -424,4 +426,4 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
   const image = (idx, exc) => { const b = B.copie(); if (tr.length) { poseTribunes(b, idx, exc); { const e = b.e, i0 = yb * e * b.W; b.d.set(B.d.subarray(i0, Math.min(b.H, (yb + 8) * e) * b.W), i0); } } if (B.avant) B.avant(b); pubs(b); return b; };
   return { niv, W, H, yg, yb, image, S };
 }
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

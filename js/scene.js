@@ -11,6 +11,7 @@ function taillePixel(cssW, cible = 192) { const dpr = window.devicePixelRatio ||
 const OR_ = (1 + Math.sqrt(5)) / 2, NORM = Math.hypot(1, OR_), ICO = []; for (const a of [-1, 1]) for (const b of [-OR_, OR_]) ICO.push([0, a / NORM, b / NORM], [a / NORM, b / NORM, 0], [b / NORM, 0, a / NORM]);
 /** motifs : reçoivent un point de la sphère, renvoient le numéro de la couleur */
 const PEAU_BALLON = {
+  braise: (x, y, z) => { const a = Math.sin(x * 4.2 + Math.sin(z * 3.6) * 1.3) + Math.sin(y * 4.6 + Math.sin(x * 3.1) * 1.4) + Math.sin(z * 4.4 + y * 2.3); return Math.abs(a) < .2 ? 2 : Math.abs(a) < .52 ? 1 : 0; },
   pentagones: (x, y, z) => { let m = -1, n = -1; for (const p of ICO) { const d = x * p[0] + y * p[1] + z * p[2]; if (d > m) { n = m; m = d; } else if (d > n) n = d; } return m > .93 ? 1 : m - n < .035 && m < .9 ? 2 : 0; },
   etoiles: (x, y, z) => { let m = -1; for (const p of ICO) m = Math.max(m, x * p[0] + y * p[1] + z * p[2]); return m > .955 ? 1 : 0; },
   bandes: (x, y, z) => Math.abs(y) < .16 || Math.abs(x * .5 + z * .87) < .13 || Math.abs(x * .5 - z * .87) < .13 ? 1 : 0,
@@ -39,6 +40,10 @@ function dessineBallon(B, x, y, r, a, col = ['#fffdf5', '#2a3040']) {
   }
 }
 
+/** des jets de flammes en carrés : P : [[x, y du pied], …], h : hauteur, t : secondes */
+function jetsFlammes(g, P, h, t, k = 1) {
+  const F = FIN, C = ['#c8302c', '#ff7a2c', '#ffc04a', '#fff3b0']; P.forEach(([x, y], n) => { const N = h > 60 ? 120 : 46; for (let i = 0; i < N; i++) { const u = (t * 1.9 + i * .618 + n * .37) % 1, b = graineCase(i, n + 3) - .5, e = 1 - u, l = h * .2 * Math.sin(Math.PI * Math.min(1, u * 1.25 + .12)), s = Math.max(2, Math.round((Math.min(h * .13, 7) * e + .6) * F)); g.globalAlpha = Math.min(1, e * 2.4) * k; g.fillStyle = C[u < .22 ? 3 : u < .45 ? 2 : u < .72 ? 1 : 0]; g.fillRect(Math.round((x + b * l * 2 + Math.sin(t * 7 + i) * u * 1.4) * F - s / 2), Math.round((y - u * h * (.72 + .5 * graineCase(i, 9))) * F - s / 2), s, s); } }); g.globalAlpha = 1;
+}
 /** ce que figure() attend pour dessiner le joueur */
 const optsJoueur = J => ({ tenue: J.tenue, peau: J.peau, coiffe: J.coiffe, num: J.num, nom: J.nom, barbe: J.barbe, accs: J.accs, brassard: J.brassard, bracelet: J.bracelet, toge: J.tenue.toge });
 
@@ -228,6 +233,12 @@ class Scene {
     if (u < .3) { g.globalAlpha = a; let x = x0, y = 0, i = 0; const P = [[x, y]]; while (y < y1 && i < 14) { y += 6 + graineCase(n, i + 20) * 12; x += (graineCase(n, i + 50) - .5) * 20; P.push([x, y]); i++; } for (const [w, c] of [[4, 'rgba(160,190,255,.45)'], [2, '#ffffff']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach(([p, q], k) => (k ? g.lineTo : g.moveTo).call(g, Math.round(p * F), Math.round(q * F))); g.stroke(); } if (!this.tonne || this.tonne !== n) { this.tonne = n; if (typeof Son !== 'undefined') setTimeout(() => Son.joue('boum', .28), 420); } }
     g.globalAlpha = 1;
   }
+  /** des braises qui montent de la pelouse, et deux jets de flammes derrière le but */
+  braises(t, dt) {
+    const g = this.g, F = FIN, W = this.W * F, H = this.H * F; if (!this.meteo) this.meteo = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .5 + Math.random(), p: Math.random() * 6 })); if (window.__calme) dt = 0;
+    jetsFlammes(g, [[this.but.x0 - 24, this.yg - 7], [this.but.x1 + 24, this.yg - 7]], 34, window.__calme ? 1 : t);
+    for (const p of this.meteo) { p.y -= p.v * 46 * dt; p.x += Math.sin(t * 1.7 + p.p) * 16 * dt; if (p.y < -6) { p.y = H + 4; p.x = Math.random() * W; } g.globalAlpha = .35 + .55 * Math.abs(Math.sin(t * 2.3 + p.p)); g.fillStyle = p.v > 1.1 ? '#ffe07a' : p.v > .8 ? '#ff9a3c' : '#e0512f'; const s = p.v > 1 ? 3 : 2; g.fillRect(p.x | 0, p.y | 0, s, s); } g.globalAlpha = 1;
+  }
   /** un feu d'artifice derrière la tribune : trois fusées qui se relaient, toujours les mêmes pour un même instant */
   artifices(t) {
     if (window.__calme) return; const g = this.g, F = FIN, W = this.W, bas = this.yb - 106, haut = 16; if (bas < haut + 26) return;
@@ -277,7 +288,7 @@ class Scene {
   }
   /** la pluie, la neige : quelques traits qui tombent devant tout le reste */
   dessineMeteo(t, dt) {
-    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t); if (m === 'aurore') return this.aurores(t); if (m === 'confettis') return this.confettisDuCiel(t, dt); if (m === 'fumees') return this.fumees(t);
+    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t); if (m === 'aurore') return this.aurores(t); if (m === 'confettis') return this.confettisDuCiel(t, dt); if (m === 'fumees') return this.fumees(t); if (m === 'braises') return this.braises(t, dt);
     const g = this.g, W = this.W * FIN, H = this.H * FIN, neige = m === 'neige'; if (m === 'orage') this.eclair(t); if (!this.meteo) this.meteo = Array.from({ length: neige ? 90 : 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6 }));
     if (window.__calme) dt = 0; g.fillStyle = neige ? '#ffffff' : '#cfe4f2'; for (const p of this.meteo) { if (neige) { p.y += p.v * 62 * dt; p.x += (Math.sin(t * 1.3 + p.p) * 20 + 6) * dt; g.globalAlpha = .55 + p.v * .35; const s = p.v > .95 ? 3 : 2; g.fillRect(p.x | 0, p.y | 0, s, s); } else { p.y += p.v * 860 * dt; p.x -= p.v * 130 * dt; g.globalAlpha = .2 + p.v * .22; const L = Math.round(p.v * 15); for (let i = 0; i < 3; i++) g.fillRect(Math.round(p.x) - i, Math.round(p.y) + i * L / 3 | 0, 1, Math.ceil(L / 3)); } if (p.y > H) { p.y = -10; p.x = Math.random() * W * 1.15; } if (p.x < -4) p.x += W + 8; if (p.x > W + 60) p.x -= W + 60; } g.globalAlpha = 1;
   }
@@ -306,4 +317,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(7);
+(window.LV = window.LV || []).push(8);

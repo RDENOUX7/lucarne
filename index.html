@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Lucarne</title>
-<meta name="claude:search" content="Jeu de révision de maths pour la classe de seconde, en pixels : chaque question est une action de match, un but, une passe, un arrêt ou un tacle. Chapitre 1, arithmétique : multiples et diviseurs, nombres pairs et impairs, fractions irréductibles. Chapitre 2, nombres réels et intervalles : familles de nombres, raisonnement par l’absurde, intervalles, valeur absolue, arrondis. Chapitre 3, puissances et racines. Chapitre 4, calcul littéral : développer, factoriser, identités remarquables, isoler une lettre. Chapitre 5, équations. Chapitre 6, inéquations et tableaux de signes. Vidéos, matchs de plus en plus durs, copies corrigées par un coach, trophées.">
+<meta name="claude:search" content="Jeu de révision de maths pour la classe de seconde, en pixels : chaque question est une action de match, un but, une passe, un arrêt ou un tacle. Chapitre 1, arithmétique : multiples et diviseurs, nombres pairs et impairs, fractions irréductibles. Chapitre 2, nombres réels et intervalles : familles de nombres, raisonnement par l’absurde, intervalles, valeur absolue, arrondis. Chapitre 3, puissances et racines. Chapitre 4, calcul littéral : développer, factoriser, identités remarquables, isoler une lettre. Chapitre 5, équations. Chapitre 6, inéquations et tableaux de signes. Vidéos, matchs de plus en plus durs, défi du jour, flamme, copies corrigées par un coach, trophées.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Le jeu de révision de maths de seconde où chaque question est une action de match.">
 <meta name="theme-color" content="#1a2233">
@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/icone-32.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <canvas id="dehors" aria-hidden="true"></canvas>
@@ -27,37 +27,40 @@
 </main>
 <noscript>Lucarne a besoin de JavaScript pour fonctionner.</noscript>
 <script>
-window.INDEX_V=7;
+window.INDEX_V=8;
 // si un fichier n’arrive pas (connexion coupée pendant une mise à jour), on le dit et on propose de recommencer
 window.souci=function(){if(document.body.classList.contains("pret"))return;document.getElementById("attente").innerHTML="<p>Le jeu n’a pas fini de se charger. Vérifie ta connexion, puis touche l’écran.</p>";document.getElementById("attente").onclick=function(){location.reload()}};
 setTimeout(window.souci,15000);
 </script>
-<script src="js/pixel.js?v=7" onerror="souci()"></script>
-<script src="js/joueurs.js?v=7" onerror="souci()"></script>
-<script src="js/stades.js?v=7" onerror="souci()"></script>
-<script src="js/fetes.js?v=7" onerror="souci()"></script>
-<script src="js/scene.js?v=7" onerror="souci()"></script>
-<script src="js/actions.js?v=7" onerror="souci()"></script>
-<script src="js/terrain.js?v=7" onerror="souci()"></script>
-<script src="js/decor.js?v=7" onerror="souci()"></script>
-<script src="js/questions.js?v=7" onerror="souci()"></script>
-<script src="js/saison1.js?v=7" onerror="souci()"></script>
-<script src="js/chapitre2.js?v=7" onerror="souci()"></script>
-<script src="js/chapitre3.js?v=7" onerror="souci()"></script>
-<script src="js/chapitre4.js?v=7" onerror="souci()"></script>
-<script src="js/chapitre5.js?v=7" onerror="souci()"></script>
-<script src="js/chapitre6.js?v=7" onerror="souci()"></script>
-<script src="js/sous-titres.js?v=7" onerror="souci()"></script>
-<script src="js/droite.js?v=7" onerror="souci()"></script>
-<script src="js/dessins.js?v=7" onerror="souci()"></script>
-<script src="js/equipes.js?v=7" onerror="souci()"></script>
-<script src="js/objets.js?v=7" onerror="souci()"></script>
-<script src="js/etat.js?v=7" onerror="souci()"></script>
-<script src="js/sons.js?v=7" onerror="souci()"></script>
-<script src="js/jeu.js?v=7" onerror="souci()"></script>
-<script src="js/match.js?v=7" onerror="souci()"></script>
-<script src="js/finale.js?v=7" onerror="souci()"></script>
-<script src="js/coach.js?v=7" onerror="souci()"></script>
-<script src="js/depart.js?v=7" onerror="souci()"></script>
+<script src="js/pixel.js?v=8" onerror="souci()"></script>
+<script src="js/joueurs.js?v=8" onerror="souci()"></script>
+<script src="js/stades.js?v=8" onerror="souci()"></script>
+<script src="js/fetes.js?v=8" onerror="souci()"></script>
+<script src="js/scene.js?v=8" onerror="souci()"></script>
+<script src="js/actions.js?v=8" onerror="souci()"></script>
+<script src="js/terrain.js?v=8" onerror="souci()"></script>
+<script src="js/decor.js?v=8" onerror="souci()"></script>
+<script src="js/questions.js?v=8" onerror="souci()"></script>
+<script src="js/saison1.js?v=8" onerror="souci()"></script>
+<script src="js/chapitre2.js?v=8" onerror="souci()"></script>
+<script src="js/chapitre3.js?v=8" onerror="souci()"></script>
+<script src="js/chapitre4.js?v=8" onerror="souci()"></script>
+<script src="js/chapitre5.js?v=8" onerror="souci()"></script>
+<script src="js/chapitre6.js?v=8" onerror="souci()"></script>
+<script src="js/sous-titres.js?v=8" onerror="souci()"></script>
+<script src="js/bonus.js?v=8" onerror="souci()"></script>
+<script src="js/droite.js?v=8" onerror="souci()"></script>
+<script src="js/dessins.js?v=8" onerror="souci()"></script>
+<script src="js/equipes.js?v=8" onerror="souci()"></script>
+<script src="js/objets.js?v=8" onerror="souci()"></script>
+<script src="js/etat.js?v=8" onerror="souci()"></script>
+<script src="js/jour.js?v=8" onerror="souci()"></script>
+<script src="js/sons.js?v=8" onerror="souci()"></script>
+<script src="js/jeu.js?v=8" onerror="souci()"></script>
+<script src="js/match.js?v=8" onerror="souci()"></script>
+<script src="js/finale.js?v=8" onerror="souci()"></script>
+<script src="js/coach.js?v=8" onerror="souci()"></script>
+<script src="js/gege.js?v=8" onerror="souci()"></script>
+<script src="js/depart.js?v=8" onerror="souci()"></script>
 </body>
 </html>
