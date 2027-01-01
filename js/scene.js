@@ -317,4 +317,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

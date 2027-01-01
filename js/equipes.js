@@ -58,6 +58,7 @@ const EQUIPES = {
   pythagore: { court: 'Modernes', nom: 'Les Modernes', art: 'les Modernes', k: uni('#4a2a78', '#e0a43a', '#2c1a4c', '#4a2a78', { num: '#ffd23e' }), L: ['messi', 'cristiano', 'zidane', 'ronaldo', 'ronaldinho', 'mbappe'], fin: 1 },
   archimede: { court: 'Squadra', nom: 'La Squadra', art: 'la Squadra', k: uni('#2f6fd0', '#fbfbf6', '#fbfbf6', '#2f6fd0', { num: '#fbfbf6' }), L: ['maldini', 'cannavaro', 'derossi', 'pirlo', 'totti', 'baggio', 'delpiero'], N: { derossi: 4, delpiero: 7 }, fin: 1 },
   viete: { court: 'Les Bleus', nom: 'Les Bleus de toujours', art: 'les Bleus de toujours', k: uni('#23419c', '#fbfbf6', '#fbfbf6', '#d0242c', { num: '#fbfbf6' }), L: ['kopa', 'fontaine', 'platini', 'papin', 'zidane', 'henry', 'thuram'], N: { henry: 12 }, fin: 1 },
+  nox: { court: 'Nox', nom: 'Nox et les ombres', art: 'Nox', k: NOX.tenue, L: [], fin: 1 },
   harriot: { court: 'Légendes', nom: 'Les Légendes anglaises', art: 'les Légendes anglaises', k: uni('#fbfbf6', '#1f2f66', '#1f2f66', '#fbfbf6', { num: '#1f2f66' }), L: ['moore', 'bcharlton', 'lineker', 'shearer', 'beckham', 'rooney', 'kane'], fin: 1 },
   khwarizmi: { court: 'Les Étoiles', nom: 'Les Étoiles de Bagdad', art: 'les Étoiles de Bagdad', k: uni('#0f7f86', '#f2c14e', '#fbfbf6', '#0f7f86', { num: '#f2c14e' }), L: ['madjer', 'younis', 'hadji', 'alowairan', 'mahrez', 'salah', 'hakimi'], fin: 1 }
 };
@@ -75,10 +76,11 @@ function distribue(J, equipe, adv, rnd = Math.random) {
   const T = EQUIPES[adv], mel = L => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, R = { moi: J };
   const te = J.tenue.toge ? { ...TENUES[0].k } : { ...J.tenue }, L = mel(T.L.filter(id => !equipe.includes(id))), an = mel(ANONYMES);
   for (let i = 0; i < 4; i++) { const v = L[i] ? vedette(L[i]) : { ...an[i % an.length], num: [5, 8, 11, 2][i] }; R['adv' + i] = { id: 'x' + i, dit: L[i] ? nomCourt(L[i]) : v.nom, peau: v.peau, coiffe: v.coiffe, barbe: v.barbe, tenue: T.k, num: (T.N && T.N[L[i]]) || v.num, nom: v.dos }; }
+  if (adv === 'nox') { R.adv0 = { ...NOX, id: 'nox', dit: 'Nox', nom: 'NOX' }; for (let i = 1; i < 4; i++) R['adv' + i] = { ...GARDIENS.ombre, id: 'omb' + i, dit: 'L’Ombre', s: 1, gants: 0, num: [5, 8, 11][i - 1], nom: '' }; }
   equipe.forEach((id, i) => { const v = vedette(id); R['ami' + i] = { id: 'y' + i, dit: nomCourt(id), peau: v.peau, coiffe: v.coiffe, barbe: v.barbe, tenue: te, num: v.num, nom: v.dos }; });
   R.arbitre = { id: 'arb', peau: 2, coiffe: { s: 'court', c: _n }, tenue: uni('#ffe14a', '#20202c', '#20202c', '#20202c', { bas2: '#ffe14a', manche: '#ffe14a' }) };
   const g = equipe.includes('buffon') ? vedette('buffon') : an[4]; R.goalAmi = { peau: g.peau, coiffe: g.coiffe, tenue: { c1: '#5fc06a', c2: '#fbfbf4', m: 'uni', short: '#20202c', bas: '#5fc06a', bas2: '#20202c', pieds: '#fbfbf4', manche: '#5fc06a', long: 1, sponsor: false, ecusson: false }, gants: '#fffdf2', gants2: '#e0412f', num: 1 };
   return R;
 }
 if (typeof module !== 'undefined') module.exports = { VEDETTES, EQUIPES, CLUBS, nomCourt };
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

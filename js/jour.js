@@ -128,6 +128,7 @@ function objectif(E, j = jourDe()) {
   const C = CHAPITRES[E.chv - 1].pret ? CHAPITRES[E.chv - 1] : PRETS[0], o = (ti, t, bt, ...va) => ({ ti, t, bt, va });
   if (!EPS.some(n => E.ep[n].vu || E.ep[n].f.j)) return o('Regarde l’épisode 1', 'C’est par là que tout commence. Après la vidéo, ton premier match s’ouvre.', 'À l’épisode 1', 'episode', 1);
   if (defiDispo(E, j)) return o(regleDuJour(E, j) ? 'Joue le match du dimanche' : 'Fais ton défi du jour', 'Cinq questions, trois minutes, et ta flamme s’allume.', 'Y aller', 'defi');
+  if (nuitAJouer(E)) return o('Joue le match de nuit', 'Quelqu’un t’attend au club, sous le sixième projecteur.', 'Y aller', 'histoire');
   for (const X of [C, ...PRETS.filter(c => c !== C)]) { const n = X.eps.find(n => episodeOuvert(E, n) && !E.ep[n].m.ok); if (n) { const e = E.ep[n]; return !e.vu && !e.f.ok ? o(`Regarde l’épisode ${n}`, `${EPISODES[n - 1].titre} : la vidéo d’abord, les matchs ensuite.`, 'Voir l’épisode', 'episode', n) : o(`Gagne le ${e.f.ok ? 'Moyen' : 'Facile'} de l’épisode ${n}`, e.f.ok ? 'C’est lui qui ouvre la suite.' : 'Après, le Moyen s’ouvre.', 'Au match', 'episode', n); } if (finaleOuverte(E, X.n) && !E[X.fin].ok) return o('Joue la finale', `Le chapitre ${X.n} est prêt. La coupe t’attend.`, 'À la finale', 'finale', X.n); }
   if (retourDispo(E, j)) return o('Joue un match retour', 'Trois anciennes erreurs sont prêtes à être battues.', 'Y aller', 'match', { ep: 0, c: 'deca' });
   for (const n of EPS) { const e = E.ep[n]; if (e.m.ok && !e.d.ok) return o(`Gagne le Difficile de l’épisode ${n}`, 'C’est le niveau d’un vrai contrôle.', 'Au match', 'episode', n); if (e.d.ok && !copieOk(E, n)) return o(`Rédige la copie de l’épisode ${n}`, 'Sur une vraie feuille. Ton coach la corrige, et le Légende s’ouvre.', 'Voir la copie', 'copie', String(n)); if (copieOk(E, n) && !e.l.ok) return o(`Tente le Légende de l’épisode ${n}`, 'Le plus dur du jeu. Une seule erreur permise.', 'Au match', 'episode', n); }
@@ -141,4 +142,4 @@ function objetsProches(E, n = 6) {
 }
 
 if (typeof module !== 'undefined') module.exports = { PALIERS, DIMANCHES, CALCULS, flammeVide, bilanFlamme, allume, flammeDepuis, pauseFlamme, semaineFlamme, dues, questionsDefi, regleDuJour, defiDispo, objectif, objetsProches, bilanSemaine, stadeDuJour };
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

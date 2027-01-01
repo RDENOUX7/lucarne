@@ -269,7 +269,9 @@ const TROPHEES = [
   { id: 'flammea', nom: 'L’étincelle', t: 'Garde ta flamme 3 jours.' }, { id: 'flammeb', nom: 'La braise', t: 'Garde ta flamme 7 jours.' }, { id: 'flammec', nom: 'Le feu', t: 'Garde ta flamme 14 jours.' }, { id: 'flammed', nom: 'La fournaise', t: 'Garde ta flamme 30 jours.' },
   { id: 'flammee', nom: 'Le volcan', t: 'Garde ta flamme 60 jours.' }, { id: 'flammef', nom: 'Le soleil', t: 'Garde ta flamme 100 jours.' }, { id: 'defia', nom: 'Réveil musculaire', t: 'Termine 10 défis du jour.' }, { id: 'defib', nom: 'Réglé comme une horloge', t: 'Termine 50 défis du jour.' },
   { id: 'cinqcinq', nom: 'Cinq sur cinq', t: 'Réussis 5 défis du jour sans faute.' }, { id: 'dimanche', nom: 'Le match du dimanche', t: 'Gagne 4 matchs du dimanche.' }, { id: 'retoura', nom: 'Match retour', t: 'Bats 5 anciennes erreurs.' }, { id: 'retourb', nom: 'La gomme', t: 'Bats 25 anciennes erreurs.' },
-  { id: 'retourc', nom: 'Plus jamais', t: 'Bats 60 anciennes erreurs.' }, { id: 'ami', nom: 'Entre amis', t: 'Gagne un match amical.' }
+  { id: 'retourc', nom: 'Plus jamais', t: 'Bats 60 anciennes erreurs.' }, { id: 'ami', nom: 'Entre amis', t: 'Gagne un match amical.' },
+  // l'histoire
+  { id: 'histoire', nom: 'La lettre', t: 'Découvre le début de l’histoire.' }, { id: 'sixmots', nom: 'Le message', t: 'Retrouve les six mots cachés sur les copies.' }, { id: 'nuit', nom: 'Jusqu’au bout', t: 'Gagne le match de nuit.' }, { id: 'fissure', nom: 'Masque fissuré', t: 'Bats 15 anciennes erreurs.' }
 ];
 function peintTrophee(id, ok) {
   const B = new Buf(28, 28), or = ['#ffd23e', '#d08e1c', '#fff3bf'], ar = ['#dfe6ee', '#9aa7b6', '#ffffff'], socle = () => { B.rect(7, 23, 14, 3, '#7a4a24'); B.rect(7, 23, 14, 1, '#b0713a'); };
@@ -289,6 +291,12 @@ function peintTrophee(id, ok) {
     euclide: () => { for (let i = 0; i < 8; i++) { const a = .5 + i * .3; for (const s of [-1, 1]) B.ell(14 + s * Math.sin(a) * 10, 15 + Math.cos(a) * -9.5 + 1, 2.4, 1.6, i % 2 ? '#5fae4a' : '#3b8a45'); } mot(B, 'QED', 9, 12, or[0]); B.rect(11, 25, 6, 2, or[1]); },
     platine: () => { B.poly([[6, 3], [22, 3], [21, 13], [16, 18], [12, 18], [7, 13]], ar[1]); B.poly([[7, 4], [20, 4], [19, 13], [15, 17], [12, 17], [8, 13]], ar[0]); B.rect(9, 5, 2, 8, ar[2]); B.rect(12, 18, 4, 4, ar[1]); B.ell(5, 7, 3.4, 4, ar[1]); B.ell(5, 7, 1.8, 2.4, 0 || '#4fb3e8'); B.ell(23, 7, 3.4, 4, ar[1]); B.ell(23, 7, 1.8, 2.4, '#4fb3e8'); mot(B, '100', 9, 7, '#2b5fd9'); socle(); }
   };
+  Object.assign(D, {
+    histoire: () => { B.rect(3, 7, 22, 15, '#cbbf9f'); B.rect(3, 7, 22, 14, '#fbf3dc'); B.poly([[3, 7], [14, 16], [25, 7]], '#e6d9b8'); B.seg(3, 7, 14, 16, '#a89a74'); B.seg(25, 7, 14, 16, '#a89a74'); B.disc(14, 15, 3.6, '#9c2a20'); B.disc(13.6, 14.6, 2.6, '#d8352f'); },
+    sixmots: () => { for (let i = 0; i < 6; i++) { const x = 2 + (i % 3) * 8.4, y = 5 + (i / 3 | 0) * 10; B.rect(x, y, 7.4, 8, ['#ffd23e', '#fbf3dc'][(i + (i / 3 | 0)) % 2]); B.rect(x + 1.4, y + 2.4, 4.6, 1, '#33406e'); B.rect(x + 1.4, y + 4.8, 3, 1, '#33406e'); } },
+    nuit: () => { B.disc(14, 13, 12, '#14163a'); croissant(B, 19, 8, 4, 2, -1, 3.6, '#f4ecd0'); for (const [x, y] of [[6, 7], [10, 4], [5, 13]]) B.rect(x, y, 1, 1, '#fff6cf'); B.poly([[10, 3], [12, 3], [20, 25], [4, 25]], '#4a4a7a'); B.ell(12, 25, 9, 2, '#ffe9b0'); dessineBallon(B, 13, 20, 4.6, .5, ['#2a2436', '#b06af0']); },
+    fissure: () => { B.ell(14, 14, 9.4, 11.6, '#16142a'); B.ell(13.7, 13.6, 8.2, 10.4, '#3a3558'); for (const d of [-1, 1]) B.ell(14 + d * 3.8, 12, 2.5, 1.4, '#b06af0'); for (const d of [-1, 1]) B.ell(14 + d * 3.8, 12, 1.4, .7, '#fbf0ff'); B.seg(17, 3, 14.6, 8, '#f0dcff', 1, 2); B.seg(14.6, 8, 17.4, 15, '#f0dcff', 1, 2); B.seg(17.4, 15, 13, 24, '#f0dcff', 1, 2); B.seg(17.4, 15, 22, 18, '#f0dcff', 1, 1); }
+  });
   const flamme = (a, b) => { B.poly([[14, 1], [19, 9], [23, 14], [22, 22], [14, 26], [6, 22], [5, 14], [9, 10], [10, 14], [13, 8]], a); B.poly([[14, 9], [18, 14], [19, 20], [14, 25], [9, 20], [10, 15], [12, 17]], b); }, etoile = (x, y, r, c, d) => { const P = (k, q) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, u = (i % 2 ? .45 : 1) * k; return [x + q + Math.cos(a) * u, y + q + Math.sin(a) * u]; }); B.poly(P(r, 0), d); B.poly(P(r * .8, -.3), c); };
   Object.assign(D, {
     cent: () => { dessineBallon(B, 14, 11, 9, .5); B.rect(3, 17, 22, 8, '#e0412f'); B.rect(3, 17, 22, 1, '#ff7a5c'); mot(B, '100', 9, 19, '#fffaea'); },
@@ -406,4 +414,4 @@ function peintTrophee(id, ok) {
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

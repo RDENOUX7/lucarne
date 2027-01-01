@@ -22,12 +22,14 @@ const LETTRES_EP = 'MNPQRSTUVWXYZABCD', lettreCopie = k => +k >= 10 ? LETTRES_EP
 const nivVide = () => ({ j: 0, m: 0, ok: 0 }); // matchs joués, meilleur score, gagné
 const epVide = () => ({ vu: 0, seg: '', f: nivVide(), m: nivVide(), d: nivVide(), l: nivVide() });
 const partieVide = () => ({
-  v: 8, joueur: null, ep: { ...Object.fromEntries(EPS.map(n => [n, epVide()])), ...Object.fromEntries(Object.keys(BONUS).map(n => [n, { vu: 0, seg: '', a: nivVide() }])) }, ...Object.fromEntries(FINS.map(c => [c, nivVide()])), copies: {}, q: {}, rev: {}, tro: {}, jours: [],
-  serie: 0, serieMax: 0, buts: 0, tirs: 0, deca: { j: '', parfait: 0 }, perdu: {}, montre: [], reg: { son: 1, musique: 1 }, libre: 0, p: 0, ach: {}, chv: 1, nouv: 8,
+  v: 9, joueur: null, ep: { ...Object.fromEntries(EPS.map(n => [n, epVide()])), ...Object.fromEntries(Object.keys(BONUS).map(n => [n, { vu: 0, seg: '', a: nivVide() }])) }, ...Object.fromEntries(FINS.map(c => [c, nivVide()])), copies: {}, q: {}, rev: {}, tro: {}, jours: [],
+  serie: 0, serieMax: 0, buts: 0, tirs: 0, deca: { j: '', parfait: 0 }, perdu: {}, montre: [], reg: { son: 1, musique: 1 }, libre: 0, p: 0, ach: {}, chv: 1, nouv: 9,
   // depuis la version 3 : actions réussies par genre, gestes parfaits, victoires, équipes battues, équipe choisie, enjeux et bons du coach…
   st: {}, gp: 0, mg: 0, vs: 0, vsMax: 0, cs: 0, csl: 0, rem: 0, rem1: 0, ret: 0, si: 0, fsi: 0, b5: 0, tab: 0, rvf: 0, bat: {}, adv: [], act: [], eq: EQUIPE0.slice(), enjeu: {}, bons: [], entr: {}, une: {},
   // depuis la version 8 : la flamme, le défi du jour, l'histoire jour par jour, les erreurs battues, les calculs déjà posés, le dernier épisode joué
-  fl: flammeVide(), defi: { j: '', n: 0, p: 0, dim: 0 }, h: {}, eb: {}, ebn: 0, cm: [], rec: 0
+  fl: flammeVide(), defi: { j: '', n: 0, p: 0, dim: 0 }, h: {}, eb: {}, ebn: 0, cm: [], rec: 0,
+  // depuis la version 9 : les scènes vues (et quand), le match de nuit
+  hi: {}, nox: nivVide()
 });
 const COMPTEURS = ['gp', 'mg', 'vs', 'vsMax', 'cs', 'csl', 'rem', 'rem1', 'ret', 'si', 'fsi', 'b5', 'tab', 'rvf'];
 /** un texte écrit par le coach : sans balises, court */
@@ -65,11 +67,12 @@ function repare(p) {
   if (Array.isArray(p.bons)) b.bons = p.bons.filter(x => x && x.t).slice(-12).map(x => ({ c: String(x.c).slice(0, 2), t: texteCoach(x.t), j: jour(x.j) ? x.j : jourDe(), r: x.r ? 1 : 0 }));
   if (p.deca) b.deca = { j: String(p.deca.j || ''), parfait: n(p.deca.parfait) };
   if (p.reg) b.reg = { son: p.reg.son ? 1 : 0, musique: p.reg.musique ? 1 : 0 };
-  b.libre = n(p.libre) | 0; b.chv = CHAPITRES[n(p.chv, 1) - 1] ? n(p.chv, 1) : 1; b.nouv = p.joueur && p.joueur.nom ? n(p.nouv, 1) : 8;
+  b.libre = n(p.libre) | 0; b.chv = CHAPITRES[n(p.chv, 1) - 1] ? n(p.chv, 1) : 1; b.nouv = p.joueur && p.joueur.nom ? n(p.nouv, 1) : 9;
   { const f = p.fl, z = b.fl; if (f && typeof f === 'object') { for (const k of ['n', 'm', 'c', 'u']) z[k] = Math.max(0, n(f[k]) | 0); z.r = Math.min(2, Math.max(0, n(f.r, 1) | 0)); for (const k of ['d', 't', 'pa', 'pb']) z[k] = jour(f[k]) ? f[k] : ''; if (!z.t) z.t = z.d; z.rem = Array.isArray(f.rem) ? f.rem.filter(jour).slice(-30) : []; } else b.fl = flammeDepuis(b.jours); }
   if (p.defi && typeof p.defi === 'object') b.defi = { j: jour(p.defi.j) ? p.defi.j : '', n: n(p.defi.n), p: n(p.defi.p), dim: n(p.defi.dim) };
   for (const k of Object.keys(p.h || {}).filter(jour).sort().slice(-70)) { b.h[k] = jourVide(); for (const c in b.h[k]) b.h[k][c] = Math.max(0, n(p.h[k] && p.h[k][c])); }
   for (const k in p.eb || {}) if (ID_Q.test(k) && jour(p.eb[k])) b.eb[k] = p.eb[k]; b.ebn = Math.max(n(p.ebn), Object.keys(b.eb).length); if (Array.isArray(p.cm)) b.cm = p.cm.filter(x => /^kf\d+$/.test(x)).slice(-30); b.rec = n(p.rec);
+  for (const k in p.hi || {}) if (/^([pnd]|[ab][1-6])$/.test(k)) b.hi[k] = jour(p.hi[k]) ? p.hi[k] : jourDe(); b.nox = niv(p.nox);
   for (const k in p.ach || {}) { const o = objet(k); if (o && o.prix) b.ach[k] = n(p.ach[k], o.prix); }
   b.p = Number.isFinite(p.p) ? p.p : piecesPassees(b);
   if (p.joueur) {
@@ -182,6 +185,8 @@ function trophees(E, T, j) {
   // avec la flamme
   for (const [n, id] of [[3, 'flammea'], [7, 'flammeb'], [14, 'flammec'], [30, 'flammed'], [60, 'flammee'], [100, 'flammef']]) if (E.fl.m >= n) donne(E, id, T, j);
   for (const [n, id] of [[10, 'defia'], [50, 'defib']]) if (E.defi.n >= n) donne(E, id, T, j); if (E.defi.p >= 5) donne(E, 'cinqcinq', T, j); if (E.defi.dim >= 4) donne(E, 'dimanche', T, j);
+  // avec l'histoire
+  if (E.hi.p) donne(E, 'histoire', T, j); if ([1, 2, 3, 4, 5, 6].every(n => E.hi['b' + n])) donne(E, 'sixmots', T, j); if (E.nox.ok) donne(E, 'nuit', T, j); if (E.ebn >= 15) donne(E, 'fissure', T, j);
   for (const [n, id] of [[5, 'retoura'], [25, 'retourb'], [60, 'retourc']]) if (E.ebn >= n) donne(E, id, T, j);
 }
 /** instantané de ce qui est ouvert, pour annoncer les nouveautés */
@@ -195,7 +200,7 @@ const nouveautes = (a, b) => Object.keys(b).filter(k => b[k] === true && !a[k]);
 
 /** m : { ep, c, buts : bonnes réponses, n, res, indices, sujets, nous, eux : le vrai score, retard : le plus gros retard, adv, tab : tirs au but gagnés (1) ou perdus (0), marque : [[minute, qui, à nous]] }
     renvoie { gagne, seuil, avant, apres, trophees, ouvre, pieces, bon } */
-const LEGERS = ['deca', 'defi', 'ami'], PRIME_AMI = 15;
+const LEGERS = ['deca', 'defi', 'ami', 'nuit'], PRIME_AMI = 15;
 const RANG_NIV = { f: 0, m: 1, d: 2, l: 3 };
 function finMatch(E, m, avant, j = jourDe()) {
   const F = chFin(m.c), ent = chEntr(m.c), leger = LEGERS.includes(m.c) || ent, T = [], cle = F ? m.c + m.c : m.ep + m.c, N = F ? E[m.c] : leger ? null : E.ep[m.ep][m.c], seuil = F ? FINALE.seuil : m.seuil || (leger ? 2 : NIV[m.c].seuil), gagne = m.buts >= seuil || m.tab === 1; let bon = null, defi = null;
@@ -205,6 +210,7 @@ function finMatch(E, m, avant, j = jourDe()) {
   if (m.c === 'deca') { E.deca.j = j; if (m.buts === m.n) { E.deca.parfait++; E.p += 5; } if (E.deca.parfait >= 5) donne(E, 'elephant', T, j); }
   else if (m.c === 'defi') { defi = noteDefi(E, m, gagne, j); if (defi.parfait) E.deca.parfait++; if (E.deca.parfait >= 5) donne(E, 'elephant', T, j); }
   else if (m.c === 'ami') { const A = E.ep[m.ep].a; A.j++; A.m = Math.max(A.m, m.buts); if (gagne && !A.ok) { A.ok = 1; E.p += PRIME_AMI; } if (gagne) donne(E, 'ami', T, j); }
+  else if (m.c === 'nuit') { const A = E.nox; A.j++; A.m = Math.max(A.m, m.buts); if (gagne) { if (!A.ok) E.p += PRIME_NUIT; else E.p += 25; A.ok = 1; } }
   else if (ent) { if (gagne) delete E.entr[m.c[1]]; }
   else {
     if (m.adv) E.adv = [...E.adv, m.adv].slice(-14);
@@ -272,7 +278,7 @@ let memoireOk = true;
 function charge() {
   try {
     const t = localStorage.getItem(CLE_SAUVE); localStorage.setItem(CLE_SAUVE + '.test', '1'); localStorage.removeItem(CLE_SAUVE + '.test'); if (!t) return partieVide(); const p = JSON.parse(t);
-    const v = p.v || 1; if (v < 8) { try { localStorage.setItem(CLE_SAUVE + '.v' + v, t); } catch (e) { /* pas grave */ } } return repare(p);
+    const v = p.v || 1; if (v < 9) { try { localStorage.setItem(CLE_SAUVE + '.v' + v, t); } catch (e) { /* pas grave */ } } return repare(p);
   } catch (e) { memoireOk = false; return partieVide(); }
 }
 /** Safari oublie ce qu'une page encadrée enregistre dès qu'on le ferme (règle de WebKit sur les pages tierces) */
@@ -280,4 +286,4 @@ const partieFragile = () => { if (!memoireOk) return true; try { const u = navig
 function sauve(E) { try { localStorage.setItem(CLE_SAUVE, JSON.stringify(E)); memoireOk = true; } catch (e) { memoireOk = false; } return memoireOk; }
 
 if (typeof module !== 'undefined') module.exports = { scenario, choisitActions, noteAction, questionsTab, questionsEntrainement, chEntr, partieVide, repare, ouvert, episodeOuvert, finaleOuverte, pourcent, pourcentEp, statistiques, noteDe, questionsMatch, questionsDecrassage, noteTir, finMatch, photo, codeOk, pinOk, hache, nouvelleCopie, litCopie, valideCopie, verdict, bilanTexte, sujetsARevoir, exporte, importe, jourDe, plusJours, reussies, JOUEUR0, pieces, achete };
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

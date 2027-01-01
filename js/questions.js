@@ -152,4 +152,4 @@ function morceauxZ(z, { Z, P }) {
 const ecritZ = (z, S, f = v => nb(v)) => { const L = morceauxZ(z, S), b = v => v === Infinity ? '+∞' : v === -Infinity ? '−∞' : f(v); return !L.length ? '∅' : L.length === 1 && L[0][0] === -Infinity && L[0][1] === Infinity ? 'ℝ' : L.map(([a, c, p, q]) => a === c ? `{${b(a)}}` : `${p ? '[' : ']'}${b(a)} ; ${b(c)}${q ? ']' : '['}`).join(' ∪ '); };
 
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

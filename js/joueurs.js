@@ -54,6 +54,8 @@ const borne01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
 
 /* ---------- les accessoires de tête : même repère ; renvoient une couleur ou 0 ---------- */
 const dome = (u, v, x, y, a, b) => { const p = (u - x) / a, q = (v - y) / b, z = 1 - p * p - q * q; return z < 0 ? -1 : p * LX + q * LY + Math.sqrt(z) * LZ; };
+/** les fissures du masque de Nox, dans l'ordre où elles apparaissent ; n : combien on en voit */
+const FISSURES = { n: 0, L: [[[3.3, 1.3], [2.6, 1.9], [2.7, 2.7]], [[2.6, 1.9], [1.8, 2.1], [1.5, 3.1]], [[-1, -2.7], [-.4, -1.9], [-.9, -1.2]], [[-.4, -1.9], [.3, -1.3], [.1, -.5], [.5, .4]], [[-3.3, 1], [-2.5, 1.6], [-2.6, 2.5]], [[-2.5, 1.6], [-1.7, 1.9], [-1.3, 2.9], [-.7, 3.6]]] };
 const ACC = {
   /** un bandeau de braises : orange, avec des langues jaunes */
   etincelle: (u, v, d, c, c2) => { const m = v + .045 * u * u; return m > -3.35 && m < -2.15 && Math.abs(u) < 4.12 ? ACC.bandeau(u, v, d, m > -2.95 + tri(u * .62 + .2) * .62 ? c2 : c) : ACC.bandeau(u, v, d, c); },
@@ -76,6 +78,17 @@ const ACC = {
   bob: (u, v, d, c, c2) => { const a = Math.abs(u), b = v - .03 * u * u; if (b > -2.95 && b < -1.5 && a < 4.45 + (b + 2.95) * .8) return ton(rampe(c), .56 - u * .1 + (b < -2.55 ? .24 : b > -1.85 ? -.34 : 0)); if (b > -6.6 && b <= -2.95 && a < 3.6 + (b + 6.6) * .18 - (b < -6.1 ? .7 : 0)) return b > -3.8 ? ton(rampe(c2 || '#e0412f'), .6 - u * .1) : ton(rampe(c), dome(u, v, 0, -3.2, 4.9, 4.6) + (b < -6 ? .16 : 0)); return 0; },
   bain: (u, v, d, c, c2) => { const a = Math.abs(u), l = dome(u, v, 0, -1.6, 4.4, 4.75); if (l <= -1 || v > (d ? 2.1 : -2.2 + .05 * u * u) && !(a > 3.35 && v < .7)) return 0; return ton(rampe(a < .75 || (a > 1.5 && a < 1.95) ? c2 || '#fffdf2' : c), l + .06); },
   /** le chapeau haut des savants anglais, vers 1610, avec sa boucle */
+  /** le masque de Nox : toute la tête est couverte ; les fissures suivent FISSURES.n */
+  noxm: (u, v, d, c, c2) => {
+    const a = Math.abs(u), w = v < .6 ? 4.15 * Math.sqrt(Math.max(0, 1 - ((v + .9) / 4.7) ** 2)) : joue(v) * 1.07; if (a >= w || v < -5.4) return 0; const l = dome(u, v, 0, -.5, 4.7, 5.6), r = rampe(c, 'm');
+    if (d) return Math.abs(v + .4) < .3 ? rampe(c2)[1] : ton(rampe('#15131f'), l + .05);
+    const e = a - 1.72, oe = v - .1 + e * .3; if (Math.abs(e) < 1.02 && Math.abs(oe) < .56 - .3 * e * e) return Math.abs(oe) < .24 - .14 * e * e ? K('#fbf0ff') : K(c2); if (Math.abs(e) < 1.4 && Math.abs(oe) < .95 - .3 * e * e) return r[0];
+    for (let i = 0; i < FISSURES.n; i++) { const P = FISSURES.L[i]; for (let j = 1; j < P.length; j++) { const [x0, y0] = P[j - 1], [x1, y1] = P[j], dx = x1 - x0, dy = y1 - y0, t = borne01(((u - x0) * dx + (v - y0) * dy) / (dx * dx + dy * dy)), q = Math.hypot(u - x0 - t * dx, v - y0 - t * dy); if (q < .1) return K('#f0dcff'); if (q < .22) return K(c2); } }
+    if (v < -2.7 + .05 * u * u) return ton(rampe('#15131f'), l + .05); if (v < -2.35 + .05 * u * u) return r[3]; if (a < .14 && v > .9 && v < 2.1) return r[0]; if (v > 2.35 && v < 3.5 && a < 1.5 && tri(u * 1.25 + .5) < .4) return r[0]; if (a > 2.7 - v * .1 && Math.abs(v - 1.9 - (a - 2.7) * .5) < .16) return r[0];
+    return tonB(r, l + .05);
+  },
+  /** le chapeau du Sélectionneur */
+  feutre: (u, v, d, c, c2) => { const b = v + .03 * u * u, a = Math.abs(u), h = borne01((-3 - v) / 4), l = 4.05 - .55 * h; if (b < -2.6 && b > -6.9 + (a < 1.1 ? (1.1 - a) * .5 : 0) && a < l) return b > -3.9 ? ton(rampe(c2 || '#1a1c24'), .6 - u * .09) : ton(rampe(c), .64 - u / l * .36 + (a < 1 && b < -5.4 ? -.2 : 0)); const q = (u / 6) ** 2 + ((v + (d ? 1.7 : 2.35)) / .85) ** 2; return q < 1 ? ton(rampe(c), .5 - u * .05 - (v + 2.4) * .3) : 0; },
   capotain: (u, v, d, c, c2) => { const b = v + .035 * u * u, a = Math.abs(u), h = borne01((-3.1 - v) / 5.2), l = 3.95 - 1.05 * h; if (b < -2.7 && b > -8.35 + .02 * u * u && a < l) { if (b > -4.15) return !d && Math.max(a / 1.05, Math.abs(b + 3.42) / .72) < 1 ? (Math.max(a / .5, Math.abs(b + 3.42) / .28) < 1 ? K('#20202c') : tonB(rampe('#f2c14e', 'm'), .8 - u * .3)) : ton(rampe(c2 || '#7a2f3a'), .62 - u * .1); return ton(rampe(c), .62 - u / l * .36 + (tri(v * .9 + u * .3) - .5) * .1 + (b < -7.8 ? .22 : 0)); } const q = (u / 6.3) ** 2 + ((v + (d ? 1.7 : 2.55)) / .95) ** 2; return q < 1 ? ton(rampe(c), .56 - u * .05 - (v + 2.55) * .34) : 0; },
   /** un grand col blanc rabattu, bordé de dentelle */
   colrabat: (u, v, d, c) => { if (v < 4.9 && Math.abs(u) < joue(v)) return 0; const a = Math.abs(u), bas = 7.5 - .05 * a * a + (tri(a * .9) - .5) * .4; if (v < 4.1 || v > bas || a > 5.9 - Math.max(0, 4.9 - v) * 2.4) return 0; if (!d && a < .3 + (v - 4.6) * .3 && v > 4.9) return 0; const r = rampe(c || '#fbfbf4'); return v > bas - .85 ? (tri(a * 1.8) > .5 ? r[3] : r[1]) : ton(r, .76 - u * .05 - (v - 4.6) * .1 + (tri(a * .5 + v * .3) - .5) * .2); },
@@ -303,7 +316,7 @@ const PLIS_D = [[-6, 3.6, -3, 5.4, .5, .3], [6, 3.6, 3, 5.4, .5, .3], [-5, 11.6,
 function figure(o) {
   const s = o.s || 1, J = o.pose, dos = !!o.dos, t = o.tenue, B = new Buf(Math.ceil((o.large || 78) * s), Math.ceil((o.haut || 74) * s)), e = B.e, k = s * e, D = B.d, BW = B.W, BH = B.H;
   const ox = B.w >> 1, oy = B.h - Math.ceil(5 * s), X0 = ox * e, Y0 = oy * e, P = p => [X0 + p[0] * k, Y0 + p[1] * k], fin = k >= 3.2, moy = k >= 1.8, carr = o.carrure || 1, TR = K('#1b1430');
-  const rp = rampe(PEAUX[o.peau | 0] || o.peau, 'p'), rc1 = rampe(t.c1), rc2 = rampe(t.c2), rc3 = rampe(t.c3 || t.c2), rsh = rampe(t.short), rba = rampe(t.bas), rba2 = rampe(t.bas2 || t.bas), coul12 = [null, rc1, rc2];
+  const rp = rampe(o.teint || PEAUX[o.peau | 0] || o.peau, 'p'), rc1 = rampe(t.c1), rc2 = rampe(t.c2), rc3 = rampe(t.c3 || t.c2), rsh = rampe(t.short), rba = rampe(t.bas), rba2 = rampe(t.bas2 || t.bas), coul12 = [null, rc1, rc2];
   const mel = (a, b, q) => [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
   /** un tube : r(t) rayon en unités, c(t, lat, lumière, X, Y) couleur ; bouts ronds sauf si p0 / p1 */
   const tube = (a, b, r, c, q = {}) => {
@@ -446,6 +459,11 @@ const GARDIENS = {
   viete: { nom: 'François Viète', s: 1.07, peau: 0, carrure: 1.02, humeur: 'fier', coiffe: { s: 'court', c: '#6b5a4c' }, accs: [{ id: 'fraise', c: '#fbfbf4' }], barbe: { t: 'bouc', c: '#6b5a4c' }, gants: '#fbfbf4', gants2: '#d9b45a', tenue: { c1: '#2b2436', c2: '#d9b45a', m: 'pourpoint', short: '#4a1f3c', bas: '#e9e2d2', bas2: '#e9e2d2', pieds: '#2b2436', long: 1, manche: '#2b2436', ecusson: false, sponsor: false, c3: '#fbfbf4' } },
   khwarizmi: { nom: 'Al-Khwarizmi', s: 1.08, peau: 2, carrure: 1.04, humeur: 'fier', coiffe: { s: 'aucun', c: '#cfc9bd' }, accs: [{ id: 'savant', c: '#fbf6e8', c2: '#1f5f8a' }], barbe: { t: 'pleine', c: '#d6d0c4' }, barbeLongue: 1, gants: '#f2c14e', gants2: '#1f5f8a', tenue: { c1: '#1c6f7c', c2: '#f2c14e', m: 'caftan', robe: 1, tiraz: '#f2c14e', short: '#1c6f7c', bas: '#f1e4c4', bas2: '#f1e4c4', pieds: '#8a4f2c', long: 1, manche: '#1c6f7c', c3: '#f2c14e', ecusson: false, sponsor: false, col: 'v' } },
   harriot: { nom: 'Thomas Harriot', s: 1.09, peau: 0, carrure: 1.02, humeur: 'fier', coiffe: { s: 'court', c: '#8a4a24' }, accs: [{ id: 'colrabat', c: '#fbfbf4' }, { id: 'capotain', c: '#2a2a3c', c2: '#7a2f3a' }], barbe: { t: 'bouc', c: '#8a4a24' }, gants: '#e9e0cc', gants2: '#f2c14e', tenue: { c1: '#25305c', c2: '#d9deff', m: 'lune', short: '#3a2438', bas: '#d9d2c4', bas2: '#d9d2c4', pieds: '#3a2a2c', long: 1, manche: '#25305c', c3: '#d9deff', ecusson: false, sponsor: false } },
+  ombre: { nom: 'L’Ombre', s: 1.04, teint: '#2c2650', carrure: 1.05, humeur: 'mechant', iris: '#b06af0', coiffe: { s: 'aucun', c: '#2c2650' }, gants: '#3a3168', gants2: '#2c2650', tenue: { c1: '#231e42', c2: '#3a3168', m: 'uni', short: '#1e1a38', bas: '#231e42', bas2: '#3a3168', pieds: '#1a1630', long: 1, manche: '#231e42', ecusson: false, sponsor: false } },
   archimede: { nom: 'Archimède', s: 1.07, peau: 2, carrure: 1.03, coiffe: { s: 'boucles', c: '#b4aea2' }, barbe: { t: 'pleine', c: '#cbc5b6' }, barbeLongue: 1, gants: '#1f9a9a', gants2: '#e0a43a', toge: 1, tenue: { c1: '#eef4f2', c2: '#1f9a9a', short: '#eef4f2', bas: '#c98f62', pieds: '#6b4423' } }
 };
-(window.LV = window.LV || []).push(8);
+/* ---------- les personnages de l'histoire ---------- */
+/** Nox ne montre ni sa peau ni ses cheveux : la crête fait partie du déguisement */
+const NOX = { nom: 'NOX', num: 10, teint: '#1c1a2a', carrure: 1, coiffe: { s: 'crete', c: '#b06af0', fantaisie: 1 }, accs: [{ id: 'noxm', c: '#2b2740', c2: '#b06af0' }], gants: '#2b2740', gants2: '#7a3fa0', tenue: { c1: '#1d1d2b', c2: '#7a3fa0', m: 'eclair', short: '#14141f', bas: '#1d1d2b', bas2: '#7a3fa0', pieds: '#b06af0', c3: '#7a3fa0', manche: '#14141f', num: '#e6d0ff', long: 1, ecusson: false, sponsor: false } };
+const SELECTIONNEUR = { nom: 'Le Sélectionneur', s: 1.12, teint: '#d9cfc6', carrure: .98, coiffe: { s: 'court', c: '#9aa0aa' }, accs: [{ id: 'feutre', c: '#4a5262', c2: '#1a1c24' }, { id: 'soleil', c: '#14161e' }], tenue: { c1: '#4a5262', c2: '#23272f', m: 'uni', robe: 1, short: '#4a5262', bas: '#23272f', bas2: '#23272f', pieds: '#14161e', pieds2: '#23272f', semelle: '#0e1016', long: 1, manche: '#4a5262', c3: '#23272f', col: 'v', ecusson: false, sponsor: false } };
+(window.LV = window.LV || []).push(9);

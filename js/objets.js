@@ -82,7 +82,8 @@ const TENUES = [
   { id: 'volt', nom: 'Foudre', k: { c1: '#20202c', c2: '#ffd23e', m: 'eclair', short: '#20202c', bas: '#20202c', bas2: '#ffd23e', pieds: '#ffd23e', sponsor: false }, prix: 60 },
   { id: 'pixels', nom: '8 bits', k: { c1: '#f4efe0', c2: '#7a3fa0', m: 'pixels', short: '#7a3fa0', bas: '#7a3fa0', bas2: '#f4efe0', pieds: '#20202c', sponsor: false }, prix: 75 },
   { id: 'lave', nom: 'Volcan', k: { c1: '#2a1418', c2: '#ff5a2c', m: 'pixels', short: '#2a1418', bas: '#ff5a2c', bas2: '#ffd23e', pieds: '#ffd23e', c3: '#ff5a2c', manche: '#2a1418', num: '#ffd23e', sponsor: false }, prix: 90 },
-  { id: 'fournaise', nom: 'Fournaise', k: { c1: '#2a1016', c2: '#ff6a2c', c4: '#ffd23e', m: 'flammes', short: '#2a1016', bas: '#2a1016', bas2: '#ff6a2c', pieds: '#ffd23e', c3: '#ff6a2c', manche: '#2a1016', num: '#ffe9a8', sponsor: false }, ...exploit('Garde ta flamme 30 jours', E => E.fl.m, 30) }
+  { id: 'fournaise', nom: 'Fournaise', k: { c1: '#2a1016', c2: '#ff6a2c', c4: '#ffd23e', m: 'flammes', short: '#2a1016', bas: '#2a1016', bas2: '#ff6a2c', pieds: '#ffd23e', c3: '#ff6a2c', manche: '#2a1016', num: '#ffe9a8', sponsor: false }, ...exploit('Garde ta flamme 30 jours', E => E.fl.m, 30) },
+  { id: 'quartier', nom: 'Le Quartier', k: { c1: '#7a2f45', c2: '#f4efe0', m: 'bande', short: '#f4efe0', bas: '#7a2f45', bas2: '#f4efe0', pieds: '#ffd23e', c3: '#f4efe0', manche: '#7a2f45', num: '#ffd98a', sponsor: false }, ...exploit('Gagne le match de nuit', E => E.nox.ok) }
 ];
 const BALLONS = [
   { id: 'blanc', nom: 'Classique', c: ['#fffdf5', '#2a3040'] },
@@ -107,7 +108,8 @@ const BALLONS = [
   { id: 'plage', nom: 'Ballon de plage', c: ['#fbfbf4', '#e0412f', '#4fb3e8'], m: 'plage', prix: 40 },
   { id: 'planete', nom: 'La Terre', c: ['#2b7fd0', '#5fae4a', '#f4f8fb'], m: 'planete', prix: 65 },
   { id: 'flammes', nom: 'En feu', c: ['#ffd23e', '#b0201c', '#ff7a2c'], m: 'flammes', prix: 80 },
-  { id: 'feu', nom: 'Ballon de feu', c: ['#2a1016', '#ff5a2c', '#ffe07a'], m: 'braise', ...exploit('Garde ta flamme 14 jours', E => E.fl.m, 14) }
+  { id: 'feu', nom: 'Ballon de feu', c: ['#2a1016', '#ff5a2c', '#ffe07a'], m: 'braise', ...exploit('Garde ta flamme 14 jours', E => E.fl.m, 14) },
+  { id: 'nox', nom: 'Le ballon de Nox', c: ['#2a2436', '#b06af0'], ...exploit('Gagne le match de nuit', E => E.nox.ok) }
 ];
 const COUPES_ = [
   { id: 'degrade', nom: 'Dégradé' }, { id: 'court', nom: 'Court' }, { id: 'boucles', nom: 'Boucles' }, { id: 'afro', nom: 'Afro' }, { id: 'tresses', nom: 'Tresses' }, { id: 'crete', nom: 'Crête' }, { id: 'long', nom: 'Long' }, { id: 'rase', nom: 'Rasé' },
@@ -187,7 +189,7 @@ const BRASSARDS = [{ id: 'rien', nom: 'Sans brassard' }, { id: 'jaune', nom: 'Ca
 /** les rayons : lettre, nom, liste, champ du joueur */
 const RAYONS = { t: { nom: 'Nouvelle tenue', L: TENUES, ch: 'tenue', ic: 'maillot' }, b: { nom: 'Nouveau ballon', L: BALLONS, ch: 'ballon', ic: 'ballon' }, h: { nom: 'Nouvelle coupe', L: COUPES_, ch: 'coupe', ic: 'visage' }, c: { nom: 'Nouvelle couleur', L: TEINTES, ch: 'teinte', ic: 'visage' }, r: { nom: 'Nouvelle barbe', L: BARBES, ch: 'barbe', ic: 'visage' }, a: { nom: 'Nouvel accessoire', L: CHAPEAUX, ch: 'chapeau', ic: 'visage' }, v: { nom: 'Nouvel accessoire', L: VISAGES, ch: 'visage', ic: 'visage' }, p: { nom: 'Nouveaux crampons', L: CRAMPONS, ch: 'crampons', ic: 'chaussure' }, f: { nom: 'Nouvelle célébration', L: GESTES, ch: 'fete', ic: 'fete' }, s: { nom: 'Nouveau brassard', L: BRASSARDS, ch: 'brassard', ic: 'maillot' }, j: { nom: 'Nouveau coéquipier', L: RECRUES, ch: 'equipe', ic: 'copain' } };
 const RARETES = [{ nom: 'Commun', c: '#9fb0c2' }, { nom: 'Rare', c: '#4f9ff0' }, { nom: 'Épique', c: '#b06af0' }, { nom: 'Légendaire', c: '#ffb52e' }];
-const FORTS = { 't:fournaise': 3, 'b:feu': 2, 'p:braise': 1, 'a:etincelle': 1, 't:toge': 2, 't:or': 3, 't:togep': 2, 't:platine': 3, 't:racine': 2, 't:mur': 2, 'b:or': 2, 'b:lune': 2, 'c:dore': 1, 'a:couronne': 3, 'a:lauriers': 2, 'a:turban': 2, 'a:bonnet': 1, 'p:or': 2, 'p:fusee': 2, 's:rouge': 2, 's:azur': 2, 's:jaune': 1, 't:togea': 2, 't:diamant': 3, 't:grecque': 2, 'a:bain': 2, 'b:spirale': 2, 'h:eclair': 1, 't:pourpoint': 2, 't:emeraude': 3, 'b:code': 2, 'b:neon': 2, 'v:fraise': 2, 'p:neon': 2, 's:emeraude': 2, 't:caftan': 2, 't:rubis': 3, 'b:mosaique': 2, 'b:inconnue': 2, 'a:savant': 2, 'p:lumieres': 2, 's:turquoise': 2, 't:lune': 2, 't:saphir': 3, 'b:signes': 2, 'b:sixcoupes': 2, 'a:capotain': 2, 'v:plusmoins': 2, 'p:patrouille': 2, 's:lune': 2 };
+const FORTS = { 't:quartier': 3, 'b:nox': 3, 't:fournaise': 3, 'b:feu': 2, 'p:braise': 1, 'a:etincelle': 1, 't:toge': 2, 't:or': 3, 't:togep': 2, 't:platine': 3, 't:racine': 2, 't:mur': 2, 'b:or': 2, 'b:lune': 2, 'c:dore': 1, 'a:couronne': 3, 'a:lauriers': 2, 'a:turban': 2, 'a:bonnet': 1, 'p:or': 2, 'p:fusee': 2, 's:rouge': 2, 's:azur': 2, 's:jaune': 1, 't:togea': 2, 't:diamant': 3, 't:grecque': 2, 'a:bain': 2, 'b:spirale': 2, 'h:eclair': 1, 't:pourpoint': 2, 't:emeraude': 3, 'b:code': 2, 'b:neon': 2, 'v:fraise': 2, 'p:neon': 2, 's:emeraude': 2, 't:caftan': 2, 't:rubis': 3, 'b:mosaique': 2, 'b:inconnue': 2, 'a:savant': 2, 'p:lumieres': 2, 's:turquoise': 2, 't:lune': 2, 't:saphir': 3, 'b:signes': 2, 'b:sixcoupes': 2, 'a:capotain': 2, 'v:plusmoins': 2, 'p:patrouille': 2, 's:lune': 2 };
 const rarete = (r, o) => o.rar ?? FORTS[r + ':' + o.id] ?? (o.prix ? (o.prix >= 90 ? 2 : o.prix >= 55 ? 1 : 0) : o.ok ? 1 : 0);
 /** un objet secret reste caché tant qu'on ne l'a pas */
 const cache_ = (E, r, o) => !!o.secret && !possede(E, r, o);
@@ -208,4 +210,4 @@ function habille(j) {
 }
 
 if (typeof module !== 'undefined') module.exports = { TENUES, BALLONS, COLLECTION, RAYONS, RECRUES, GESTES, objet, possede, nbObjets, rarete, equipeDe, exploit };
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

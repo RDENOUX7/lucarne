@@ -28,10 +28,10 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 - `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre6.js` : celles des chapitres 2 à 6, avec les copies, les fiches et les repères des vidéos. `js/dessins.js` : les petits dessins de maths.
 - `js/bonus.js` : les épisodes bonus et leur match amical.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
-- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/jour.js` : la flamme, les anciennes erreurs, le défi du jour et le match du dimanche. `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.
+- `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/jour.js` : la flamme, les anciennes erreurs, le défi du jour et le match du dimanche. `js/histoire.js` : les scènes de l'histoire et les règles du match de nuit. `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.
 - `js/actions.js` : les actions de match. `js/fetes.js` : les célébrations. `js/finale.js` : le couloir, la remise de la coupe, la une du journal.
 - `js/pixel.js`, `js/joueurs.js`, `js/stades.js`, `js/decor.js`, `js/scene.js`, `js/terrain.js` : tout ce qui est dessiné.
-- `js/jeu.js`, `js/match.js`, `js/coach.js`, `js/gege.js`, `js/depart.js` : les écrans.
+- `js/jeu.js`, `js/match.js`, `js/coach.js`, `js/gege.js`, `js/cinema.js`, `js/depart.js` : les écrans.
 
 Tout est dessiné et mis en musique par le code. Polices Jersey 10 et Jersey 15 : licence OFL, dans `fonts/LICENCE-Jersey.txt`.
 

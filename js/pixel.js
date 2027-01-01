@@ -155,4 +155,4 @@ const L57P = { ...L57, '<': ['00001', '00010', '00100', '01000', '00100', '00010
 /** largeur d'un mot dans une police donnée, puis écriture en petits pixels (c : taille d'un point) */
 const largeurEn = (m, P) => [...m].reduce((s, k) => s + (P[k] || P[' '])[0].length + 1, -1);
 function ecrisFin(B, m, X, Y, c, col, P, seul) { col = K(col); for (const k of m) { const G = P[k] || P[' ']; G.forEach((l, j) => { for (let i = 0; i < l.length; i++) if (l[i] === '1') for (let a = 0; a < c; a++) for (let b = 0; b < c; b++) { const x = X + i * c + a, y = Y + j * c + b; if (!seul || (x >= 0 && y >= 0 && x < B.W && y < B.H && B.d[y * B.W + x])) B.f(x, y, col); } }); X += (G[0].length + 1) * c; } }
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

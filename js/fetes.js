@@ -337,4 +337,4 @@ function dessineFete(r, q, o) {
   for (const [t, x, y, c, e, mil] of r.mots || []) { const m = motGros(t, c, e); let px = X + x * s - m.lw / 2; if (o.W) px = Math.max(1, Math.min(o.W - m.lw - 1, px)); colle(m, px, Math.max(1, Y + y * s - (mil ? m.lh / 2 : m.lh))); }
   if (r.flash) { g.globalAlpha = r.flash; g.fillStyle = '#ffffff'; g.fillRect(0, 0, g.canvas.width, g.canvas.height); g.globalAlpha = 1; }
 }
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

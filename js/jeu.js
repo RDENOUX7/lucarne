@@ -31,19 +31,21 @@ const Volet = {
 };
 
 /* ---------- aller d'un écran à l'autre ---------- */
-const PARENT = { video: 'episode', copie: 'episode', corrige: 'coach', saison: 'trophees', semaine: 'flamme', erreurs: 'flamme' }; // les autres écrans reviennent au terrain
+const PARENT = { scene: 'terrain', video: 'episode', copie: 'episode', corrige: 'coach', saison: 'trophees', semaine: 'flamme', erreurs: 'flamme' }; // les autres écrans reviennent au terrain
 let flammeAVoir = null; // la flamme vient de s'allumer : on la montre en quittant le résultat
 async function va(nom, arg) {
-  if (enRoute) return; enRoute = true; if (flammeAVoir && ['terrain', 'episode', 'finale', 'match', 'vestiaire', 'trophees', 'coach', 'bonus', 'erreurs'].includes(nom)) { const fl = flammeAVoir; flammeAVoir = null; arg = { fl, suite: [nom, arg] }; nom = 'flamme'; }
+  if (enRoute) return; enRoute = true; if (flammeAVoir && ['terrain', 'episode', 'finale', 'match', 'vestiaire', 'trophees', 'coach', 'bonus', 'erreurs', 'histoire'].includes(nom)) { const fl = flammeAVoir; flammeAVoir = null; arg = { fl, suite: [nom, arg] }; nom = 'flamme'; }
   try { await Volet.joue(true); monte(nom, arg); await Volet.joue(false); } finally { enRoute = false; }
   if (ecran && ecran.apres) ecran.apres(); premiereFois();
 }
 function monte(nom, arg) {
-  if (ecran && ecran.ferme) ecran.ferme(); fermeDialogue(); $$('.pardessus').forEach(p => p.fin && p.fin()); $('#bulle').className = ''; hote.textContent = ''; ecran = { nom, arg };
+  if (ecran && ecran.ferme) ecran.ferme(); if (!surPlace) { fermeDialogue(); $$('.pardessus').forEach(p => p.fin && p.fin(1)); } $('#bulle').className = ''; hote.textContent = ''; ecran = { nom, arg };
   const s = document.createElement('section'); s.className = `ecran on e-${nom}`; hote.append(s); ecran.s = s;
   try { Object.assign(ecran, ECRANS[nom](s, arg) || {}); typo(s); } catch (e) { console.error(e); if (nom === 'terrain' || !(E.joueur && E.joueur.nom)) throw e; monte('terrain'); } // un écran qui coince ne bloque pas le jeu
 }
-const refais = () => { if (ecran) monte(ecran.nom, ecran.arg); };
+/** redessine l'écran (le téléphone a changé de taille) : ce qui est ouvert par-dessus reste ouvert */
+let surPlace = false;
+const refais = () => { if (!ecran) return; surPlace = true; try { monte(ecran.nom, ecran.arg); } finally { surPlace = false; } $$('.pardessus').forEach(p => p.refait && p.refait(ecran.s)); };
 
 /* ---------- morceaux communs ---------- */
 const bouton = (txt, cl = '', attrs = '') => `<button class="pan btn ${cl}" ${attrs}>${txt}</button>`;
@@ -120,8 +122,8 @@ ECRANS.terrain = s => {
   const ch = CHAPITRES[E.chv - 1], N = NOEUDS[ch.n] || NOEUDS[1], pc = pourcent(E, ch.n), suivant = CHAPITRES[ch.n], neuf = suivant && suivant.pret && episodeOuvert(E, suivant.eps[0]) && !E.ep[suivant.eps[0]].vu;
   s.innerHTML = `<canvas class="scene"></canvas><header class="haut chap"><div class="pan titre"><button data-ch="-1" aria-label="Chapitre précédent"${ch.n < 2 ? ' disabled' : ''}>◀</button><div><p>Chapitre ${ch.n}</p><h1 class="${ch.titre.length > 16 ? 'long' : ''}">${ch.titre}</h1></div>${ch.pret ? `<b>${pc}<small>%</small></b>` : ''}<button data-ch="1" aria-label="Chapitre suivant"${ch.n > 5 ? ' disabled' : ''}>▶${neuf ? '<i class="pt"></i>' : ''}</button></div>${btSon()}</header><div class="noeuds"></div>${nav('terrain')}`;
   const c = new Carte($('.scene', s)), basse = $('.nav', s).offsetHeight, h0 = $('.haut', s).offsetHeight; $('.haut', s).addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b && !b.disabled) { Son.joue('touche'); E.chv += +b.dataset.ch; garde(); va('terrain'); } });
-  const et = ch.pret ? N.map(n => etatNoeud(n, ch)) : N.map(() => 0); bilanDuJour(); const bande = bandeJour(s); const fragile = ch.pret && E.tirs > 0 && partieFragile(); if (fragile) { const d = document.createElement('button'); d.className = 'pan decra'; d.innerHTML = `${imgIcone('cadenas', 1.4)}<span><b>Copie ta sauvegarde</b><small>Ici, la partie s’efface quand tu fermes le navigateur</small></span><em>▶</em>`; bande.before(d); d.addEventListener('click', () => envoie(exporte(E), 'Sauvegarde')); }
-  c.prepare(LJ(), HJ(), h0 - 6, basse + 4 + bande.offsetHeight + 6 + (fragile ? $('.decra', s).offsetHeight + 4 : 0), N, et, dessinJoueur(), ch.n, ch.boss || 'mur'); c.ballonCol = ballonDe(E.joueur.ballon); Son.ambiance('menu', .32);
+  const et = ch.pret ? N.map(n => etatNoeud(n, ch)) : N.map(() => 0); bilanDuJour(); const bande = bandeJour(s); const fragile = ch.pret && E.tirs > 0 && partieFragile(); if (fragile) { const d = document.createElement('button'); d.className = 'pan decra sauve'; d.innerHTML = `${imgIcone('cadenas', 1.4)}<span><b>Copie ta sauvegarde</b><small>Ici, la partie s’efface quand tu fermes le navigateur</small></span><em>▶</em>`; bande.before(d); d.addEventListener('click', () => envoie(exporte(E), 'Sauvegarde')); } const rappel = ch.pret && !fragile ? rappelHistoire() : null; if (rappel) bande.before(rappel);
+  c.prepare(LJ(), HJ(), h0 - 6, basse + 4 + bande.offsetHeight + 6 + (fragile || rappel ? $('.decra', s).offsetHeight + 4 : 0), N, et, dessinJoueur(), ch.n, ch.boss || 'mur'); c.ballonCol = ballonDe(E.joueur.ballon); Son.ambiance('menu', .32);
   if (!ch.pret) { c.rend(0); s.classList.add('bientot'); $('.noeuds', s).innerHTML = `<div class="pan chantier"><h2>Bientôt</h2><p>Les vidéos de ce chapitre sont déjà prêtes. Ses matchs arrivent.</p>${bouton(`Revenir au chapitre ${PRETS.length}`, 'or', 'data-un')}</div>`; $('[data-un]', s).addEventListener('click', () => { Son.joue('touche'); E.chv = PRETS.length; garde(); va('terrain'); }); return { redim: 1 }; }
   c.courant = aFaire(ch); c.demarre(); const serre = N.length > 4;
   $('.noeuds', s).classList.toggle('serre', serre);
@@ -131,10 +133,10 @@ ECRANS.terrain = s => {
     const e = EPISODES[n.ep - 1]; return `<button class="noeud ${o ? 'va' : 'clos'} ${ici}" style="left:${x}px;top:${y - 44 * k * p}px;--h:${46 * k * p}px" data-n="${i}"><span class="pan"><b>${o ? `${e.n}. ` : imgIcone('cadenas')}${e.titre}</b>${o ? pastilles(e.n) : `<small>épisode ${e.n}</small>`}</span></button>`;
   }).join('');
   { // une étiquette ne sort pas de l'écran ; si elles se gênent ou cachent une tête (petit écran), elles passent sur une ligne
-    const B = $$('.noeud', s), X = B.map(b => parseFloat(b.style.left)), y0 = s.getBoundingClientRect().top, cale = () => B.forEach((b, i) => { const m = b.offsetWidth / 2 + 7; b.style.left = Math.min(LJ() - m, Math.max(m, X[i])) + 'px'; }); cale();
+    const B = $$('.noeud', s), haut_ = s.querySelector('.decra') || bande, X = B.map(b => parseFloat(b.style.left)), y0 = s.getBoundingClientRect().top, cale = () => B.forEach((b, i) => { const m = b.offsetWidth / 2 + 7; b.style.left = Math.min(LJ() - m, Math.max(m, X[i])) + 'px'; }); cale();
     const R = B.map(b => { const r = b.firstElementChild.getBoundingClientRect(); return [r.left, r.top - y0, r.right, r.bottom - y0]; }), T = N.map((n, i) => { const [x, y, k] = c.pos(i), q = c.px * k; return n.finale ? null : [x - 6 * q, y - 41 * q, x + 6 * q, y - 29 * q]; }), croise = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
     if (R.some((r, i) => R.some((q, j) => j > i && croise(r, q)) || T.some((t, j) => t && j !== i && croise(r, t)))) { $('.noeuds', s).classList.add('tasse'); cale(); }
-    const yj = bande.getBoundingClientRect().top - 3; B.forEach(b => { const d = b.firstElementChild.getBoundingClientRect().bottom - yj; if (d > 0) b.style.top = parseFloat(b.style.top) - d + 'px'; }); // jamais sous la bande du jour
+    const yj = haut_.getBoundingClientRect().top - 3; B.forEach(b => { const d = b.firstElementChild.getBoundingClientRect().bottom - yj; if (d > 0) b.style.top = parseFloat(b.style.top) - d + 'px'; }); // jamais sous la bande du jour
   }
   $('.noeuds', s).addEventListener('click', e => {
     const b = e.target.closest('[data-n]'); if (!b) return; const i = +b.dataset.n, n = N[i];
@@ -142,11 +144,11 @@ ECRANS.terrain = s => {
     Son.joue('touche'); if (n.finale) va('finale', ch.n); else va('episode', n.ep);
   });
   setTimeout(() => { if (ecran && ecran.s === s && !$('#dialogue') && !$('.pardessus')) arrivee(s); }, 500);
-  return { ferme: () => c.arrete(), redim: 1 };
+  return { ferme: () => c.arrete(), redim: () => { const f = $('.fiche.defi', s); refais(); if (f) feuilleDefi(ecran.s); } };
 };
 /** une seule fois, à la première ouverture après la mise à jour : ce qui a changé depuis la version qu'il avait */
 async function nouveautes_() {
-  const v = E.nouv, k = Object.keys(ACTIONS).filter(k => ACTIONS[k].c !== 'fin').length; E.nouv = 8; garde(); Son.joue('ouvre');
+  const v = E.nouv, k = Object.keys(ACTIONS).filter(k => ACTIONS[k].c !== 'fin').length; E.nouv = 7; garde(); Son.joue('ouvre');
   const li = (ic, t, d) => `<li>${imgIcone(ic, 1.4)}<span><b>${t}</b>${d}</span></li>`, chap = n => { const C = CHAPITRES[n - 1]; return li('terrain', `Le chapitre ${n}`, episodeOuvert(E, C.eps[0]) ? 'Il est ouvert : flèche ▶ en haut du terrain.' : `Il s’ouvre quand tu gagnes le Moyen de l’épisode ${C.eps[0] - 1}.`); };
   const plus = v < 4 ? [16, 19] : v < 5 ? [12, 15] : v < 6 ? [8, 10] : [4, 5]; // actions et célébrations arrivées depuis sa version
   const deb = v < 2 ? 2 : v < 4 ? 3 : v < 5 ? 4 : v < 6 ? 5 : 6; // premier chapitre qu'il ne connaît pas
@@ -221,4 +223,4 @@ ECRANS.video = (s, a) => {
 };
 /** la vidéo par-dessus un match ou un résultat, au bon passage. v : [épisode, seconde, partie] */
 function passage([ep, t, part = 0], sujet, retour = 'Revenir au match') { const d = document.createElement('div'); d.className = 'pardessus'; d.innerHTML = `<header class="haut"><div class="pan titre"><h1>${sujet}</h1><p>${nomEp(ep)}${videosDe(ep).length > 1 ? `, partie ${part + 1}` : ''}, à ${duree(t)}</p></div></header><div class="defile"></div><div class="bas fixe">${bouton(retour, 'or grand', 'data-ret')}</div>`; const l = lecteur(ep, { depuis: t, part }), am = Son.veut; $('.defile', d).append(l.d); boite.append(d); l.lance(); return new Promise(ok => { const fin = () => { l.ferme(); d.remove(); if (am) Son.ambiance(am.n, am.v); ok(); }; $('[data-ret]', d).addEventListener('click', () => { Son.joue('touche'); fin(); }); d.fin = fin; }); }
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

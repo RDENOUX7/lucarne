@@ -188,4 +188,4 @@ ECRANS.corrige = (s, a) => {
     if ('ko' in b.dataset) { if (E.copies[a.k] && a.ici) { E.copies[a.k].r++; garde(); } envoie(`Copie ${a.code} : tu y es presque. À reprendre :\n${oublis.join('\n')}\nCorrige sur la même feuille et renvoie-la-moi.`); } });
   maj(); return { redim: 1 };
 };
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

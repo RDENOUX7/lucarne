@@ -1,7 +1,7 @@
 /* LUCARNE : le coup d'envoi */
 'use strict';
 (function () {
-  const VERSION = 8;
+  const VERSION = 9;
   // tous les fichiers doivent être de la même version : sinon (mise à jour prise en cours de route), on les redemande, une seule fois
   const css = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--version'), 10), L = [...document.querySelectorAll('script[src]')].map(x => x.getAttribute('src'));
   if (window.INDEX_V !== VERSION || css !== VERSION || !window.LV || LV.length !== L.length - 1 || LV.some(v => v !== VERSION)) {
@@ -23,7 +23,7 @@
   const neuf = () => { if (!/^https?:$/.test(location.protocol) || window.top !== window.self) return; fetch('index.html', { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => { const m = /INDEX_V=(\d+)/.exec(t); if (m && +m[1] > VERSION && ecran && /^(terrain|titre)$/.test(ecran.nom) && !$('.pardessus')) { garde(); location.reload(); } }).catch(() => {}); };
   // le bouton retour du téléphone revient à l'écran d'avant, sans quitter le jeu
   const retenue = () => { try { history.pushState({ lucarne: 1 }, ''); } catch (e) { /* page encadrée */ } }; retenue();
-  addEventListener('popstate', () => { const p = $('.pardessus'); if (p) { p.fin(); return retenue(); } if ($('#dialogue')) { fermeDialogue(); return retenue(); } if (!ecran || ecran.nom === 'terrain' || ecran.nom === 'titre') return; retenue(); if (ecran.nom === 'match') { $('[data-stop]').click(); return; } if (ecran.nom === 'flamme' && ecran.arg && ecran.arg.suite) return void va(...ecran.arg.suite); if (BONUS[ecran.arg]) return void va(...(ecran.nom === 'video' ? ['bonus', ecran.arg] : ['episode', BONUS[ecran.arg].apres])); const c = PARENT[ecran.nom] || 'terrain', n = parseInt(ecran.arg, 10), F = chFin(String(ecran.arg)); if (c === 'episode' && F) va('finale', F); else va(c, c === 'episode' ? n : undefined); });
+  addEventListener('popstate', () => { const p = $('.pardessus'); if (p) { p.fin(); return retenue(); } if ($('#dialogue')) { fermeDialogue(); return retenue(); } if (!ecran || ecran.nom === 'terrain' || ecran.nom === 'titre') return; retenue(); if (ecran.nom === 'match') { $('[data-stop]').click(); return; } if (ecran.nom === 'scene' && ecran.passe) return void ecran.passe(); if (ecran.nom === 'flamme' && ecran.arg && ecran.arg.suite) return void va(...ecran.arg.suite); if (BONUS[ecran.arg]) return void va(...(ecran.nom === 'video' ? ['bonus', ecran.arg] : ['episode', BONUS[ecran.arg].apres])); const c = PARENT[ecran.nom] || 'terrain', n = parseInt(ecran.arg, 10), F = chFin(String(ecran.arg)); if (c === 'episode' && F) va('finale', F); else va(c, c === 'episode' ? n : undefined); });
   // si la page est mise à jour pendant qu'il joue, la partie en cours repart d'où elle en était
   const vif = window.claude && window.claude.hot; if (vif && vif.snapshot) vif.snapshot(() => ({ partie: E }));
   const entre = d => { if (d && d.partie && (!memoireOk || !E.joueur)) { E = repare(d.partie); Son.reg = E.reg; } monte('titre'); document.body.classList.add('pret'); };

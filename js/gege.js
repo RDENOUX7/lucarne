@@ -40,10 +40,10 @@ const PREMIERE = {
   erreurs: [null, 'Une question ratée revient trois fois : après 3 jours, 10 jours, puis 30. Réussis les trois, et l’erreur est battue.'],
   bonus: [null, 'Un bonus, c’est une vidéo en plus et un match amical. Des pièces, un trophée, et aucune pression.']
 };
-/** Gégé montre des choses, une par une. L : [[sélecteur ou null, texte], …] ; rend une promesse */
+/** Gégé montre des choses, une par une. L : [[sélecteur ou null, texte], …] ; promesse : vrai si le joueur est allé au bout (ou a passé), faux si l'écran a changé sous ses pieds */
 function gegeMontre(L, s = ecran.s) {
   return new Promise(ok => {
-    const d = document.createElement('div'); d.className = 'pardessus visite'; let i = 0; const fin = () => { d.remove(); ok(); }; d.fin = fin; boite.append(d);
+    const d = document.createElement('div'); d.className = 'pardessus visite'; let i = 0; const fin = coupe => { d.remove(); ok(!coupe); }; d.fin = fin; boite.append(d); d.refait = s_ => { s = s_; pas(); };
     const pas = () => {
       const [sel, t] = L[i], el = sel && $(sel, s), B = boite.getBoundingClientRect(), r = el && el.getBoundingClientRect(), bas = r && (r.top + r.height / 2 - B.top) < B.height * .5; d.textContent = '';
       if (el) { const o = document.createElement('i'); o.className = 'rond'; o.style.cssText = `left:${r.left - B.left - 4}px;top:${r.top - B.top - 4}px;width:${r.width + 8}px;height:${r.height + 8}px`; d.append(o); } else d.classList.add('plein'); d.classList.toggle('plein', !el);
@@ -51,24 +51,31 @@ function gegeMontre(L, s = ecran.s) {
       p.insertAdjacentHTML('beforeend', `<div class="pan">${el ? teteGege() : ''}<div><b>Tonton Gégé</b><p>${t}</p></div></div><div class="rang">${i < L.length - 1 ? bouton('Passer', 'nu petit', 'data-non') + bouton('Suite', 'or', 'data-oui') : bouton('Compris !', 'or', 'data-oui')}</div>`); d.append(typo(p)); if (!el) poseGege(p);
       if (el) { const h = p.offsetHeight; if (bas) p.style.top = Math.min(B.height - h - 8, r.bottom - B.top + 14) + 'px'; else p.style.top = Math.max(8, r.top - B.top - h - 14) + 'px'; } const b = $('[data-oui]', d); b.focus({ preventScroll: true });
     };
-    d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Son.joue('touche'); if ('non' in b.dataset || ++i >= L.length) return fin(); pas(); }); Son.joue('papier'); pas();
+    d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; Son.joue('touche'); if ('non' in b.dataset || i + 1 >= L.length) return fin(); i++; pas(); }); Son.joue('papier'); pas();
   });
 }
 /** la première fois sur un écran, Gégé l'explique */
-function premiereFois() { if (!ecran || !E.joueur || !E.joueur.nom) return; const P = PREMIERE[ecran.nom], k = 'gg:' + ecran.nom; if (!P || E.montre.includes(k) || ecran.arg === 'premier' || $('.pardessus') || $('#dialogue')) return; if (ecran.nom === 'copie' && copieOk(E, String(ecran.arg))) return; E.montre.push(k); garde(); gegeMontre([P]); }
+function premiereFois() { if (!ecran || !E.joueur || !E.joueur.nom) return; const P = PREMIERE[ecran.nom], k = 'gg:' + ecran.nom; if (!P || E.montre.includes(k) || ecran.arg === 'premier' || $('.pardessus') || $('#dialogue')) return; if (ecran.nom === 'copie' && copieOk(E, String(ecran.arg))) return; gegeMontre([P]).then(vu => { if (vu && !E.montre.includes(k)) { E.montre.push(k); garde(); } }); }
 /** en arrivant sur le terrain : la visite du début, ou ce qui est nouveau, ou des nouvelles de la flamme */
 async function arrivee(s) {
-  const ici = () => ecran && ecran.s === s;
+  const ici = () => ecran && ecran.nom === 'terrain' && !enRoute; if (enRoute) return;
+  if (E.montre.includes('gg:visite') && E.nouv === 8) { // il connaît la version 8 : le bug de la visite, puis l'histoire
+    const L = [[null, `C’est moi, Gégé ! La dernière fois, je suis parti trop vite : un bug. C’est réparé.`], ['.jour .fl', 'Ta flamme grandit chaque jour où tu joues un match, ou le défi du jour juste à côté.'], ['.jour .gg', 'Touche ma tête quand tu veux : je t’explique le jeu et les objets.'], ...(sceneAtteinte(E, 'p') ? [[null, 'Et maintenant, assieds-toi. Je ne t’ai jamais raconté comment tout a commencé.']] : [])];
+    if (!(await gegeMontre(L, ecran.s))) return; E.nouv = 9; garde(); if (ici() && scenesDues(E).length) vaHistoire(scenesDues(E)); return;
+  }
   if (!E.montre.includes('gg:visite')) {
-    const debut = !E.tirs && !E.ep[1].vu; if (!debut && E.nouv < 7) { await nouveautes_(); if (!ici()) return; } E.montre.push('gg:visite'); E.nouv = 8; garde(); const n = E.fl.n, f = n > 1 ? `Tes ${n} derniers jours d’affilée comptent déjà.` : 'Joue un peu aujourd’hui pour l’allumer.';
-    return gegeMontre(debut ? [
+    const debut = !E.tirs && !E.ep[1].vu; if (!debut && E.nouv < 7) { await nouveautes_(); if (!ici()) return; } const n = E.fl.n, f = n > 1 ? `Tes ${n} derniers jours d’affilée comptent déjà.` : 'Joue un peu aujourd’hui pour l’allumer.';
+    const vu = await gegeMontre(debut ? [
       [null, `Salut ${nomJoueur()} ! Moi, c’est Tonton Gégé. Je garde le but du premier match, et je suis ton entraîneur.`], ['.noeud[data-n="0"]', 'Chaque joueur, c’est un épisode : une vidéo, puis des matchs. Chaque bonne réponse est une action réussie.'],
       ['.nav', 'Tes buts rapportent des pièces. Au vestiaire, tu les échanges contre des maillots, des ballons et des célébrations.'], ['.jour .fl', 'Ça, c’est ta flamme. Elle grandit chaque jour où tu joues un match.'], ['.jour .gg', 'Et si tu es perdu, touche ma tête. Allez, commence par l’épisode 1 !']
     ] : [
       [null, `Salut ${nomJoueur()} ! Tu me reconnais ? Tonton Gégé. À partir d’aujourd’hui, je suis ton entraîneur.`], ['.jour .fl', `Voici ta flamme. Elle grandit chaque jour où tu joues. ${f}`],
-      ['.jour .def', 'Le défi du jour : cinq questions, trois minutes. Tes anciennes erreurs y reviennent, pour que tu les battes.'], ['.jour .gg', 'Perdu ? Touche ma tête. Je t’explique le jeu, et je te dis comment gagner chaque objet.']
-    ], s);
+      ['.jour .def', 'Le défi du jour : cinq questions, trois minutes. Tes anciennes erreurs y reviennent, pour que tu les battes.'], ['.jour .gg', 'Perdu ? Touche ma tête. Je t’explique le jeu, et je te dis comment gagner chaque objet.'],
+      ...(sceneAtteinte(E, 'p') ? [[null, 'Et maintenant, assieds-toi. Je ne t’ai jamais raconté comment tout a commencé.']] : [])
+    ], ecran.s);
+    if (!vu) return; E.montre.push('gg:visite'); E.nouv = 9; garde(); if (!debut && ici() && scenesDues(E).length) vaHistoire(scenesDues(E)); return;
   }
+  if (!sceneVue(E, 'p') && sceneAtteinte(E, 'p')) return void vaHistoire(['p']); // après la première victoire
   if (nouvelleFlamme) { const b = nouvelleFlamme; nouvelleFlamme = null; if (ici()) { bulle(b, 6500); $('#bulle').style.bottom = boite.getBoundingClientRect().bottom - $('.jour', s).getBoundingClientRect().top + 8 + 'px'; } }
 }
 let nouvelleFlamme = null;
@@ -81,7 +88,7 @@ function bilanDuJour() {
 /* ---------- la bande du terrain : la flamme, le défi, Gégé ---------- */
 function bandeJour(s) {
   const d = document.createElement('div'), ouv = defiOuvert(E), dispo = defiDispo(E), R = regleDuJour(E), al = flammeAllumee(E); d.className = 'jour';
-  d.innerHTML = `<button class="pan fl ${al ? 'on' : ''}" aria-label="Ta flamme : ${pluriel(E.fl.n, 'jour')}${al ? '' : ', pas encore allumée aujourd’hui'}"><b>${E.fl.n}</b></button><button class="pan def ${dispo ? 'va' : ''}"><span><b>${!ouv ? 'Défi du jour' : dispo ? (R ? 'Match du dimanche' : 'Défi du jour') : 'Défi terminé'}</b><small>${!ouv ? 'Joue d’abord un match' : dispo ? (R ? R.nom : '5 questions<i>, 3 minutes</i>') : 'Le prochain, demain'}</small></span>${dispo ? '<em>▶</em>' : ouv ? '<em>✓</em>' : imgIcone('cadenas')}</button><button class="pan gg" aria-label="Tonton Gégé, ton entraîneur">${teteGege(.84)}</button>`;
+  d.innerHTML = `<button class="pan fl ${al ? 'on' : ''}" aria-label="Ta flamme : ${pluriel(E.fl.n, 'jour')}${al ? '' : ', pas encore allumée aujourd’hui'}"><b>${E.fl.n}</b></button><button class="pan def ${dispo ? 'va' : ''}"><span><b>${!ouv ? 'Défi du jour' : dispo ? (R ? 'Match du dimanche' : 'Défi du jour') : 'Défi terminé'}</b><small>${!ouv ? 'Joue d’abord un match' : dispo ? (R ? R.nom : '5 questions<i>, 3 minutes</i>') : 'Le prochain, demain'}</small></span>${dispo ? '<em>▶</em>' : ouv ? '<em>✓</em>' : imgIcone('cadenas')}</button><button class="pan gg" aria-label="Tonton Gégé, ton entraîneur">${teteGege(.84)}${scenesDues(E).length || nuitAJouer(E) ? '<i class="pt"></i>' : ''}</button>`;
   $('.nav', s).before(d); $('.fl', d).prepend(al ? flammeVive(.78) : poseToile(peintFlamme(.78, 1)));
   { const t = $('.def b', d), p = $('.def small', d), i = $('i', p), trop = e => e.scrollWidth > e.clientWidth + 1; if (i && trop(p)) i.remove(); if (trop(t) && dispo && R) t.textContent = 'Dimanche'; }
   $('.fl', d).addEventListener('click', () => { Son.joue('touche'); va('flamme'); }); $('.gg', d).addEventListener('click', () => { Son.joue('touche'); menuGege(); });
@@ -151,11 +158,12 @@ const COMMENT = [
   ['L’indice', 'Il t’aide sans donner la réponse, et il ne te coûte rien. Mais certains objets se gagnent sans indice.'],
   ['La copie', 'Tu rédiges sur une vraie feuille, et ton coach corrige. C’est l’entraînement le plus proche du contrôle.'],
   ['La finale', 'Dix actions sur tout le chapitre, et deux buts de retard au départ. Huit bonnes réponses, et la coupe est à toi. À égalité : tirs au but.'],
+  ['L’histoire', 'Chaque finale gagnée rallume un projecteur du club, et ajoute deux scènes. Tu peux les revoir quand tu veux : touche ma tête, puis « L’histoire ».'],
   ['Les 100 %', 'Pour boucler un chapitre, réussis chaque question au moins une fois, gagne tous les matchs, la finale, et fais valider les copies.']
 ];
 function menuGege() {
   const d = document.createElement('div'); d.className = 'pardessus visite plein gege'; boite.append(d); const fin = () => d.remove(); d.fin = fin;
-  const accueil = () => { const O = objectif(E); d.className = 'pardessus visite plein gege'; d.innerHTML = `<div class="dit seul"><div class="pan"><div><b>Tonton Gégé, ton entraîneur</b><p>Salut ${nomJoueur()} ! ${O.ti} : c’est ce que je ferais à ta place. Tu veux savoir autre chose ?</p></div></div><div class="quatre">${[['jouer', 'Comment jouer'], ['objets', 'Les objets'], ['flamme', 'La flamme'], ['but', 'Mon objectif']].map(([k, t]) => bouton(t, 'nu', `data-g="${k}"`)).join('')}</div>${bouton('Au jeu !', 'or grand', 'data-non')}</div>`; typo(d); poseGege($('.dit', d)); };
+  const accueil = () => { const O = objectif(E); d.className = 'pardessus visite plein gege'; d.innerHTML = `<div class="dit seul"><div class="pan"><div><b>Tonton Gégé, ton entraîneur</b><p>Salut ${nomJoueur()} ! ${O.ti} : c’est ce que je ferais à ta place. Tu veux savoir autre chose ?</p></div></div><div class="quatre">${[['jouer', 'Comment jouer'], ['objets', 'Les objets'], ['flamme', 'La flamme'], ['but', 'Mon objectif'], ['histoire', 'L’histoire']].map(([k, t]) => bouton(t, 'nu', `data-g="${k}"`)).join('')}</div>${bouton('Au jeu !', 'or grand', 'data-non')}</div>`; typo(d); poseGege($('.dit', d)); };
   const page = (titre, corps) => { d.className = 'pardessus gegep'; d.innerHTML = `<header class="haut"><button class="pan carre" data-ret aria-label="Retour">${imgIcone('retour')}</button><div class="pan titre"><h1>${titre}</h1><p>par Tonton Gégé</p></div></header><div class="defile">${corps}</div><div class="bas fixe">${bouton('Au jeu !', 'or grand', 'data-non')}</div>`; d.prepend(fond('tableau')); typo(d); };
   const P = {
     jouer: () => page('Comment jouer', COMMENT.map(([t, x], i) => `<section class="pan bloc q${i ? '' : ' on'}"><button data-q="${i}" aria-expanded="${!i}">${t}<em></em></button><p>${x}</p></section>`).join('')),
@@ -163,16 +171,16 @@ function menuGege() {
     but: () => { const O = objectif(E), S = sujetsARevoir(E, 3); page('Mon objectif', `<section class="pan bloc obj"><h2>${O.ti}</h2><p>${O.t}</p>${bouton(O.bt, 'or', 'data-but')}</section>${S.length ? `<section class="pan bloc"><h2>Ce qui te freine</h2><ul class="errs">${S.map(x => `<li><span>${x.no}<small>${nomEp(x.ep)}, ${pluriel(x.n, 'erreur')}</small></span>${bouton('Revoir', 'bleu mini', `data-va="video:${BONUS[x.ep] ? x.ep : cleVideo(x.ep)}"`)}</li>`).join('')}</ul></section>` : ''}<section class="pan bloc"><h2>Où tu en es</h2><ul class="errs">${PRETS.filter(C => C.n === 1 || episodeOuvert(E, C.eps[0])).map(C => `<li><span>Chapitre ${C.n}<small>${C.titre}</small></span><em>${pourcent(E, C.n)} %</em></li>`).join('')}</ul></section>`); d.O = O; }
   };
   d.addEventListener('click', e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.va) return fin(); Son.joue('touche'); if ('non' in b.dataset) return fin(); if ('ret' in b.dataset) return accueil();
-    if (b.dataset.g) { if (b.dataset.g === 'flamme') { fin(); return va('flamme'); } return P[b.dataset.g](); }
+    const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.va) return fin(); Son.joue('touche'); if ('non' in b.dataset) return fin(); if ('ret' in b.dataset) { vue = accueil; return accueil(); }
+    if (b.dataset.g) { if (['flamme', 'histoire'].includes(b.dataset.g)) { fin(); return va(b.dataset.g); } vue = P[b.dataset.g]; return vue(); }
     if (b.dataset.q) { const q = b.parentNode, on = !q.classList.contains('on'); q.classList.toggle('on', on); b.setAttribute('aria-expanded', on); return; }
     if (b.dataset.obj) { const [r] = d.L[+b.dataset.obj], C = CASIER.find(c => c.R.some(x => x[0] === r)); ongletVestiaire = C.k; rayonVestiaire[C.k] = r; fin(); return va('vestiaire'); }
     if ('but' in b.dataset) { const O = d.O; fin(); return O.va[0] === 'defi' ? va('match', { ep: 0, c: 'defi' }) : va(...O.va); }
-  }); accueil(); $('.btn', d).focus({ preventScroll: true });
+  }); let vue = accueil; d.refait = () => vue(); accueil(); $('.btn', d).focus({ preventScroll: true });
 }
 
 /* ---------- l'espace du coach : la flamme en pause ---------- */
 function blocPause() {
   const f = E.fl, j = jourDe(), p = enPause(E, j); return `<section class="pan bloc"><h2>La flamme</h2><p>${pluriel(f.n, 'jour')} d’affilée, record ${f.m}. ${p ? `En pause jusqu’au ${jf(f.pb)} compris : les jours sans jouer ne comptent pas.` : 'Vacances, maladie, semaine de contrôles ? Mets-la en pause : les jours sans jouer ne compteront pas.'}</p>${p ? bouton('Arrêter la pause', 'vert', 'data-pause="0"') : `<div class="rang">${[3, 7, 14].map(n => bouton(`${n} jours`, 'petit', `data-pause="${n}"`)).join('')}</div>`}</section>`;
 }
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);

@@ -39,7 +39,9 @@ const STADES = [
   { nom: 'Le chaudron, vert et rouge', base: 4, signes: 1, meteo: 'fumees', pelouse: ['#35804a', '#2d7441'], craie: '#f4fbee', gardien: 'mur', habit: { tenue: { c1: '#2f8a4a', c2: '#c8302c', m: 'moitie', short: '#20242e', bas: '#2f8a4a', bas2: '#c8302c', pieds: '#fbfbf4', long: 1, manche: '#20242e', c3: '#fbfbf4', num: '#fbfbf4', ecusson: false, sponsor: false } } },
   { nom: 'Londres', heure: 'nuit de pleine lune', base: 17, pelouse: ['#4c8258', '#43764e'], craie: '#f6f2dc', gardien: 'harriot' },
   // le stade secret, après cent jours de flamme
-  { nom: 'La Fournaise', base: 4, fumee: 1, fournaise: 1, meteo: 'braises', pelouse: ['#4a2230', '#411d2a'], craie: '#ffc04a', gardien: 'mur', motte: '#7a3040', habit: { accs: [{ id: 'etincelle', c: '#ff6a2c', c2: '#ffd23e' }], tenue: { c1: '#2a1016', c2: '#ff6a2c', c4: '#ffd23e', m: 'flammes', short: '#1c0a10', bas: '#2a1016', bas2: '#ff6a2c', pieds: '#ffd23e', long: 1, manche: '#2a1016', ecusson: false, sponsor: false, num: '#ffd23e' } } }
+  { nom: 'La Fournaise', base: 4, fumee: 1, fournaise: 1, meteo: 'braises', pelouse: ['#4a2230', '#411d2a'], craie: '#ffc04a', gardien: 'mur', motte: '#7a3040', habit: { accs: [{ id: 'etincelle', c: '#ff6a2c', c2: '#ffd23e' }], tenue: { c1: '#2a1016', c2: '#ff6a2c', c4: '#ffd23e', m: 'flammes', short: '#1c0a10', bas: '#2a1016', bas2: '#ff6a2c', pieds: '#ffd23e', long: 1, manche: '#2a1016', ecusson: false, sponsor: false, num: '#ffd23e' } } },
+  // le match de nuit : le petit club, ses six projecteurs
+  { nom: 'Le club du Quartier', base: 18, club: 1, pelouse: ['#3f7d55', '#37704c'], craie: '#f4f0dc', gardien: 'ombre' }
 ];
 /** le gardien du jour : le même homme, habillé pour la météo */
 const gardienDe = niv => ({ ...GARDIENS[STADES[niv].gardien], ...(STADES[niv].habit || {}) });
@@ -96,6 +98,27 @@ function tifoDe(m, cols, kit) {
 function tifoSignes(cols) {
   const m = Math.floor(cols / 2), a = Math.floor(m / 2), dans = (x, l) => Math.abs(x) <= l; return (n, r) => { if (n === m) return r % 2 ? '#fffdf2' : '#20283a'; const g = n < m, x = g ? n - a : n - m - 1 - Math.floor((cols - m - 1) / 2), y = r - 5; if (g ? (dans(x, 0) && dans(y, 3)) || (dans(x, 3) && dans(y, 0)) : dans(x, 3) && dans(y, 0)) return '#fffdf2'; return g ? (r % 4 < 2 ? '#2f9a50' : '#27884a') : r % 4 < 2 ? '#d8352f' : '#c22c2a'; };
 }
+/* ---------- le petit club du Quartier, la nuit : une buvette, une palissade, six projecteurs ---------- */
+/** où sont les choses : le toit, et le pied du mât numéro n */
+const CLUB = { toit: 40, mat: (W, n) => Math.round(W * (n - .5) / 6), haut: n => 112 + [0, 9, 4, 4, 9, 0][n - 1] };
+function peintClub(B, W, yb) {
+  const g = graine(421); B.degrade(0, 0, W, yb, [[0, '#090a20'], [.45, '#141640'], [.8, '#2a2358'], [1, '#4a3468']]); for (let i = 0; i < 120; i++) { const q = g(); B.rect(g() * W, g() * (yb - 50), q > .95 ? 1 : .5, q > .95 ? 1 : .5, q < .3 ? '#fff6cf' : '#7f86c8'); }
+  croissant(B, W * .17, yb - 168, 9, 4, -2, 8, '#f4ecd0');
+  for (let i = 0; i < 15; i++) { const x = i * W / 14 + g() * 6 - 9, w = 11 + g() * 10, h = 24 + g() * 36; B.rect(x, yb - h, w, h, i % 2 ? '#1b1a42' : '#201e4a'); for (let y = yb - h + 4; y < yb - 16; y += 6) for (let k = x + 2; k < x + w - 3; k += 4) if (g() < .2) B.rect(k, y, 1.5, 2, g() < .5 ? '#ffcf7a' : '#c9a86a'); }
+  for (let i = 0; i < 9; i++) arbre(B, i * W / 8 + g() * 10 - 5, yb + 1, 20 + g() * 10, ['#16243c', '#1a2a44', '#142038'][i % 3], g);
+  // les mâts, éteints
+  for (let n = 1; n <= 6; n++) { const x = CLUB.mat(W, n), h = CLUB.haut(n); B.rect(x - 1, yb - h, 2, h + 2, '#39406a'); B.rect(x - 1, yb - h, .5, h + 2, '#5a6296'); for (let y = yb - 14; y > yb - h + 8; y -= 12) B.rect(x - 1.5, y, 3, .5, '#2a3056'); B.rect(x - 8, yb - h - 10, 16, 11, '#20264a'); B.rect(x - 8, yb - h - 10, 16, 1, '#4a528a'); for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) { B.rect(x - 7 + i * 5, yb - h - 8.5 + j * 4.5, 4, 3.5, '#12162e'); B.rect(x - 6 + i * 5, yb - h - 7.5 + j * 4.5, 2, 1.5, '#39406a'); } }
+  // la palissade
+  for (let x = -2; x < W; x += 6) { B.rect(x, yb - 15, 5, 16, '#3a2a44'); B.rect(x, yb - 15, 1, 16, '#55406a'); } B.rect(0, yb - 12, W, 1.5, '#55406a'); B.rect(0, yb - 5, W, 1, '#2a1e34');
+  { // la maison du club
+    const c = Math.round(W / 2), l = 47, h = 29, y = yb; B.rect(c - l, y - h, l * 2, h + 1, '#6a5348'); B.rect(c - l, y - h, 2, h + 1, '#8a6e5c'); B.rect(c + l - 4, y - h, 4, h + 1, '#4a3a38'); for (let j = 0; j < 9; j++) for (let i = -(j % 2) * 4; i < l * 2; i += 8) B.rect(c - l + Math.max(0, i), y - h + j * 3.2, .5, 3, '#54423e'); for (let j = 1; j < 9; j++) B.rect(c - l, y - h + j * 3.2, l * 2, .5, '#54423e');
+    B.poly([[c - l - 5, y - h], [c - l + 5, y - h - 11], [c + l - 5, y - h - 11], [c + l + 5, y - h]], '#7a2f45'); B.rect(c - l + 5, y - h - 11, l * 2 - 10, 1, '#b05a70'); B.rect(c - l - 5, y - h - 1, l * 2 + 10, 2, '#4a1c2c'); for (let i = -l + 8; i < l - 4; i += 9) B.seg(c + i * 1.04, y - h - 1, c + i * .94, y - h - 10, '#5f2336', 1, 1);
+    B.rect(c - 27, y - h + 1.5, 54, 9, '#1c1a2e'); B.rect(c - 27, y - h + 1.5, 54, .5, '#ffcf7a'); mot(B, 'LE QUARTIER', c - 21.5, y - h + 3.6, '#ffd98a');
+    B.rect(c - 6, y - 17, 12, 18, '#2c1f2c'); B.rect(c - 5, y - 16, 10, 17, '#4a2f3a'); B.rect(c + 2.6, y - 8, 1, 1.5, '#ffd23e'); for (const d of [-1, 1]) { const x = c + d * 27 - 9; B.rect(x - 1, y - 16, 20, 11, '#2c1f2c'); B.rect(x, y - 15, 18, 9, '#ffc46a'); B.rect(x, y - 15, 18, 2, '#ffe2a0'); B.rect(x + 8.5, y - 15, 1, 9, '#2c1f2c'); B.halo(x + 9, y - 10, 17, '#ffb04a', .7, 1); } B.rect(c - l + 4, y - 3, 14, 4, '#3a2a30'); }
+}
+/** allume le projecteur numéro n : les lampes, le halo et la tache de lumière au sol (le sol doit être peint après avec eclaireSol) */
+function projette(B, W, yb, n) { const x = CLUB.mat(W, n), y = yb - CLUB.haut(n) - 5; B.halo(x, y, 34, '#fff0c0', .8, 1); for (let j = 0; j < 2; j++) for (let i = 0; i < 3; i++) B.rect(x - 7 + i * 5, yb - CLUB.haut(n) - 8.5 + j * 4.5, 4, 3.5, '#fffbe2'); B.halo(x, yb - 4, 40, '#ffe9b0', .32, 1); }
+const eclaireSol = (B, W, yb, n) => { const x = CLUB.mat(W, n); B.halo(x, yb + 26, 46, '#f2f2b4', .3, 1); B.halo(W / 2 + (x - W / 2) * .8, yb + 70, 80, '#eef2b4', .2, 1); };
 /**
  * Peint un stade. yg : ligne de but ; but : {x0,x1,yt}
  * renvoie { fond, foules:[calme], foulesExc:[], yf, bouge(g,t) }
@@ -371,6 +394,8 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
     tr.push({ x0: 0, x1: W, y0: yb - ht + 1, rangs: 3, o: { plein: .92, allee: 48, marche: '#b98a68', tenues: ['#f4ecd8', '#8a2f3c', '#3a4a7a', '#c98a3c', '#f4ecd8', '#2f5a4a', '#6a4a7c', kit.c1, kit.c2], gradin: ['#6a4838', '#7a5644'], fonce: .22, nuit: '#1c1c44', tel: 1 } });
     B.avant = b => { for (const x of [9, W - 10]) { const h = 56, y = yb + 1; b.rect(x - 4, y - h, 9, h, '#5a3a30'); b.rect(x - 4, y - h, 1.4, h, '#a5745a'); b.rect(x + 3, y - h, 2, h, '#3a241f'); b.rect(x - 6, y - h - 2, 13, 3, '#7a5240'); b.rect(x - 6, y - h - 2, 13, .8, '#c9966f'); b.rect(x - 5.4, y - 4, 12, 5, '#7a5240'); const d = x < W / 2 ? 1 : -1; b.rect(d > 0 ? x + 4 : x - 14, y - h + 6, 11, 1.4, '#3a241f'); b.halo(x + d * 13, y - h + 14, 24, '#ffcf6a', 1, 1); b.rect(x + d * 13 - .3, y - h + 7, .8, 3, '#2a2a3c'); b.rect(x + d * 13 - 2.4, y - h + 10, 5, 7, '#ffe08a'); b.rect(x + d * 13 - .6, y - h + 11.4, 1.6, 4, '#ffffff'); b.rect(x + d * 13 - 3, y - h + 9.2, 6.2, 1.2, '#2a2a3c'); b.rect(x + d * 13 - 3, y - h + 16.6, 6.2, 1.2, '#2a2a3c'); }
       { const x = W * .14, y = yb - 15; b.seg(x, y - 9, x - 5, y + 9, '#4a3028', 1, 2); b.seg(x, y - 9, x + 5, y + 9, '#4a3028', 1, 2); b.seg(x, y - 9, x + .6, y + 9, '#6a4636', 1, 2); b.cap(x - 7, y - 5.4, x + 9, y - 15.4, 1.7, 2.5, '#8a5a34'); b.cap(x - 7, y - 6, x + 9, y - 16.2, .7, .9, '#d9a26a'); b.cap(x + 8.6, y - 15.4, x + 10.6, y - 16.6, 2.9, 2.9, '#f2c14e'); b.cap(x - 8, y - 4.8, x - 6.6, y - 5.6, 2.1, 2.1, '#f2c14e'); } }; // la lunette, pointée vers la Lune
+  } else if (base === 18) {
+    peintClub(B, W, yb); for (let n = 1; n <= 6; n++) projette(B, W, yb, n);
   } else {
     B.degrade(0, 0, W, yb, [[0, '#24407e'], [.4, '#5b78b0'], [.68, '#e2a27e'], [.86, '#f9cf8d'], [1, '#fdeab4']]);
     for (let i = 0; i < 40; i++) B.rect(g() * W, g() * (yb - 190), .5, .5, '#dfe6ff');
@@ -414,6 +439,7 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
   if (S.polaire) { for (const [x, y, k] of [[.24, 40, 84], [.78, 60, 90], [.46, 150, 100]]) B.halo(W * x, yg + y, k, '#7dffb4', .3, 1); for (let i = 0; i < 60; i++) { const x = g() < .5 ? g() * W * .16 : W - g() * W * .16, y = yb + 3 + g() * (H - yb), k = 2 + (y - yb) / (H - yb) * 9; B.ell(x, y, k, k * .26, '#dcebf0'); B.ell(x - k * .1, y - .4, k * .8, k * .15, '#ffffff'); } }
   if (S.signes) { B.halo(W * .14, yg + 40, 80, '#5fe08a', .35, 1); B.halo(W * .86, yg + 40, 80, '#ff6a5a', .35, 1); }
   if (S.parade) for (let i = 0; i < 90; i++) { const x = g() * W, y = yb + 2 + g() * (H - yb); B.rect(x, y, 2, 1, ['#fffdf2', '#ffd23e', '#e0412f', '#4fb3e8'][(g() * 4) | 0]); }
+  if (S.club) for (let n = 1; n <= 6; n++) eclaireSol(B, W, yb, n);
   if (base === 17) { B.halo(W * .74, yg + 46, 84, '#cfd6ff', .4, 1); }
   if (S.lumieres) { for (const [x, y, k] of [[.2, 36, 70], [.8, 40, 70], [.5, 120, 90]]) B.halo(W * x, yg + y, k, '#a8d4ff', .28, 1); }
   if (S.automne) { const q = graine(55); for (let i = 0; i < 150; i++) { const x = q() * W, y = yb + 3 + q() * (H - yb), k = .8 + (y - yb) / (H - yb) * 2; B.ell(x, y, 1.4 * k, .8 * k, ['#e07a2c', '#f0b43c', '#b5402a', '#8a5a24'][i % 4]); if (k > 1.6) B.rect(x - k, y, k * 2, .5, '#7a4a1c'); } }
@@ -426,4 +452,4 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
   const image = (idx, exc) => { const b = B.copie(); if (tr.length) { poseTribunes(b, idx, exc); { const e = b.e, i0 = yb * e * b.W; b.d.set(B.d.subarray(i0, Math.min(b.H, (yb + 8) * e) * b.W), i0); } } if (B.avant) B.avant(b); pubs(b); return b; };
   return { niv, W, H, yg, yb, image, S };
 }
-(window.LV = window.LV || []).push(8);
+(window.LV = window.LV || []).push(9);
