@@ -32,6 +32,8 @@ const VEDETTES = {
   moore: ['Bobby Moore', 'Moore', 'Angleterre', 'Défenseur', 6, 0, 'court', _j], bcharlton: ['Bobby Charlton', 'Charlton', 'Angleterre', 'Milieu offensif', 9, 0, 'couronne', _j], shearer: ['Alan Shearer', 'Shearer', 'Angleterre', 'Attaquant', 9, 0, 'court', _c], lineker: ['Gary Lineker', 'Lineker', 'Angleterre', 'Attaquant', 10, 0, 'court', _n], kane: ['Harry Kane', 'Kane', 'Angleterre', 'Attaquant', 9, 0, 'court', _c, 'ombre'], bellingham: ['Jude Bellingham', 'Bellingham', 'Angleterre', 'Milieu offensif', 5, 4, 'degrade', _n], yamal: ['Lamine Yamal', 'Yamal', 'Espagne', 'Attaquant', 10, 3, 'degrade', _n], marta: ['Marta', 'Marta', 'Brésil', 'Attaquante', 10, 2, 'queue', _b],
   // avec la finale de Chartres : deux grands numéros 10
   valderrama: ['Carlos Valderrama', 'Valderrama', 'Colombie', 'Milieu offensif', 10, 3, 'afro', '#e8b83a', 'moustache'], riquelme: ['Juan Román Riquelme', 'Riquelme', 'Argentine', 'Milieu offensif', 10, 2, 'court', _n],
+  // avec la finale de La Haye : des joueurs toujours bien placés. Makélélé porte son numéro de la Coupe du monde 2006
+  baresi: ['Franco Baresi', 'Baresi', 'Italie', 'Défenseur', 6, 1, 'court', _b], busquets: ['Sergio Busquets', 'Busquets', 'Espagne', 'Milieu', 5, 1, 'court', _n, 'ombre'], makelele: ['Claude Makélélé', 'Makelele', 'France', 'Milieu', 6, 5, 'rase', _n], inzaghi: ['Filippo Inzaghi', 'Inzaghi', 'Italie', 'Attaquant', 9, 1, 'frange', _n], tmuller: ['Thomas Müller', 'T. Muller', 'Allemagne', 'Attaquant', 25, 0, 'court', _c],
   weah: ['George Weah', 'Weah', 'Liberia', 'Attaquant', 9, 5, 'court', _n], payet: ['Dimitri Payet', 'Payet', 'France', 'Milieu offensif', 10, 3, 'court', _n, 'ombre']
 };
 const vedette = id => { const v = VEDETTES[id]; return { id, nom: v[0], dos: v[1].replace('Al-', ''), pays: v[2], poste: v[3], num: v[4], peau: v[5], coiffe: { s: v[6], c: v[7] }, barbe: v[8] ? { t: v[8], c: v[7] } : null }; };
@@ -61,6 +63,7 @@ const EQUIPES = {
   archimede: { court: 'Squadra', nom: 'La Squadra', art: 'la Squadra', k: uni('#2f6fd0', '#fbfbf6', '#fbfbf6', '#2f6fd0', { num: '#fbfbf6' }), L: ['maldini', 'cannavaro', 'derossi', 'pirlo', 'totti', 'baggio', 'delpiero'], N: { derossi: 4, delpiero: 7 }, fin: 1 },
   viete: { court: 'Les Bleus', nom: 'Les Bleus de toujours', art: 'les Bleus de toujours', k: uni('#23419c', '#fbfbf6', '#fbfbf6', '#d0242c', { num: '#fbfbf6' }), L: ['kopa', 'fontaine', 'platini', 'papin', 'zidane', 'henry', 'thuram'], N: { henry: 12 }, fin: 1 },
   chasles: { court: 'Meneurs', nom: 'Les Meneurs de jeu', art: 'les Meneurs de jeu', k: uni('#2450c8', '#f4bf44', '#fbfbf6', '#2450c8', { num: '#f4bf44' }), L: ['zidane', 'platini', 'xavi', 'iniesta', 'modric', 'valderrama', 'riquelme'], fin: 1 },
+  descartes: { court: 'Placeurs', nom: 'Les Rois du placement', art: 'les Rois du placement', k: uni('#1f7f6c', '#ffd98a', '#fbfbf6', '#1f7f6c', { num: '#ffd98a' }), L: ['beckenbauer', 'maldini', 'baresi', 'busquets', 'makelele', 'inzaghi', 'tmuller'], fin: 1 },
   nox: { court: 'Nox', nom: 'Nox et les ombres', art: 'Nox', k: NOX.tenue, L: [], fin: 1 },
   harriot: { court: 'Légendes', nom: 'Les Légendes anglaises', art: 'les Légendes anglaises', k: uni('#fbfbf6', '#1f2f66', '#1f2f66', '#fbfbf6', { num: '#1f2f66' }), L: ['moore', 'bcharlton', 'lineker', 'shearer', 'beckham', 'rooney', 'kane'], fin: 1 },
   khwarizmi: { court: 'Les Étoiles', nom: 'Les Étoiles de Bagdad', art: 'les Étoiles de Bagdad', k: uni('#0f7f86', '#f2c14e', '#fbfbf6', '#0f7f86', { num: '#f2c14e' }), L: ['madjer', 'younis', 'hadji', 'alowairan', 'mahrez', 'salah', 'hakimi'], fin: 1 }
@@ -86,4 +89,4 @@ function distribue(J, equipe, adv, rnd = Math.random) {
   return R;
 }
 if (typeof module !== 'undefined') module.exports = { VEDETTES, EQUIPES, CLUBS, nomCourt };
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

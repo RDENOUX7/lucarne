@@ -10,7 +10,7 @@ const PAGES = { 1: { t: 'Page 1', p: ['Aujourd’hui, je me remets aux maths pou
 /* ---------- les scènes ----------
    f : le décor [nom, …] ; l : les projecteurs allumés (un nombre, ou 'n' : ceux que le joueur a rallumés) ; a : qui est là { nom: [x, y, options] }, 0 pour faire sortir ;
    q + t : quelqu'un parle (al : le nom affiché, quand on ne le connaît pas encore) ; n : le récit ; trace : le nouveau décor se dessine par-dessus l'ancien ; c : le joueur choisit sa réplique [[ce qu'il dit, qui répond, sa réponse], …] ; pap : un papier en gros plan ; s : un son ; w : on attend (ms) ; cam : [x, y, zoom] */
-const QUI = { gege: ['Tonton Gégé', '#7a2f45'], nox: ['Nox', '#6a35a0'], sel: ['Le Sélectionneur', '#39414f'], euclide: ['Euclide', '#8a5a1c'], pythagore: ['Pythagore', '#6a35a0'], archimede: ['Archimède', '#14706f'], viete: ['François Viète', '#4a1f3c'], khwarizmi: ['Al-Khwarizmi', '#1a5f6c'], harriot: ['Thomas Harriot', '#25305c'], chasles: ['Michel Chasles', '#3a2f4a'], moi: ['Toi', '#1f56b8'] };
+const QUI = { gege: ['Tonton Gégé', '#7a2f45'], nox: ['Nox', '#6a35a0'], sel: ['Le Sélectionneur', '#39414f'], euclide: ['Euclide', '#8a5a1c'], pythagore: ['Pythagore', '#6a35a0'], archimede: ['Archimède', '#14706f'], viete: ['François Viète', '#4a1f3c'], khwarizmi: ['Al-Khwarizmi', '#1a5f6c'], harriot: ['Thomas Harriot', '#25305c'], chasles: ['Michel Chasles', '#3a2f4a'], descartes: ['René Descartes', '#1f5f52'], moi: ['Toi', '#1f56b8'] };
 /** les deux personnages face à face : le gardien à gauche, le joueur à droite */
 const FACE = (k, p = 'hanches') => ({ [k]: [-36, 0, { p, r: .5 }], moi: [36, 4, { p: 'debout', r: -.5 }] });
 const SCENES = {
@@ -192,12 +192,36 @@ const SCENES = {
     { pap: 'carnet', m: 1 },
     { f: ['stade', 37, 'trop'], noir: 1, a: { chasles: 0, moi: [16, 8, { p: 'debout', dos: 1 }], nox: [-44, 'gradin', { p: 'bras', e: .6, ombre: 1 }] }, cam: [-28, -40, 1.45], s: 'boum', q: 'nox', t: 'Ne suis pas cette ligne. Tu n’aimerais pas ce qu’il y a au bout.' },
     { a: { nox: 0 }, cam: 0, noir: 0, n: 'C’était Nox ! Tu cours vers lui, mais il a déjà disparu. Maintenant, tu en es sûr : il sait quelque chose.' }
+  ] },
+  a8: { ti: 'L’homme qui doute', so: 'La Haye, avant la finale', L: [
+    { f: ['stade', 42, 'nu'], a: FACE('descartes'), q: 'descartes', t: 'Bienvenue à La Haye, en Touraine. Je m’appelle René Descartes, et je suis né ici. J’ai une habitude : je doute de tout.' },
+    { a: { descartes: [-36, 0, { p: 'bras', r: .5 }] }, q: 'descartes', t: 'Ici aussi, les lignes ont été effacées. Tout le monde accuse Nox. Moi, je crois seulement ce qui est prouvé.' },
+    { a: { descartes: [-44, 0, { p: 'hanches', r: .5 }], moi: [0, 8, { p: 'debout', r: .5 }], sel: [44, 2, { p: 'bras', r: -.5 }] }, q: 'sel', t: 'Une preuve ? J’en ai une ! La caméra du stade a filmé Nox, cette nuit-là. Regardez cette image.' },
+    { pap: 'camera', m: 1 },
+    { q: 'sel', t: 'Il est à genoux sur la pelouse, et il frotte une ligne. Pour moi, c’est prouvé : il a effacé toutes les lignes !' },
+    { c: [['Une image, ça suffit ?', 'descartes', 'Non. Une image peut nous tromper. Il faut regarder chaque détail, et se demander ce qu’il prouve vraiment.'], ['C’est vrai, il a l’air coupable.', 'descartes', 'Avoir l’air coupable, ce n’est pas être coupable. Il faut regarder chaque détail de cette image.']] },
+    { a: { sel: [130, 2, { p: 'debout' }], moi: [36, 4, { p: 'debout', r: -.5 }] }, q: 'descartes', t: 'Bats-moi en finale, et nous étudierons cette image ensemble. Nous saurons ce qu’elle prouve, et ce qu’elle ne prouve pas.' }
+  ] },
+  b8: { ti: 'Ce que la caméra a vu', so: 'La Haye, après la finale', L: [
+    { f: ['stade', 42, 'nu'], a: { descartes: [-36, 0, { p: 'joie2', r: .4, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 8, h: 'content' }] }, q: 'descartes', t: 'Bravo ! Tu ne réponds jamais au hasard : tu prouves tout. Maintenant, regardons bien cette image.' },
+    { pap: 'camera', m: 2 },
+    { a: { descartes: [-36, 0, { p: 'bras', r: .5 }], moi: [34, 4, { p: 'debout', r: -.5 }] }, q: 'descartes', t: 'Regarde l’heure : minuit douze. Et regarde la pelouse, derrière Nox : les lignes du terrain sont déjà effacées !' },
+    { c: [['Donc ce n’est pas lui ?', 'descartes', 'Quand Nox est arrivé, c’était déjà fait. Quelqu’un d’autre est passé avant lui. Voilà ce que l’image prouve.'], ['Alors, qu’est-ce qu’il frotte ?', 'descartes', 'Une ligne qui n’est pas sur le plan du terrain. Les vraies lignes, quelqu’un d’autre les a effacées avant lui.']] },
+    { f: ['stade', 42], trace: 1, a: { descartes: [-36, 0, { p: 'debout', r: .5, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 8, h: 'content' }] }, s: 'ouvre', n: 'Descartes te donne le plan de son terrain. Vous retracez les lignes, carreau par carreau. Le deuxième stade est sauvé !' },
+    { f: ['stade', 42, 'trop'], trace: 1, a: { descartes: [-40, 2, { p: 'debout', r: .5 }], moi: [-10, 10, { p: 'debout', dos: 1 }] }, s: 'boum', n: 'Soudain, une ligne de plus apparaît dans l’herbe. C’est celle que Nox voulait effacer.' },
+    { a: { moi: [30, 6, { p: 'debout', r: -.5 }] }, q: 'descartes', t: 'Comparons-la avec celle de Chartres. Là-bas, la ligne suivait le vecteur ⟨5¦−6⟩. Ici, elle suit ⟨10¦−12⟩.' },
+    { c: [['Je calcule le déterminant !', 'descartes', 'Oui : `5 × (−12) − (−6) × 10 = 0`. Les deux lignes ont la même direction. Elles sont parallèles.'], ['C’est la même direction.', 'descartes', 'Exact, et le calcul le prouve : `5 × (−12) − (−6) × 10 = 0`. Les deux lignes sont parallèles.']] },
+    { pap: 'carnet', m: 2 },
+    { q: 'descartes', t: 'Deux lignes parallèles ne se croisent jamais. Il nous en faut une troisième, qui va dans une autre direction.' },
+    { f: ['stade', 42, 'trop'], noir: 1, a: { descartes: 0, moi: [16, 8, { p: 'debout', dos: 1 }], nox: [-44, 'gradin', { p: 'bras', e: .6, ombre: 1 }] }, cam: [-28, -40, 1.45], s: 'boum', q: 'nox', t: 'Tu as regardé l’image jusqu’au bout. Personne n’avait jamais fait ça pour moi.' },
+    { c: [['Pourquoi tu effaces cette ligne ?', 'nox', 'Parce qu’elle mène à un endroit où plus personne ne doit aller. Arrête de la suivre, s’il te plaît.'], ['Aide-moi à trouver le coupable !', 'nox', 'Non. Si tu le cherches, tu suivras les lignes. Et je ne veux pas que tu ailles là-bas.']] },
+    { a: { nox: 0 }, cam: 0, noir: 0, n: 'Nox est parti. Tu sais maintenant qu’il est innocent. Mais il te cache encore quelque chose…' }
   ] }
 };
 /** l'ordre de l'histoire ; c se joue pendant le match de nuit */
 const ORDRE = ['p', ...[1, 2, 3, 4, 5, 6].flatMap(n => ['a' + n, 'b' + n]), 'n', 'd'];
 /** la saison 2 a sa propre enquête ; elle grandit avec les chapitres */
-const ORDRE2 = ['p2', 'a7', 'b7'], TOUTES = [...ORDRE, ...ORDRE2];
+const ORDRE2 = ['p2', 'a7', 'b7', 'a8', 'b8'], TOUTES = [...ORDRE, ...ORDRE2];
 /** le chapitre d'une scène (0 : aucun), et sa saison */
 const chScene = id => /^[ab]\d+$/.test(id) ? +id.slice(1) : 0, saisonScene = id => ORDRE2.includes(id) ? 2 : 1;
 /** la scène qui ouvre une saison, et le titre de son histoire */
@@ -207,8 +231,10 @@ const OUVRE = { 1: 'p', 2: 'p2' }, TITRE_S = { 1: 'Saison 1 : la place vide', 2:
 const coupe = (E, n) => { const C = CHAPITRES[n - 1]; return !!(C && C.pret && E[C.fin] && E[C.fin].ok); };
 const nbCoupes = E => [1, 2, 3, 4, 5, 6].filter(n => coupe(E, n)).length;
 const sceneVue = (E, id) => !!E.hi[id];
+/** dans l'enquête, une ville raconte ce qu'on a trouvé dans la précédente : on attend d'avoir vu la fin de celle-ci */
+const sceneSuit = (E, id) => { const n = chScene(id); return n < 8 || sceneVue(E, 'b' + (n - 1)); };
 /** cette scène a-t-elle déjà eu lieu dans la partie ? */
-const sceneAtteinte = (E, id) => id === 'p2' ? EPS.some(n => n >= 27 && ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || coupe(E, 7) : id === 'p' ? EPS1.some(n => ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || nbCoupes(E) > 0 : id === 'n' ? E.nox.j > 0 || !!E.hi.n : id === 'd' ? !!E.nox.ok : coupe(E, chScene(id)) || (id[0] === 'a' && !!E.hi[id]);
+const sceneAtteinte = (E, id) => id === 'p2' ? EPS.some(n => n >= 27 && ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || coupe(E, 7) : id === 'p' ? EPS1.some(n => ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || nbCoupes(E) > 0 : id === 'n' ? E.nox.j > 0 || !!E.hi.n : id === 'd' ? !!E.nox.ok : !sceneSuit(E, id) ? false : coupe(E, chScene(id)) || (id[0] === 'a' && !!E.hi[id]);
 /** les scènes qui attendent le joueur, dans l'ordre ; celle d'avant le match de nuit se lance avec le match */
 const scenesDues = (E, L = TOUTES) => L.filter(id => id !== 'n' && !sceneVue(E, id) && sceneAtteinte(E, id));
 /** le match de nuit s'ouvre avec les six coupes, quand on a vu le rendez-vous */
@@ -225,14 +251,14 @@ const PALIERS_MASQUE = [1, 3, 8, 15, 25, 40];
 /** ce qu'il faut faire pour connaître la suite */
 function suiteHistoire(E) {
   if (scenesDues(E, ORDRE).length) return ''; if (!sceneVue(E, 'p')) return 'Elle commence après ta première victoire en saison 1.'; if (nuitAJouer(E)) return 'Le garçon masqué t’attend sous le sixième projecteur.';
-  const n = [1, 2, 3, 4, 5, 6].find(k => !coupe(E, k)); if (n) return `La suite t’attend à la finale du chapitre ${n}.`; return E.nox.ok ? 'Il manque cinq pages au cahier. Il y en a une à trouver dans chaque saison.' : '';
+  const n = [1, 2, 3, 4, 5, 6].find(k => !coupe(E, k)); if (n) return `La suite t’attend à la finale du chapitre ${n} de la saison 1.`; return E.nox.ok ? 'Il manque cinq pages au cahier. Il y en a une à trouver dans chaque saison.' : '';
 }
 /** la même chose, pour la saison 2 */
 function suiteEnquete(E) {
-  if (scenesDues(E, ORDRE2).length) return ''; if (!sceneVue(E, 'p2')) return 'Elle commence après ta première victoire en saison 2.'; if (!coupe(E, 7)) return 'La suite t’attend à la finale de Chartres.'; return 'La suite arrive avec le chapitre 2 de la saison 2.';
+  if (scenesDues(E, ORDRE2).length) return ''; if (!sceneVue(E, 'p2')) return 'Elle commence après ta première victoire en saison 2.'; if (!coupe(E, 7)) return 'La suite t’attend à la finale de Chartres.'; if (!coupe(E, 8)) return 'La suite t’attend à la finale de La Haye.'; return 'La suite arrive avec le chapitre 3 de la saison 2.';
 }
 /** les indices trouvés pendant l'enquête */
-const INDICES = [['p2', 'Les lignes ont disparu', 'En une nuit, les lignes de quatre terrains ont été effacées.'], ['p2', 'Un seul témoin', 'Quelqu’un a vu un joueur masqué à minuit. Personne ne l’a vu effacer les lignes.'], ['b7', 'Une ligne en trop', 'À Chartres, une ligne qui n’est pas sur le plan traverse tout le terrain. Elle montre une direction.'], ['b7', 'Nox sait quelque chose', 'Il ne veut pas que tu suives cette ligne.']];
+const INDICES = [['p2', 'Les lignes ont disparu', 'En une nuit, les lignes de quatre terrains ont été effacées.'], ['p2', 'Un seul témoin', 'Quelqu’un a vu un joueur masqué à minuit. Personne ne l’a vu effacer les lignes.'], ['b7', 'Une ligne en trop', 'À Chartres, une ligne qui n’est pas sur le plan traverse tout le terrain. Elle montre une direction.'], ['b7', 'Nox sait quelque chose', 'Il ne veut pas que tu suives cette ligne.'], ['b8', 'L’image de la caméra', 'À minuit douze, les lignes étaient déjà effacées. Nox est innocent : quelqu’un est passé avant lui.'], ['b8', 'Deux lignes parallèles', 'Les lignes de Chartres et de La Haye ont la même direction. Elles ne se croisent jamais.']];
 const indicesDe = E => INDICES.filter(x => sceneVue(E, x[0]));
 /** note qu'une scène a été vue ; rend les trophées gagnés */
 function noteScene(E, id, j = jourDe()) { const T = []; if (!E.hi[id]) E.hi[id] = j; trophees(E, T, j); return T; }
@@ -248,4 +274,4 @@ function questionsNuit(E, r = tirage()) {
 const derniereQuestion = (E, deja, r = tirage()) => { const ch = r.de([2, 3, 4, 5, 6]); return choisit(E, r.mel(epsDe(ch).flatMap(n => Q[n + 'd'])).filter(q => !deja.includes(q.id)), 1, r)[0]; };
 /** ce que dit Gégé quand la dernière question résiste */
 const ENCORE = ['Ce n’est pas grave, on recommence. Nox, lui, s’arrête toujours ici. Pas toi.', 'Lis bien la correction, puis reprends le ballon. Je t’attends dans le but.', 'Essaie encore une fois. Tu es tout près de la réponse.', 'Prends une feuille, et écris chaque étape. On a toute la nuit.'];
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

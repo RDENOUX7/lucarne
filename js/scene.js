@@ -28,6 +28,8 @@ const PEAU_BALLON = {
   signes: (x, y, z) => { const c = Math.floor((Math.atan2(z, x) / Math.PI + 1) * 3), a = ((Math.atan2(z, x) / Math.PI + 1) * 3) % 1 - .5, b = y; if (Math.abs(b) > .62) return 0; const p = c % 2; return Math.abs(b) < .11 && Math.abs(a) < .3 ? 1 + p : !p && Math.abs(a) < .1 && Math.abs(b) < .34 ? 1 : 0; },
   sixcoupes: (x, y, z) => { if (Math.abs(y) > .86) return 0; const a = ((Math.atan2(z, x) / Math.PI + 1) * 3 + (y + 1) * .7) % 6, i = Math.floor(a), f = a - i; return f < .14 ? 0 : 1 + i; },
   inconnue: (x, y, z) => { const a = Math.abs(x), b = Math.abs(y); return Math.abs(z) > .3 && Math.abs(a - b * .85) < .13 && b < .62 ? 1 : Math.abs(z) < .09 ? 2 : 0; },
+  quadrille: (x, y, z) => { const a = Math.atan2(x, z) / 3.1416 * 6 + 12, b = Math.asin(Math.max(-1, Math.min(1, y))) / 1.5708 * 3 + 9, m = v => Math.abs(((v + .5) % 1) - .5); return m(a / 3) < .035 || m(b / 3) < .05 ? 1 : m(a) < .075 && Math.abs(y) < .92 || m(b) < .075 ? 2 : 0; },
+  constell: (x, y, z) => { const c = Math.floor((Math.atan2(z, x) / Math.PI + 1) * 3), a = ((Math.atan2(z, x) / Math.PI + 1) * 3) % 1, P = [[.12, .3], [.36, -.3], [.6, .2], [.86, -.34]], e = Math.sqrt(Math.max(.1, 1 - y * y)); for (const [u, v] of P) { const p = Math.abs(a - u) * e * 1.05, q = Math.abs(y - v); if (p + q < .11 || p < .025 && q < .19 || q < .025 && p < .19) return 1; } for (let i = 0; i < 3; i++) { const [u0, v0] = P[i], [u1, v1] = P[i + 1], t = (a - u0) / (u1 - u0); if (t > 0 && t < 1 && Math.abs(y - v0 - (v1 - v0) * t) < .035) return 2; } return 0; },
   spirale: (x, y, z) => { const q = Math.hypot(x, y), t = Math.atan2(y, x * Math.sign(z || 1)) / 6.2832; return ((q * 3.1 - t) % 1 + 1) % 1 < .34 ? 1 : 0; },
   racine: (x, y, z) => { for (const s of [1, -1]) { const a = x * s, b = y; if (z * s > .2) { const q = (x0, y0, x1, y1) => { const dx = x1 - x0, dy = y1 - y0, t = Math.max(0, Math.min(1, ((a - x0) * dx + (b - y0) * dy) / (dx * dx + dy * dy))); return Math.hypot(a - x0 - t * dx, b - y0 - t * dy); }; if (Math.min(q(-.62, .05, -.42, -.02), q(-.42, -.02, -.18, .5), q(-.18, .5, .06, -.45), q(.06, -.45, .66, -.45)) < .085) return 1; } } return 0; }
 };
@@ -262,6 +264,14 @@ class Scene {
     [[.08, '#5fffb0', .5, 0], [.92, '#ff6ad0', .44, 1.9], [.5, '#6fd4ff', .36, 3.6]].forEach(([u, c, v, p]) => { const a = Math.sin(t * v + p) * .62; g.strokeStyle = c; for (let i = -3; i <= 3; i++) for (const [e, o] of [[6, .1], [2, .55]]) { g.lineWidth = e; g.globalAlpha = o; const x = u * W + i * 11; g.beginPath(); g.moveTo(Math.round(x), y0); g.lineTo(Math.round(x + Math.tan(a) * L), y0 - L); g.stroke(); } });
     g.globalAlpha = 1;
   }
+  /** le brouillard : des nappes qui glissent lentement devant la tribune et sur la pelouse */
+  brume(t) {
+    const g = this.g, F = FIN, W = this.W, u = window.__calme ? 3 : t; g.fillStyle = '#e9f0f3'; for (let i = 0; i < 11; i++) { const y = this.stade.yb - 84 + i * 19 + Math.sin(u * .3 + i) * 3, l = 70 + (i * 37) % 50, x = ((u * (5 + i % 4 * 2) * (i % 2 ? 1 : -1) + i * 61) % (W + l * 2) + W + l * 2) % (W + l * 2) - l, e = 5 + i % 3 * 2; for (const [k, o] of [[1, .07], [.74, .08], [.46, .08]]) { g.globalAlpha = o; g.beginPath(); g.ellipse(x * F, y * F, l * k * F, e * k * F, 0, 0, 6.3); g.fill(); } } g.globalAlpha = 1;
+  }
+  /** les constellations : des points qui s'allument l'un après l'autre, puis les lignes qui les relient */
+  constellations(t) {
+    const g = this.g, F = FIN, W = this.W, haut = this.yb - 116, u = window.__calme ? 5 : t % 13; if (haut < 40) return; CONSTELL.forEach((P, k) => { const q = u - k * .8, pt = ([x, y]) => [x * W * F, (y / 64 * Math.max(20, haut - 14) + 8) * F]; g.globalAlpha = Math.min(1, Math.max(0, 12.4 - u) * 2) * .75; g.strokeStyle = '#bcd4ff'; g.lineWidth = 2; for (let i = 1; i < P.length; i++) { const z = Math.max(0, Math.min(1, (q - i * .55) * 2)); if (!z) continue; const a = pt(P[i - 1]), b = pt(P[i]); g.beginPath(); g.moveTo(...a); g.lineTo(a[0] + (b[0] - a[0]) * z, a[1] + (b[1] - a[1]) * z); g.stroke(); } P.forEach((p, i) => { if (q < i * .55 - .1) return; const [x, y] = pt(p).map(Math.round), s = Math.sin(t * 3 + i * 2 + k) > .4 ? 1 : 0; g.fillStyle = '#ffffff'; g.fillRect(x - 2, y - 2, 4, 4); g.fillRect(x - 5 - s, y - .5, 10 + s * 2, 1); g.fillRect(x - .5, y - 5 - s, 1, 10 + s * 2); }); }); g.globalAlpha = 1;
+  }
   /** le vent de sable : des filets qui passent de gauche à droite, par rafales */
   ventDeSable(t, dt) {
     const g = this.g, W = this.W * FIN, H = this.H * FIN; if (!this.meteo) this.meteo = Array.from({ length: 74 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .5 + Math.random() * .8, p: Math.random() * 6, c: ['#ffeec4', '#f2cf94', '#d9a765'][(Math.random() * 3) | 0] }));
@@ -296,7 +306,7 @@ class Scene {
   }
   /** la pluie, la neige : quelques traits qui tombent devant tout le reste */
   dessineMeteo(t, dt) {
-    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'lasers') return this.lasers(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t); if (m === 'aurore') return this.aurores(t); if (m === 'confettis') return this.confettisDuCiel(t, dt); if (m === 'fumees') return this.fumees(t); if (m === 'braises') return this.braises(t, dt);
+    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'lasers') return this.lasers(t); if (m === 'brume') return this.brume(t); if (m === 'etoiles') return this.constellations(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t); if (m === 'aurore') return this.aurores(t); if (m === 'confettis') return this.confettisDuCiel(t, dt); if (m === 'fumees') return this.fumees(t); if (m === 'braises') return this.braises(t, dt);
     const g = this.g, W = this.W * FIN, H = this.H * FIN, neige = m === 'neige'; if (m === 'orage') this.eclair(t); if (!this.meteo) this.meteo = Array.from({ length: neige ? 90 : 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6 }));
     if (window.__calme) dt = 0; g.fillStyle = neige ? '#ffffff' : '#cfe4f2'; for (const p of this.meteo) { if (neige) { p.y += p.v * 62 * dt; p.x += (Math.sin(t * 1.3 + p.p) * 20 + 6) * dt; g.globalAlpha = .55 + p.v * .35; const s = p.v > .95 ? 3 : 2; g.fillRect(p.x | 0, p.y | 0, s, s); } else { p.y += p.v * 860 * dt; p.x -= p.v * 130 * dt; g.globalAlpha = .2 + p.v * .22; const L = Math.round(p.v * 15); for (let i = 0; i < 3; i++) g.fillRect(Math.round(p.x) - i, Math.round(p.y) + i * L / 3 | 0, 1, Math.ceil(L / 3)); } if (p.y > H) { p.y = -10; p.x = Math.random() * W * 1.15; } if (p.x < -4) p.x += W + 8; if (p.x > W + 60) p.x -= W + 60; } g.globalAlpha = 1;
   }
@@ -325,4 +335,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

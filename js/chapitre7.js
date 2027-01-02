@@ -294,4 +294,4 @@ Object.assign(FICHES, {
 Object.assign(REPERES, { 27: [[0, 'L’accroche'], [25, 'Le problème'], [54, 'La découverte'], [90, 'L’explication'], [169, 'Un exemple'], [212, 'À toi'], [373, 'Comme en contrôle'], [412, 'Le récap']] });
 
 if (typeof module !== 'undefined') module.exports = { ditVec, pourquoiVec };
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

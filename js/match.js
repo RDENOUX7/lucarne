@@ -1,18 +1,18 @@
 /* LUCARNE : le match. Une question = une action (attaque ou défense) ; la bonne réponse décide de tout, le geste ne donne que du spectacle et une pièce. */
 'use strict';
 
-const NOMS_GARDIEN = { ombre: 'l’Ombre', gege: 'Tonton Gégé', harriot: 'Thomas Harriot', chasles: 'Michel Chasles', bastos: 'Bastos', igor: 'Igor le Grand', mur: 'le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'François Viète', khwarizmi: 'al-Khwarizmi' };
-const COURTS = { ombre: 'L’Ombre', gege: 'Gégé', harriot: 'Harriot', chasles: 'Chasles', bastos: 'Bastos', igor: 'Igor', mur: 'Le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'Viète', khwarizmi: 'Al-Khwarizmi' };
+const NOMS_GARDIEN = { ombre: 'l’Ombre', gege: 'Tonton Gégé', harriot: 'Thomas Harriot', chasles: 'Michel Chasles', descartes: 'René Descartes', bastos: 'Bastos', igor: 'Igor le Grand', mur: 'le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'François Viète', khwarizmi: 'al-Khwarizmi' };
+const COURTS = { ombre: 'L’Ombre', gege: 'Gégé', harriot: 'Harriot', chasles: 'Chasles', descartes: 'Descartes', bastos: 'Bastos', igor: 'Igor', mur: 'Le Mur', euclide: 'Euclide', pythagore: 'Pythagore', archimede: 'Archimède', viete: 'Viète', khwarizmi: 'Al-Khwarizmi' };
 /** l'entraînement qui ouvre la revanche après une finale perdue */
 const ENTRAI = { nom: 'Entraînement', lieu: 'Le terrain d’entraînement', stade: 2, tirs: 3, seuil: 2 };
 const DECRA = { c: 'deca', nom: 'Match retour', lieu: 'Le city', stade: 1, tirs: 3, seuil: 2 }, AMI = { c: 'ami', nom: 'Match amical', lieu: 'La plage', stade: 11, tirs: 5, seuil: 4 };
 /** où et contre qui on joue */
 const infoMatch = (ep, c) => { const F = chFin(c); return F ? { ...FINALE, stade: CHAPITRES[F - 1].stade } : c === 'deca' ? DECRA : c === 'defi' ? { ...DEFI, stade: stadeDuJour(E), ...(R => R ? { nom: R.nom, seuil: R.seuil } : {})(regleDuJour(E)) } : c === 'ami' ? AMI : c === 'nuit' ? NUIT : chEntr(c) ? ENTRAI : nivDe(ep, c); };
 /** ce qu'on entend derrière la foule : les vagues au bord de la mer, la pluie quand il pleut */
-const ambianceDe = n => [7, 8].includes(STADES[n].base) ? 'mer' : ['pluie', 'orage'].includes(STADES[n].meteo) ? 'pluie' : 'stade';
+const ambianceDe = n => [7, 8, 22].includes(STADES[n].base) ? 'mer' : ['pluie', 'orage'].includes(STADES[n].meteo) ? 'pluie' : 'stade';
 /** l'ambiance d'un stade : tableau d'affichage, volume de la foule */
 const baseDe = niv => STADES[niv].base || niv;
-const ENCRES = [0, '#fbf6e0', '#1a2233', '#fff6e2', '#ffffff', '#3a2415', '#fff3dc', '#14324e', '#fff6e2', '#f2fbfa', '#fff0fa', '#2a2436', '#3a2415', '#fff3dc', '#fff6dc', '#fff6e2', '#eafff6', '#f6f2e0', '#fff6e2', '#3a2415', '#1a2233'];
+const ENCRES = [0, '#fbf6e0', '#1a2233', '#fff6e2', '#ffffff', '#3a2415', '#fff3dc', '#14324e', '#fff6e2', '#f2fbfa', '#fff0fa', '#2a2436', '#3a2415', '#fff3dc', '#fff6dc', '#fff6e2', '#eafff6', '#f6f2e0', '#fff6e2', '#3a2415', '#1a2233', '#fff6e2', '#123a5c', '#14324e', '#fff6e2'];
 const hasard = L => L[Math.floor(Math.random() * L.length)];
 const BUTS = ['Imparable !', 'Bien joué !', 'La grande classe !', 'Propre !', 'Quel joueur !'];
 /** ce que le commentateur dit avant un match, selon le retard */
@@ -46,10 +46,10 @@ function solution(o, choix, q) {
   if (o.t === 'puces') return M(enListe(parValeur(choix.filter(c => c.ok)).map(c => c.t)));
   if (o.t === 'int') return M(IV(...o.r));
   if (o.t === 'ordre') return '';
-  if (o.t === 'sol') return M(o.r.length ? enListe(o.r.map(v => `\`x ${o.lab ? '≠' : '='} ${nb(v)}\``), o.lab ? 'et' : 'ou') : o.lab ? 'Aucune valeur interdite' : 'Aucune solution');
+  if (o.t === 'sol') return M(o.r.length ? enListe(o.r.map(v => `\`${o.nx || 'x'} ${o.lab ? '≠' : '='} ${nb(v)}\``), o.lab ? 'et' : 'ou') : o.lab ? 'Aucune valeur interdite' : 'Aucune solution');
   if (o.t === 'bal') return M(`\`x = ${nb(o.r)}\``);
   if (o.t === 'equa') return M('`' + o.sol + '`');
-  if (o.t === 'vec') return `<span class="mots">${M(ditVec(o.r))}</span>`;
+  if (o.t === 'vec') return o.sol ? `<span class="mots">${o.sol.split('<br>').map(M).join('<br>')}</span>` : `<span class="mots">${M(ditVec(o.r))}</span>`;
   return M(String(choix.find(c => c.ok).t));
 }
 /** corrige une réponse. rep : numéro du choix, nombre, [haut, bas], ou liste de numéros */
@@ -95,7 +95,7 @@ function juge(o, choix, rep) {
     const i = o.r.Z.findIndex((v, k) => !!v !== !!rep.Z[k]), ou_ = i === 0 ? `avant ${nb(o.z[0])}` : i === o.z.length ? `après ${nb(o.z[i - 1])}` : `entre ${nb(o.z[i - 1])} et ${nb(o.z[i])}`; return { ok: false, dit: `Regarde ${ou_} : ${o.r.Z[i] ? 'ces nombres conviennent' : 'ces nombres ne conviennent pas'}.` };
   }
   if (o.t === 'equa') { const [X, N] = rep, [A, B] = o.r, ok = Math.abs(X * B - N * A) < 1e-9 && (X !== 0 || N !== 0); return { ok, dit: ok ? '' : (X === 0 && N === 0 ? 'Les deux côtés sont exactement pareils : cette équation ne dit rien.' : o.err && o.err([X, N])) || '' }; }
-  if (o.t === 'vec') { const ok = rep[0] === o.r[0] && rep[1] === o.r[1]; return { ok, dit: ok ? '' : (o.err && o.err(...rep)) || pourquoiVec(o.r, rep) }; } // rep : [vers la droite, vers le haut]
+  if (o.t === 'vec') { const ok = o.bon ? !!o.bon(...rep) : rep[0] === o.r[0] && rep[1] === o.r[1]; return { ok, dit: ok ? '' : (o.err && o.err(...rep)) || (o.poser ? pourquoiPos : pourquoiVec)(o.r, rep) }; } // rep : [vers la droite, vers le haut] ; bon : quand plusieurs réponses conviennent
   if (o.t === 'ordre') { const ok = rep.length === o.n && rep.every((i, k) => choix[i].k === k + 1); return { ok, dit: ok ? '' : o.e }; }
   const c = choix[rep]; return { ok: !!c.ok, dit: c.ok ? '' : c.e || '' };
 }
@@ -114,12 +114,14 @@ ECRANS.match = (s, { ep, c }) => {
   const I = infoMatch(ep, c), F = chFin(c), leger = LEGERS.includes(c) || !!chEntr(c), defi = c === 'defi', nuit = c === 'nuit', regle = defi ? regleDuJour(E) : null, neuf = E.tirs === 0, qs = c === 'deca' ? questionsDecrassage(E) : defi ? questionsDefi(E) : c === 'ami' ? choisit(E, Q[ep + 'm'], AMI.tirs, tirage()) : nuit ? questionsNuit(E) : leger ? questionsEntrainement(E, c[1]) : questionsMatch(E, ep, c), avant = photo(E), J = dessinJoueur(), base = baseDe(I.stade), hz = tirage(); let G = STADES[I.stade].gardien;
   const cleAdv = nuit ? 'nox' : leger ? 'quartier' : tireEquipe(E, c), AD = EQUIPES[cleAdv], R0 = { ...distribue(J, equipeDe(E), cleAdv) }; R0.moi = { ...J, nom: J.nom };
   // les questions sont tirées tout de suite : chacune reçoit une action qui lui va, jamais deux fois la même
-  const Tq = qs.map(R => { const r = tirage(); return { R, r, o: R.f(r) }; }), sn = scenario(qs.length, I.seuil, hz, { finale: !!F || nuit, simple: neuf || (leger && !nuit), premier: neuf, force: regle && regle.f }), acts = choisitActions(E, Tq.map(q => q.o.t), sn.cotes, hz); if (neuf && Tq[0].o.t !== 'vec') acts[0] = 'penalty'; if (nuit) acts[I.tirs - 1] = 'penalty'; Tq.forEach((q, i) => { if (ACTIONS[acts[i]].pl && ACTIONS[acts[i]].c === 'def') q.o = enDefense(q.o); });
+  const Tq = qs.map(R => { const r = tirage(); return { R, r, o: R.f(r) }; }), sn = scenario(qs.length, I.seuil, hz, { finale: !!F || nuit, simple: neuf || (leger && !nuit), premier: neuf, force: regle && regle.f }), typeDe = o => o.poser ? 'pt' : o.t; Tq.forEach((q, i) => { // une question qui parle d'une passe à un coéquipier va toujours avec une attaque : on l'échange avec une autre
+    if (!q.o.att || sn.cotes[i] === 'att') return; const moitie = k => !F || (k < 6) === (i < 6), j = Tq.findIndex((x, k) => sn.cotes[k] === 'att' && !x.o.att && moitie(k)); if (j >= 0) [Tq[i], Tq[j]] = [Tq[j], Tq[i]]; });
+  const acts = choisitActions(E, Tq.map(q => typeDe(q.o)), sn.cotes, hz); if (neuf && Tq[0].o.t !== 'vec') acts[0] = 'penalty'; if (nuit) acts[I.tirs - 1] = 'penalty'; Tq.forEach((q, i) => { if (ACTIONS[acts[i]].pl && ACTIONS[acts[i]].c === 'def') q.o = enDefense(q.o); });
   const m = { ep, c, n: qs.length, buts: 0, res: [], sujets: [], indices: 0, nous: 0, eux: sn.h, h: sn.h, retard: sn.h, adv: leger ? '' : cleAdv, marque: [], parfaits: 0, ...(defi ? { chrono: 0, seuil: I.seuil, dim: regle ? 1 : 0 } : c === 'ami' || nuit ? { seuil: I.seuil } : {}) }; let q = null, i = -1, clos = false, phase = '', P = null; // P : le terrain du meneur de jeu, quand la question se trace au doigt
   s.dataset.niv = base; s.style.setProperty('--k1', J.tenue.c1); s.style.setProperty('--k2', J.tenue.c2); s.style.setProperty('--a1', AD.k.c1); s.style.setProperty('--a2', AD.k.c2);
   s.innerHTML = `<canvas class="scene"></canvas><header class="tabl"><button class="pan carre" data-stop aria-label="Quitter le match">${imgIcone('croix')}</button><div class="pan score"><span><i class="mc"></i>${nomJoueur()}</span><b aria-label="Score"></b><span>${AD.court}<i class="mc eux"></i></span></div></header><div class="tirs" aria-hidden="true"></div><div class="pan geant" aria-live="polite"><p class="occ"></p><div class="d"></div></div><div class="cibles"></div><div class="bas"></div>`;
   const sc = new Scene($('.scene', s)); sc.ballonCol = ballonDe(E.joueur.ballon); sc.fete = E.joueur.fete; sc.id = ACTIONS[acts[0]].pl ? 'penalty' : acts[0]; const geant = $('.geant', s), bas = $('.bas', s), cibles = $('.cibles', s);
-  const prepare = () => { const X = sc.base; sc.prepare(I.stade, R0, LJ(), HJ(), Math.min(212, Math.max(168, HJ() * .265))); if (X && q && !P) installe(X); }; prepare(); sc.demarre(); Son.ambiance(ambianceDe(I.stade), [0, .12, .2, .34, .46, .26, .3, .27, .27, .3, .2, .28, .16, .16, .3, .16, .16, .3, .05, .12, .24][base]);
+  const prepare = () => { const X = sc.base; sc.prepare(I.stade, R0, LJ(), HJ(), Math.min(212, Math.max(168, HJ() * .265))); if (X && q && !P) installe(X); }; prepare(); sc.demarre(); Son.ambiance(ambianceDe(I.stade), [0, .12, .2, .34, .46, .26, .3, .27, .27, .3, .2, .28, .16, .16, .3, .16, .16, .3, .05, .12, .24, .24, .12, .24, .24][base]);
   $('.scene', s).addEventListener('pointerdown', () => sc.tape()); // le geste au bon moment ; et après l'action, abréger la célébration
   sc.surGeste = n => { Son.joue(n === 2 ? 'serie' : n ? 'ok' : 'tic', n === 2 ? .9 : .6); if (n === 2) vibre([12, 20, 12]); };
   const tableau = () => {
@@ -158,7 +160,7 @@ ECRANS.match = (s, { ep, c }) => {
   const droite = (D, el, encre) => { const p = PX(), c = (D.k ? peintDessin : peintDroite)(D, Math.floor(Math.min(el.clientWidth - 3, 400) / p), encre).toile(); c.className = 'droite'; c.style.width = c.lw * p + 'px'; c.style.height = c.lh * p + 'px'; c.setAttribute('role', 'img'); c.setAttribute('aria-label', D.k ? DESSINS[D.k].dit(D) : 'Droite graduée. ' + (D.I || []).map(i => iv(...i)).join(' et ')); return c; };
   function suivante() {
     i++; if (!phase && (F || nuit) && i === 5 && !m.pause) { m.pause = 1; i--; rangePlan(); return miTemps(); } if (nuit && i === m.n - 1 && !m.seul) { m.seul = 1; i--; return noxSenVa(); } if (i >= m.n + (phase ? 3 : 0)) { rangePlan(); return fin(); } const { R, r, o } = Tq[i], A = ACTIONS[acts[i]];
-    if (A.pl && !E.montre.includes('gg:passe')) { q = null; i--; for (const x of [geant, bas, cibles]) x.classList.add('parti'); rangePlan(); $$('.annonce,.fiche,.souffle', s).forEach(x => x.remove()); sc.arrete(); essaiPasse(R0, sc.ballonCol).then(fait => { if (clos) return; if (fait) { E.montre.push('gg:passe'); garde(); } sc.demarre(); suivante(); }); return; }
+    const geste_ = o.poser ? 'gg:place' : 'gg:passe'; if (A.pl && !E.montre.includes(geste_)) { q = null; i--; for (const x of [geant, bas, cibles]) x.classList.add('parti'); rangePlan(); $$('.annonce,.fiche,.souffle', s).forEach(x => x.remove()); sc.arrete(); essaiPasse(R0, sc.ballonCol, o.poser).then(fait => { if (clos) return; if (fait) { E.montre.push(geste_); garde(); } sc.demarre(); suivante(); }); return; }
     const ch = o.c ? (o.fixe || o.t === 'fam' ? o.c.slice() : r.mel(o.c)) : []; q = { R, o, ch, rep: ['puces', 'ordre'].includes(o.t) ? [] : null, txt: o.t === 'tr' ? o.r.map(() => '') : o.t === 'sol' ? Array(o.mx).fill('') : ['', ''], nb: null, E: o.eq, H: [], annule: 1, T: [], S: o.t === 'zone' ? { Z: o.r.Z.map(() => 0), P: o.r.P.map(() => 0) } : null, W: o.t === 'tab' ? casesTab(o).map((l, j) => l.map((v, k) => o.vide.includes(j) && (k % 2 === 0 || j === o.T.L.length) ? '' : v)) : null, sg: o.t === 'tr' ? casesDe(o.m) : [], cro: [null, null], ou: 0, essai: 0, attente: false };
     tableau(); if (!A.pl) rangePlan(); const X0 = installe({ cote: hz.pf() ? 1 : -1 }); if (A.pl) { const a = P; P = new Meneur(s, o, sc.roles, A.c === 'att', sc.ballonCol, STADES[I.stade].pelouse); Object.assign(P.X, { ...X0, r: P.X.r, copain: X0.ami }); P.change = () => maj(); s.classList.add('planon'); sc.arrete(); if (a) a.arrete(); } $('.occ', geant).className = 'occ ' + A.c; $('.occ', geant).innerHTML = `<b${defi ? ' class="chrono"' : ''}>${phase ? `${i - m.n + 1}/3` : defi ? montreChrono() : minute(i) + '′'}</b><span>${A.nom(X0)}</span>`; { const t_ = $('.occ', geant), o_ = $('span', t_), l_ = e => e.getBoundingClientRect().width; o_.style.flex = 'none'; if (A.nom2 && l_(o_) + l_($('b', t_)) + 9 > l_(t_)) o_.textContent = A.nom2(X0); o_.style.flex = ''; } geant.classList.remove('parti'); bas.classList.remove('parti'); cibles.classList.remove('parti'); $$('.annonce,.fiche,.souffle', s).forEach(x => x.remove());
     $('.d', geant).innerHTML = `${M(o.q).replace(/\n/g, '<br>')}${o.g !== undefined ? `<span class="gros">${M(String(o.g))}</span>` : ''}${o.s ? `<small>${M(o.s)}</small>` : ''}`; if (o.g !== undefined) ajusteG($('.d .gros', geant), o.g); if (o.t === 'bal') o.d = { k: 'balance', g: o.eq.slice(0, 2), d: o.eq.slice(2) }; if (o.d) $('.d', geant).append(droite(o.d, $('.d', geant), ENCRES[base])); $('.d', geant).scrollTop = 0;
@@ -197,7 +199,7 @@ ECRANS.match = (s, { ep, c }) => {
     else if (o.t === 'sol') {
       $$('[data-nb]', bas).forEach((b, k) => { b.classList.toggle('vise', k === q.nb); b.setAttribute('aria-pressed', k === q.nb); });
       const L = $('.sols .lig', bas), eg = o.lab ? '≠' : '=', n = q.nb || 0; L.className = 'lig' + (n > 2 ? ' trois' : '');
-      L.innerHTML = n ? Array.from({ length: n }, (_, k) => `${k && n > 2 ? `<b>${k === n - 1 ? (o.lab ? 'et' : 'ou') : ';'}</b>` : k ? `<b>${o.lab ? 'et' : 'ou'}</b>` : ''}<span>${k && n > 2 ? '' : `<i>x ${eg}</i>`}<button class="case${q.ou === k ? ' ici' : ''}" data-ou="${k}" aria-label="Nombre ${k + 1}">${q.txt[k]}</button></span>`).join('') : `<em>${q.nb === null ? (o.lab ? 'Combien de nombres sont interdits ?' : 'Combien de nombres marchent ?') : o.lab ? 'Aucun nombre n’est interdit.' : 'Aucun nombre ne marche.'}</em>`;
+      L.innerHTML = n ? Array.from({ length: n }, (_, k) => `${k && n > 2 ? `<b>${k === n - 1 ? (o.lab ? 'et' : 'ou') : ';'}</b>` : k ? `<b>${o.lab ? 'et' : 'ou'}</b>` : ''}<span>${k && n > 2 ? '' : `<i>${o.nx || 'x'} ${eg}</i>`}<button class="case${q.ou === k ? ' ici' : ''}" data-ou="${k}" aria-label="Nombre ${k + 1}">${q.txt[k]}</button></span>`).join('') : `<em>${q.nb === null ? (o.lab ? 'Combien de nombres sont interdits ?' : 'Combien de nombres marchent ?') : o.lab ? 'Aucun nombre n’est interdit.' : 'Aucun nombre ne marche.'}</em>`;
       $$('.pave button', bas).forEach(b => { b.disabled = q.nb === 0 || (q.nb === 1 && b.dataset.k === 'bas'); });
     }
     else if (o.t === 'bal' || o.t === 'ine') {
@@ -347,6 +349,7 @@ const ajusteG = (el, g) => { let k = tailleG(g); do { el.className = 'gros ' + T
 /** ce qu'une clé de photo() annonce : [icône, texte] */
 const NOUVEAU = k => {
   let m; if ((m = /^(\d+)([mdl])$/.exec(k))) return ['ballon', `Match ${NIV[m[2]].nom} ouvert`]; if ((m = /^(\d+)c$/.exec(k))) return ['feuille', `La copie de l’épisode ${m[1]} est ouverte`];
+  if ((m = /^(\d+)va$/.exec(k))) return ['ecran', 'La salle VAR est ouverte'];
   if ((m = /^e(\d+)$/.exec(k))) { const e = EPISODES[m[1] - 1], C = CHAPITRES[e.ch - 1]; return C.eps[0] === e.n && C.n > 1 ? ['terrain', C.sai && C.no === 1 ? `La saison ${C.sai} est ouverte : ${C.titre}` : `${nomCh(C)} ouvert : ${C.titre}`] : ['joue', `Épisode ${e.n} ouvert : ${e.titre}`]; }
   if ((m = /^z(\w)$/.exec(k))) { const C = CHAPITRES[chFin(m[1]) - 1]; return m[1] === C.fin ? ['etoile', `La finale est ouverte : ${nomBoss(C, 1)} t’attend`] : ['feuille', 'La copie du chapitre est ouverte']; }
   if (k[1] === ':') { const o = objet(k), R = RAYONS[k[0]]; return o ? [R.ic, `${R.nom} : ${o.nom}`] : null; } return null;
@@ -382,9 +385,9 @@ ECRANS.resultat = (s, { m, r }) => {
 ECRANS.platine = (s, n) => {
   const N_ = PLATINES[n] ? +n : 1, [id_, te_, st_, mot_] = PLATINES[N_], p = PX(), W = Math.ceil(LJ() / p), H = Math.ceil(HJ() / p), yg = Math.round(H * .66), k = tenueDe(te_), st = peintStade(st_, W, H, yg, k), J = dessinJoueur(), e = 2.3, P = { ...POSES.joie2 }, f = figure({ ...optsJoueur(J), s: e, pose: P, tenue: k, toge: 0, humeur: 'content', haut: 92, large: 84 }), c = peintTrophee(id_, true), g2 = new Buf(c.lw, c.lh); g2.d.set(new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer));
   const images = [2, 3].map(i => { const b = st.image(i, .7), x = Math.round(W / 2), y = yg + 40, X0 = x * b.e - g2.W, Y0 = Math.round((y + (P.mG[1] + P.mD[1]) / 2 * e - g2.h * 2 + 6) * b.e); b.colle(f.b, x - f.ox, y - f.oy); for (let j = 0; j < g2.H * 2; j++) for (let q = 0; q < g2.W * 2; q++) { const v = g2.d[(j >> 1) * g2.W + (q >> 1)]; if (v) b.f(X0 + q, Y0 + j, v); } return b.toile(); });
-  s.innerHTML = `<canvas class="scene"></canvas><div class="verdict"><h1>100 %</h1><p class="pan final seul"><span>Chapitre ${N_} terminé</span></p></div><div class="bas fixe avecnav"><p class="pan promesse">Toutes les questions, les copies et la finale : ce chapitre est à toi. ${pluriel(E.buts, 'action réussie', 'actions réussies')} en ${pluriel(E.jours.length, 'jour')}, et la tenue ${mot_} t’attend au vestiaire.</p>${bouton('Voir mes trophées', 'or grand', 'data-va="trophees"')}</div>`;
+  s.innerHTML = `<canvas class="scene"></canvas><div class="verdict"><h1>100 %</h1><p class="pan final seul"><span>${nomCh(CHAPITRES[N_ - 1])}, terminé</span></p></div><div class="bas fixe avecnav"><p class="pan promesse">Toutes les questions, les copies et la finale : ce chapitre est à toi. ${pluriel(E.buts, 'action réussie', 'actions réussies')} en ${pluriel(E.jours.length, 'jour')}, et la tenue ${mot_} t’attend au vestiaire.</p>${bouton('Voir mes trophées', 'or grand', 'data-va="trophees"')}</div>`;
   const t = $('.scene', s), g = t.getContext('2d'), WF = W * FIN, HF = H * FIN; t.width = WF; t.height = HF; t.style.width = W * p + 'px'; t.style.height = H * p + 'px'; const pluie = Array.from({ length: 80 }, () => ({ x: Math.random() * WF, y: Math.random() * HF, v: 48 + Math.random() * 68, c: hasard(['#ffd23e', '#fffaea', '#4fb3e8', '#e0412f', '#6cc067']), f: Math.random() * 6 })); let vie = true, av = 0;
   const dessine = ms => { if (!vie) return; requestAnimationFrame(dessine); if (ms - av < 40) return; const dt = Math.min(.1, (ms - av) / 1000); av = ms; g.drawImage(images[Math.floor(ms / 130) % 2], 0, 0); for (const q of pluie) { q.y += q.v * dt; q.x += Math.sin(ms / 300 + q.f); if (q.y > HF) { q.y = -6; q.x = Math.random() * WF; } g.fillStyle = q.c; g.fillRect(q.x | 0, q.y | 0, Math.sin(ms / 110 + q.f) > 0 ? 4 : 2, 3); } }; requestAnimationFrame(dessine);
   Son.ambiance('stade', .5); return { ferme: () => { vie = false; }, redim: 1, apres: () => { Son.joue('lucarne'); setTimeout(() => Son.joue('gagne'), 500); vibre([40, 60, 40, 60, 200]); } };
 };
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

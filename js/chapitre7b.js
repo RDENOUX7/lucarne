@@ -519,4 +519,4 @@ Object.assign(REPERES, {
   28: [[0, 'L’accroche'], [26, 'Le problème'], [52, 'La découverte'], [90, 'L’explication'], [157, 'Un exemple'], [199, 'À toi'], [341, 'Comme en contrôle'], [373, 'Le récap']],
   29: [[0, 'L’accroche'], [22, 'Le problème'], [51, 'La découverte'], [90, 'L’explication'], [152, 'Un exemple'], [197, 'À toi'], [383, 'Comme en contrôle'], [433, 'Le récap']]
 });
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

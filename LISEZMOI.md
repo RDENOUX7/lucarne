@@ -1,8 +1,8 @@
 # Lucarne
 
-Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles), 3 (puissances, racines et fractions), 4 (calcul littéral), 5 (équations) et 6 (inégalités et signes) sont jouables en entier. Saison 2 (géométrie) : elle commence avec l'épisode 27, sur les vecteurs, où l'on trace ses passes au doigt.
+Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles), 3 (puissances, racines et fractions), 4 (calcul littéral), 5 (équations) et 6 (inégalités et signes) sont jouables en entier. Saison 2 (géométrie) : les chapitres 1 (vecteurs) et 2 (coordonnées) sont jouables en entier. On y trace ses passes au doigt, on place ses joueurs sur une carte, et on vérifie les décisions de l'arbitre dans la salle VAR. Une carte du monde permet de choisir directement sa saison et son chapitre.
 
-La bonne réponse décide toujours de l'action. Il y a trente-six actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre. Les six coupes réunies, c’est la parade des champions.
+La bonne réponse décide toujours de l'action. Il y a plus de quarante actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre. Les six coupes réunies, c’est la parade des champions.
 
 Chaque jour, une flamme grandit quand on joue, et un défi de cinq questions fait revenir les anciennes erreurs. Tonton Gégé, l'entraîneur, explique le jeu et dit comment gagner chaque objet.
 
@@ -10,7 +10,7 @@ Les joueurs et les clubs cités existent, les matchs sont imaginaires. Tout est 
 
 ## L'installer sur le téléphone
 
-L'adresse du jeu est affichée sur GitHub dans Settings, Pages. Ouvre-la sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos. Il prend moins de 4 Mo sur le téléphone : les vidéos sont lues en ligne, elles n'y restent pas.
+L'adresse du jeu est affichée sur GitHub dans Settings, Pages. Ouvre-la sur le téléphone, puis ajoute-la à l'écran d'accueil (menu de Chrome sur Android, bouton de partage de Safari sur iPhone). Le jeu s'ouvre alors en plein écran, avec son icône. Une fois ouvert une première fois, il marche aussi sans connexion, sauf les vidéos. Il prend moins de 5 Mo sur le téléphone : les vidéos sont lues en ligne, elles n'y restent pas.
 
 La partie est gardée sur le téléphone. Pour changer d'appareil : onglet Coach, Sauvegarde, Copier, puis « Coller une partie » sur l'autre.
 
@@ -25,7 +25,7 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 
 ## Où se trouve quoi
 
-- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre6.js` : celles des chapitres 2 à 6, avec les copies, les fiches et les repères des vidéos. `js/chapitre7.js` : le premier chapitre de la saison 2. `js/meneur.js` : le terrain vu du dessus et les flèches tracées au doigt. `js/beauce.js` : ses décors. `js/dessins.js` : les petits dessins de maths.
+- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre6.js` : celles des chapitres 2 à 6, avec les copies, les fiches et les repères des vidéos. `js/chapitre7.js` et `js/chapitre7b.js` : le chapitre 1 de la saison 2 ; `js/chapitre8.js` et `js/chapitre8b.js` : son chapitre 2. `js/meneur.js` : le terrain vu du dessus et les flèches tracées au doigt, les joueurs qu'on place. `js/var.js` : la salle VAR. `js/monde.js` : la carte du monde. `js/beauce.js`, `js/chartres.js` et `js/touraine.js` : les décors de la saison 2. `js/dessins.js` : les petits dessins de maths.
 - `js/bonus.js` : les épisodes bonus et leur match amical.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
 - `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/jour.js` : la flamme, les anciennes erreurs, le défi du jour et le match du dimanche. `js/histoire.js` : les scènes de l'histoire et les règles du match de nuit. `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.

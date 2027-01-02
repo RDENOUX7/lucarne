@@ -142,4 +142,4 @@ function objetsProches(E, n = 6) {
 }
 
 if (typeof module !== 'undefined') module.exports = { PALIERS, DIMANCHES, CALCULS, flammeVide, bilanFlamme, allume, flammeDepuis, pauseFlamme, semaineFlamme, dues, questionsDefi, regleDuJour, defiDispo, objectif, objetsProches, bilanSemaine, stadeDuJour };
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

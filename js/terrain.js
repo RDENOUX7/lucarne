@@ -3,6 +3,8 @@
 
 const PAL = { K: ENCRE, W: '#fffaea', G: '#4fa84a', g: '#3a8a3e', B: '#4fb3e8', b: '#2b7fb4', Y: '#ffd23e', y: '#d08e1c', R: '#e0412f', r: '#9c2a20', P: '#fbf3dc', p: '#d9cca6', S: '#c3ccd6', s: '#7f8a9b', O: '#b0713a', o: '#7a4a24', N: '#232c42', V: '#6cc067', v: '#3b8a45', M: '#f3cfac' };
 const ICONES = {
+  ecran: ['SSSSSSSSSSSSS', 'SvvvvvvvvvvvS', 'SvvWvvvvvvvvS', 'SvvWvvvvYYvvS', 'SvvWvvvvvYvvS', 'SvvWvvvYvYvvS', 'SvvWvvYvvvvvS', 'SWWWWWWWWWWvS', 'SvvWvvvvvvvvS', 'SSSSSSSSSSSSS', '.....SSS.....', '...SSSSSSS...'],
+  monde: ['KKKK....KKKKK', 'KPPPKKKKPPPpK', 'KPBBPPpPPGGPK', 'KBBBPPpPPPGPK', 'KBBPPPpPKPPpK', 'KPPPKPpKPPPPK', 'KPPKPPKPRPRPK', 'KPPKPPpPPRPpK', 'KGPPKKpPRPRPK', 'KGGPPPpPPPPPK', 'KPPpKKKKPPPPK', 'KKKK....KKKKK'],
   flamme: ['......KK......', '.....KRRK.....', '.....KRRRK....', '....KRRRRK....', '....KRRRRRK...', '...KRRYRRRRK..', '..KRRRYYRRRK..', '..KRRYYYYRRRK.', '.KRRRYYYYYRRK.', '.KRRYYWWYYRRK.', '.KRRYYWWWYRRK.', '..KRRYWWWYRK..', '...KRRYYYRK...', '....KKKKKK....'],
   eteinte: ['......KK......', '.....KssK.....', '.....KsssK....', '....KssssK....', '....KsssssK...', '...KssSssssK..', '..KsssSSsssK..', '..KssSSSSsssK.', '.KsssSSSSSssK.', '.KssSSWWSSssK.', '.KssSSWWWSssK.', '..KssSWWWSsK..', '...KssSSSsK...', '....KKKKKK....'],
   casquette: ['....KKKKKK.....', '..KKRRRRRRKK...', '.KRRRWWRRRRRK..', '.KRRWWWWRRRRRK.', 'KRRRWWWWRRRRRK.', 'KRRRRWWRRRRRRK.', 'KRRRRRRRRRRRRK.', 'KrrrrrrrrrrrKKK', 'KKKKKKKKKKKRRRK', '..KMMMMMMMKKKK.', '..KMKMMKMMK....', '..KMMMMMMMK....', '..KMssssMMK....', '...KMMMMMK.....', '....KKKKK......'],
@@ -46,7 +48,8 @@ const THEMES = {
   4: { abords: '#2a1a58', a: '#4a358c', b: '#523c98', craie: '#7ff0e0', fonce: .5, nuit: '#1c1240', ville: 1 },
   5: { abords: '#d3a062', a: '#e2b678', b: '#eac389', craie: '#fffaf0', fonce: .4, nuit: '#3a2415', desert: 1 },
   6: { abords: '#7c2c30', a: '#a43f3c', b: '#b04a44', craie: '#fff4e2', fonce: .5, nuit: '#2e1428', londres: 1 },
-  7: { abords: '#dcae4c', a: '#55a84c', b: '#61b456', craie: '#fffdf2', fonce: .4, nuit: '#2a3a5a', beauce: 1 }
+  7: { abords: '#dcae4c', a: '#55a84c', b: '#61b456', craie: '#fffdf2', fonce: .4, nuit: '#2a3a5a', beauce: 1 },
+  8: { abords: '#3f8a5e', a: '#4fa868', b: '#59b271', craie: '#fffdf2', fonce: .4, nuit: '#22406a', touraine: 1 }
 };
 /** les coéquipiers, un par épisode */
 const COPAINS = [
@@ -63,8 +66,8 @@ class Carte {
     this.P = (u, v) => { const k = v * a / (1 + (a - 1) * v), y = yt + (yb - yt) * k, w = wt + (wb - wt) * k; return [cx + u * w, y, .6 + .42 * k]; };
     const B = new Buf(W, H), g = graine(41), kit = joueur.tenue, P = this.P, cr = TH.craie;
     // tribune du fond et des côtés ; ou le bord de mer
-    if (TH.plage) this.merDuFond(B, W, yt); else if (TH.ville) this.villeDuFond(B, W, yt); else if (TH.desert) this.desertDuFond(B, W, yt); else if (TH.londres) this.londresDuFond(B, W, yt); else if (TH.beauce) fondBeauce(B, W, yt, 'SAISON 2'); else { B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: TH.fonce, nuit: TH.nuit, idx: 0, exc: 0 });
-    panneaux(B, W, yt - 17, 9, [['CHAPITRE ' + chapitre, '#e0412f', '#fffdf2'], ['BUVETTE', '#fffdf2', '#1a2233'], ['LUCARNE', '#1a2233', '#ffd23e'], ['GARAGE MARTINEZ', '#2b5fd9', '#fffdf2']], graine(9)); }
+    if (TH.plage) this.merDuFond(B, W, yt); else if (TH.ville) this.villeDuFond(B, W, yt); else if (TH.desert) this.desertDuFond(B, W, yt); else if (TH.londres) this.londresDuFond(B, W, yt); else if (TH.beauce) fondBeauce(B, W, yt, 'SAISON 2'); else if (TH.touraine) fondTouraine(B, W, yt, 'SAISON 2'); else { B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: TH.fonce, nuit: TH.nuit, idx: 0, exc: 0 });
+    panneaux(B, W, yt - 17, 9, [['SAISON 1', '#e0412f', '#fffdf2'], ['BUVETTE', '#fffdf2', '#1a2233'], ['LUCARNE', '#1a2233', '#ffd23e'], ['GARAGE MARTINEZ', '#2b5fd9', '#fffdf2']], graine(9)); }
     // abords puis terrain tondu en bandes
     B.rect(0, yt - 8, W, H, TH.abords); const n = 9;
     for (let i = 0; i < n; i++) { const v0 = i / n, v1 = (i + 1) / n, A = P(-1, v0), C = P(1, v0), D = P(1, v1), E = P(-1, v1); B.poly([[A[0], A[1]], [C[0], C[1]], [D[0], D[1] + .6], [E[0], E[1] + .6]], i % 2 ? TH.a : TH.b); }
@@ -80,6 +83,11 @@ class Carte {
     if (TH.beauce) { // du blé tout autour ; sur la pelouse, deux flèches égales
       for (let i = 0; i < 620; i++) { const v = -.04 + g() * 1.1, [x0] = P(-1, v), [x1, y] = P(1, v), k = .6 + Math.max(0, v) * .8, d = g() < .5; const x = d ? g() * (x0 - 1) : x1 + 1 + g() * (W - x1); if (x < 0 || x > W) continue; B.rect(x, y - 4 * k, .5, 4 * k, g() < .5 ? '#b97f28' : '#f9e2a0'); B.rect(x - .5, y - 5.4 * k, 1.5, 1.6 * k, '#fbe6a8'); if (g() < .05) B.disc(x, y - 4 * k, 1.1 * k, '#e0332a'); }
       flecheAuSol(B, P, -.42, .6, -.04, .46, '#ffd23e'); flecheAuSol(B, P, .06, .56, .44, .42, '#8fe8ff');
+    }
+    if (TH.touraine) { // des carreaux, comme sur une carte, et deux axes qui se croisent au milieu
+      for (let i = -8; i <= 8; i++) for (let v = 0; v <= 1; v += .004) { const [x, y] = P(i / 8, v), o = B.lit(x, y); if (o) B.rect(x, y, .5, 1, melange(o, '#e6ffe0', .34)); } for (let j = 0; j <= 14; j++) { const A = P(-1, j / 14), C = P(1, j / 14); for (let x = A[0]; x < C[0]; x += .5) { const o = B.lit(x, A[1]); if (o) B.rect(x, A[1], .5, .5, melange(o, '#e6ffe0', .34)); } }
+      flecheAuSol(B, P, -.5, .5, .56, .5, '#ffd23e', .024); flecheAuSol(B, P, 0, .72, 0, .3, '#ffd23e', .024); for (const [u, v] of [[.25, .357], [-.375, .643]]) { const [x, y] = P(u, v); B.ell(x, y, 3.4, 1.9, '#161226'); B.ell(x, y, 2.4, 1.2, '#ff9ad0'); }
+      for (let i = 0; i < 260; i++) { const v = -.03 + g() * 1.08, [x0] = P(-1, v), [x1, y] = P(1, v), x = g() < .5 ? g() * (x0 - 2) : x1 + 2 + g() * (W - x1); if (x > 0 && x < W) B.disc(x, y, .6 + Math.max(0, v) * 1.1, g() < .6 ? '#2f7350' : ['#56a574', '#ff9ec2', '#fffdf2', '#ffd23e'][Math.floor(g() * 4)]); }
     }
     if (TH.londres) { // un sol de briques rouges ; au milieu, les deux signes de Harriot
       for (let i = 0; i < 26; i++) { const v = i / 26, A = P(-1, v), C = P(1, v); for (let x = A[0] + 1; x < C[0]; x += .5) if (g() < .5) B.rect(x, A[1], .5, .5, '#8c3233'); } for (const [u, v, r, c] of [[-.7, .16, 60, '#ffc48a'], [.7, .2, 60, '#ffc48a'], [0, .6, 90, '#ff9a86']]) { const p = P(u, v); B.halo(p[0], p[1], r, c, .26, 1); }
@@ -113,7 +121,7 @@ class Carte {
     const R = 21; B.halo(cx, h - 6, 40, '#ff8ac0', .8, 1); for (let Y = -R; Y < 5; Y += .5) { if (Y > -9 && (Y + 9) % 3 < .9) continue; const l = Math.sqrt(R * R - Y * Y); B.rect(cx - l, h - 5 + Y, l * 2, .5, melange('#ffe88a', '#ff4f9a', (Y + R) / (R + 3))); }
     B.rect(0, h, W, 16, '#3a2478'); for (let i = 0; i < 60; i++) { const y = h + g() * 14; B.rect(cx + (g() - .5) * (50 + (y - h) * 7), y, 2 + g() * 5, .5, i % 2 ? '#ff9ab0' : '#ffcf9a'); B.rect(g() * W, y, 2 + g() * 5, .5, '#6a48b0'); }
     for (const [x, a, k, c, n] of [[-3, 19, 44, '#2a1c58', '#ff5aa8'], [15, 15, 31, '#35246a', '#7ff0e0'], [30, 12, 21, '#2a1c58', '#ffb43c'], [W - 16, 20, 47, '#2a1c58', '#7ff0e0'], [W - 32, 16, 34, '#35246a', '#ff5aa8'], [W - 45, 12, 23, '#2a1c58', '#b06af0']]) { const y = h + 12 - k; B.rect(x, y, a, k, c); B.rect(x + a - 2, y, 2, k, plusSombre(c, .25)); for (let j = y + 4; j < h + 8; j += 4) for (let i = x + 2; i < x + a - 3; i += 3.5) if (g() < .6) B.rect(i, j, 1.5, 2, g() < .55 ? '#ffe9a8' : g() < .5 ? '#7ff0e0' : '#ff9ec2'); B.halo(x + a / 2, y + 1, a * .7, n, .5, 1); B.rect(x, y, a, 1.5, n); }
-    const y = yt - 17; B.rect(0, y, W, 9, '#1c1240'); B.rect(0, y, W, 1, '#ff5aa8'); B.rect(0, y + 8, W, 1, '#7ff0e0'); for (const [x, m, c] of [[6, 'CHAPITRE 4', '#ffd23e'], [W - 6 - largeurMot('OCEAN DRIVE'), 'OCEAN DRIVE', '#7ff0e0']]) mot(B, m, x, y + 2, c);
+    const y = yt - 17; B.rect(0, y, W, 9, '#1c1240'); B.rect(0, y, W, 1, '#ff5aa8'); B.rect(0, y + 8, W, 1, '#7ff0e0'); for (const [x, m, c] of [[6, 'SAISON 1', '#ffd23e'], [W - 6 - largeurMot('OCEAN DRIVE'), 'OCEAN DRIVE', '#7ff0e0']]) mot(B, m, x, y + 2, c);
     for (const d of [-1, 1]) { const X = cx + d * W * .29, Y = y + 1; let q = [X, Y]; for (let i = 1; i <= 9; i++) { const p = [X + d * Math.sin(i / 9 * 1.5) * 4, Y - i * 3]; B.cap(q[0], q[1], p[0], p[1], 1.5 - i * .06, 1.4 - i * .06, i % 2 ? '#3a2150' : '#2a1640'); q = p; } for (const [a, l] of [[-2.9, 12], [-2.3, 11], [-1.55, 9], [-.85, 11], [-.25, 12], [.35, 9], [2.8, 9]]) { let u = q; for (let i = 1; i <= 6; i++) { const t = i / 6, p = [q[0] + Math.cos(a) * l * t, q[1] + Math.sin(a) * l * t + t * t * 6]; B.cap(u[0], u[1], p[0], p[1], 1.5 * (1.15 - t), 1.5 * (1.02 - t), i % 2 ? '#1c4a52' : '#2f7a78'); u = p; } } }
   }
   /** le fond du chapitre 5 : une caravane sur la dune, et Bagdad au loin, à l'heure dorée */
@@ -128,10 +136,10 @@ class Carte {
     for (let i = 0; i < 4; i++) { const x = 9 + i * W * .072, y = crete(x + 3) + .5, k = '#7a4a34'; B.ell(x + 3, y - 4, 2.6, 1.3, k); B.disc(x + 3.1, y - 5.6, 1.2, k); for (const q of [1.2, 2.2, 4, 5]) B.rect(x + q, y - 3.4, .6, 3.6, k); B.cap(x + 5.2, y - 4.4, x + 6.6, y - 7, .5, .5, k); B.rect(x + 6.2, y - 7.6, 1.6, .9, k); B.rect(x + 2, y - 6, 2.2, .8, i % 2 ? '#e0412f' : '#2f6fc4'); }
     for (const [x, k, s] of [[.44, 15, 1], [.485, 11, -1], [.03, 19, 1]]) { const X = W * x, Y = yt - 12; for (let i = 0; i < k; i++) B.rect(X + Math.sin(i / k * 1.5) * 3 * s - .8, Y - i, 1.8, 1, i % 3 ? '#8a5f3a' : '#6d4629'); for (const a of [-2.9, -2.2, -1.5, -.8, -.2, .5, 2.7]) for (let i = 0; i < 8; i++) { const u = i / 8; B.rect(X + 3 * s + Math.cos(a) * i, Y - k + Math.sin(a) * i * .8 + u * u * 5, 1.5, 1.2, i % 3 ? '#4f8a45' : '#3a7038'); } }
     // le muret de briques et sa frise d'étoiles
-    const y = yt - 15; B.rect(0, y, W, 9, '#14507a'); B.rect(0, y, W, 1, '#f2d39a'); B.rect(0, y + 8, W, 1.2, '#f2d39a'); const m = 'CHAPITRE 5', l = largeurMot(m) + 8; for (let x = 2; x < W; x += 9) { if (x < l + 2) continue; B.rect(x + 1, y + 2.6, 4, 4, '#f2c14e'); B.poly([[x + 3, y + 1.6], [x + 6, y + 4.6], [x + 3, y + 7.6], [x, y + 4.6]], '#f2c14e'); B.rect(x + 2, y + 3.6, 2, 2, '#1c8a9a'); B.rect(x + 7, y + 4, 1, 1, '#7fe0e0'); } mot(B, m, 5, y + 2, '#ffd98a');
+    const y = yt - 15; B.rect(0, y, W, 9, '#14507a'); B.rect(0, y, W, 1, '#f2d39a'); B.rect(0, y + 8, W, 1.2, '#f2d39a'); const m = 'SAISON 1', l = largeurMot(m) + 8; for (let x = 2; x < W; x += 9) { if (x < l + 2) continue; B.rect(x + 1, y + 2.6, 4, 4, '#f2c14e'); B.poly([[x + 3, y + 1.6], [x + 6, y + 4.6], [x + 3, y + 7.6], [x, y + 4.6]], '#f2c14e'); B.rect(x + 2, y + 3.6, 2, 2, '#1c8a9a'); B.rect(x + 7, y + 4, 1, 1, '#7fe0e0'); } mot(B, m, 5, y + 2, '#ffd98a');
   }
   /** le fond du chapitre 6 : Londres au crépuscule, la Tamise, l'horloge, la grande roue et le pont */
-  londresDuFond(B, W, yt, m = 'CHAPITRE 6') {
+  londresDuFond(B, W, yt, m = 'SAISON 1') {
     const h = yt - 24, g = graine(26); B.degrade(0, 0, W, h + 8, [[0, '#1a2458'], [.4, '#4a4488'], [.72, '#c4708e'], [.9, '#ffab84'], [1, '#ffd29a']]); for (let i = 0; i < 40; i++) B.rect(g() * W, g() * h * .5, .5, .5, i % 3 ? '#b8bcf0' : '#ffffff');
     B.halo(W * .5, h - 31, 18, '#e8e4ff', .7, 1); B.disc(W * .5, h - 31, 5.4, '#fff8e0'); B.disc(W * .5 - 1.6, h - 32.4, 1.2, '#d9d0bc'); B.disc(W * .5 + 1.8, h - 29.6, 1.5, '#d9d0bc'); for (const [x, y, l] of [[.16, 26, 17], [.8, 33, 19], [.62, 21, 12]]) { B.ell(W * x, h - y, l, 1.3, '#e08aa0'); B.ell(W * x + 4, h - y - .8, l * .6, .8, '#ffb8a8'); }
     const y0 = h + 6, s1 = '#4a3f72', s2 = '#5c4c80'; for (let i = 0; i < 22; i++) { const x = g() * W, w = 5 + g() * 8, k = 5 + g() * 10; B.rect(x, y0 - k, w, k, i % 2 ? s1 : s2); for (let j = 2; j < k - 1; j += 3) if (g() < .55) B.rect(x + 1 + g() * (w - 3), y0 - k + j, 1, 1, '#ffd98a'); }
@@ -179,7 +187,7 @@ const TROPHEES = [
   { id: 'mur', nom: 'Le Mur est tombé', t: 'Gagne un match au niveau Légende.' },
   { id: 'lucarne', nom: 'Pleine lucarne', t: 'Réussis les 5 actions au niveau Légende.' },
   { id: 'euclide', nom: 'Euclide battu', t: 'Gagne la finale à Alexandrie.' },
-  { id: 'platine', nom: 'Platine', t: 'Termine le chapitre 1 à 100 %.' },
+  { id: 'platine', nom: 'Platine', t: 'Termine le chapitre 1 de la saison 1 à 100 %.' },
   // deuxième étagère
   { id: 'cent', nom: 'Centenaire', t: 'Réussis 100 actions en tout.' },
   { id: 'serieb', nom: 'Série de 25', t: 'Réussis 25 actions d’affilée.' },
@@ -192,9 +200,9 @@ const TROPHEES = [
   { id: 'dandy', nom: 'Dandy', t: 'Réunis 25 objets au vestiaire.' },
   { id: 'transfert', nom: 'Gros transfert', t: 'Achète un objet à 80 pièces ou plus.' },
   { id: 'collection', nom: 'Collectionneur', t: 'Réunis 60 objets au vestiaire.' },
-  { id: 'forteresse', nom: 'Roi de la neige', t: 'Gagne les cinq matchs Difficile du chapitre 2.' },
+  { id: 'forteresse', nom: 'Roi de la neige', t: 'Gagne les cinq matchs Difficile du chapitre 2 de la saison 1.' },
   { id: 'pythagore', nom: 'Pythagore battu', t: 'Gagne la finale à Crotone.' },
-  { id: 'platineb', nom: 'Double platine', t: 'Termine le chapitre 2 à 100 %.' },
+  { id: 'platineb', nom: 'Double platine', t: 'Termine le chapitre 2 de la saison 1 à 100 %.' },
   // troisième étagère
   { id: 'passeur', nom: 'Passeur décisif', t: 'Réussis 10 passes décisives.' },
   { id: 'mains', nom: 'Mains fermes', t: 'Fais 15 arrêts.' },
@@ -206,7 +214,7 @@ const TROPHEES = [
   { id: 'monde', nom: 'Tour du monde', t: 'Bats toutes les équipes au moins une fois.' },
   { id: 'sangfroid', nom: 'Sang-froid', t: 'Gagne une finale aux tirs au but.' },
   { id: 'revanche', nom: 'La revanche', t: 'Perds une finale, puis reviens la gagner.' },
-  { id: 'coupes', nom: 'Deux coupes', t: 'Gagne les finales des chapitres 1 et 2.' },
+  { id: 'coupes', nom: 'Deux coupes', t: 'Gagne les finales des chapitres 1 et 2 de la saison 1.' },
   { id: 'galactique', nom: 'Galactique', t: 'Recrute 10 joueurs.' },
   { id: 'fetard', nom: 'Chorégraphe', t: 'Réunis 20 célébrations.' },
   { id: 'piecerare', nom: 'Pièces rares', t: 'Possède 3 objets légendaires.' },
@@ -221,10 +229,10 @@ const TROPHEES = [
   { id: 'ecrivain', nom: 'Écrivain', t: 'Fais valider dix copies.' },
   { id: 'preuve', nom: 'C’est prouvé', t: 'Fais valider la copie de l’épisode 11, avec la preuve sur les racines.' },
   { id: 'legendesb', nom: 'Six légendes', t: 'Gagne le niveau Légende de six épisodes.' },
-  { id: 'paratonnerre', nom: 'Paratonnerre', t: 'Gagne les quatre matchs Difficile du chapitre 3, sous l’orage.' },
-  { id: 'trios', nom: 'Trois coupes', t: 'Gagne les finales des chapitres 1, 2 et 3.' },
+  { id: 'paratonnerre', nom: 'Paratonnerre', t: 'Gagne les quatre matchs Difficile du chapitre 3 de la saison 1, sous l’orage.' },
+  { id: 'trios', nom: 'Trois coupes', t: 'Gagne les finales des chapitres 1, 2 et 3 de la saison 1.' },
   { id: 'archimede', nom: 'Archimède battu', t: 'Gagne la finale à Syracuse.' },
-  { id: 'platinec', nom: 'Triple platine', t: 'Termine le chapitre 3 à 100 %.' },
+  { id: 'platinec', nom: 'Triple platine', t: 'Termine le chapitre 3 de la saison 1 à 100 %.' },
   // cinquième étagère
   { id: 'carre', nom: 'Carré parfait', t: 'Réussis 400 actions en tout : 400 = 20².' },
   { id: 'affiche', nom: 'Grande tournée', t: 'Gagne un match sur le toit, un au parc en automne et un soir de feu d’artifice.' },
@@ -236,10 +244,10 @@ const TROPHEES = [
   { id: 'romancier', nom: 'Romancier', t: 'Fais valider quinze copies.' },
   { id: 'isole', nom: 'Tout seul', t: 'Fais valider la copie de l’épisode 17, celle où la lettre reste seule.' },
   { id: 'legendesc', nom: 'Dix légendes', t: 'Gagne le niveau Légende de dix épisodes.' },
-  { id: 'artificier', nom: 'Artificier', t: 'Gagne les cinq matchs Difficile du chapitre 4, un soir de feu d’artifice.' },
-  { id: 'quatuor', nom: 'Quatre coupes', t: 'Gagne les finales des chapitres 1 à 4.' },
+  { id: 'artificier', nom: 'Artificier', t: 'Gagne les cinq matchs Difficile du chapitre 4 de la saison 1, un soir de feu d’artifice.' },
+  { id: 'quatuor', nom: 'Quatre coupes', t: 'Gagne les finales des chapitres 1 à 4 de la saison 1.' },
   { id: 'viete', nom: 'Viète battu', t: 'Gagne la finale à Tours.' },
-  { id: 'platined', nom: 'Quadruple platine', t: 'Termine le chapitre 4 à 100 %.' },
+  { id: 'platined', nom: 'Quadruple platine', t: 'Termine le chapitre 4 de la saison 1 à 100 %.' },
   // sixième étagère
   { id: 'vingtcinq', nom: 'Vingt-cinq au carré', t: 'Réussis 625 actions en tout : 625 = 25².' },
   { id: 'caravane', nom: 'La caravane', t: 'Gagne un match dans les dunes, un au village et un sous le vent de sable.' },
@@ -251,10 +259,10 @@ const TROPHEES = [
   { id: 'bibliotheque', nom: 'La bibliothèque', t: 'Fais valider vingt copies.' },
   { id: 'traducteur', nom: 'Traducteur', t: 'Fais valider la copie de l’épisode 22, celle où l’histoire devient une équation.' },
   { id: 'legendesd', nom: 'Quinze légendes', t: 'Gagne le niveau Légende de quinze épisodes.' },
-  { id: 'sirocco', nom: 'Sirocco', t: 'Gagne les cinq matchs Difficile du chapitre 5, sous le vent de sable.' },
-  { id: 'cinqcoupes', nom: 'Cinq coupes', t: 'Gagne les finales des chapitres 1 à 5.' },
+  { id: 'sirocco', nom: 'Sirocco', t: 'Gagne les cinq matchs Difficile du chapitre 5 de la saison 1, sous le vent de sable.' },
+  { id: 'cinqcoupes', nom: 'Cinq coupes', t: 'Gagne les finales des chapitres 1 à 5 de la saison 1.' },
   { id: 'khwarizmi', nom: 'Al-Khwarizmi battu', t: 'Gagne la finale à Bagdad.' },
-  { id: 'platinee', nom: 'Quintuple platine', t: 'Termine le chapitre 5 à 100 %.' },
+  { id: 'platinee', nom: 'Quintuple platine', t: 'Termine le chapitre 5 de la saison 1 à 100 %.' },
   // septième étagère
   { id: 'sixpuissance', nom: 'Trois puissance six', t: 'Réussis 729 actions en tout : 729 = 3⁶.' },
   { id: 'postale', nom: 'Cartes postales', t: 'Gagne un match à Rio, un sous les aurores et un le jour de la parade.' },
@@ -266,10 +274,10 @@ const TROPHEES = [
   { id: 'fidelite', nom: 'Soixante-quinze jours', t: 'Joue 75 jours différents.' },
   { id: 'encyclo', nom: 'L’encyclopédie', t: 'Fais valider vingt-cinq copies.' },
   { id: 'legendese', nom: 'Vingt légendes', t: 'Gagne le niveau Légende de vingt épisodes.' },
-  { id: 'voltige', nom: 'Haute voltige', t: 'Gagne les quatre matchs Difficile du chapitre 6, le jour de la parade.' },
+  { id: 'voltige', nom: 'Haute voltige', t: 'Gagne les quatre matchs Difficile du chapitre 6 de la saison 1, le jour de la parade.' },
   { id: 'harriot', nom: 'Harriot battu', t: 'Gagne la finale à Londres.' },
-  { id: 'sixcoupes', nom: 'Champion de la saison', t: 'Gagne les finales des chapitres 1 à 6.' },
-  { id: 'platinef', nom: 'Sextuple platine', t: 'Termine le chapitre 6 à 100 %.' },
+  { id: 'sixcoupes', nom: 'Champion de la saison', t: 'Gagne les finales des chapitres 1 à 6 de la saison 1.' },
+  { id: 'platinef', nom: 'Sextuple platine', t: 'Termine le chapitre 6 de la saison 1 à 100 %.' },
   // avec la flamme
   { id: 'flammea', nom: 'L’étincelle', t: 'Garde ta flamme 3 jours.' }, { id: 'flammeb', nom: 'La braise', t: 'Garde ta flamme 7 jours.' }, { id: 'flammec', nom: 'Le feu', t: 'Garde ta flamme 14 jours.' }, { id: 'flammed', nom: 'La fournaise', t: 'Garde ta flamme 30 jours.' },
   { id: 'flammee', nom: 'Le volcan', t: 'Garde ta flamme 60 jours.' }, { id: 'flammef', nom: 'Le soleil', t: 'Garde ta flamme 100 jours.' }, { id: 'defia', nom: 'Réveil musculaire', t: 'Termine 10 défis du jour.' }, { id: 'defib', nom: 'Réglé comme une horloge', t: 'Termine 50 défis du jour.' },
@@ -280,7 +288,11 @@ const TROPHEES = [
   // saison 2, chapitre 1
   { id: 'enquete', nom: 'Le dossier est ouvert', t: 'Découvre le début de l’enquête de la saison 2.' }, { id: 'traceur', nom: 'Bien tracé', t: 'Réussis 20 actions où tu traces une flèche.' }, { id: 'geometre', nom: 'Le géomètre', t: 'Réussis 60 actions où tu traces une flèche.' }, { id: 'beauce', nom: 'Le tour de la plaine', t: 'Gagne un match dans les blés, un le jour des montgolfières et un sous l’arc-en-ciel.' },
   { id: 'averse', nom: 'Après la pluie', t: 'Gagne les trois matchs Difficile du chapitre 1 de la saison 2.' }, { id: 'laser', nom: 'Visée laser', t: 'Gagne les trois matchs Légende du chapitre 1 de la saison 2.' }, { id: 'preuves', nom: 'Preuves à l’appui', t: 'Fais valider les copies des épisodes 27, 28 et 29.' }, { id: 'chasles', nom: 'Chasles battu', t: 'Gagne la finale à Chartres.' },
-  { id: 'indice', nom: 'Le premier indice', t: 'Découvre la ligne en trop, après la finale de Chartres.' }, { id: 'platineg', nom: 'Platine de Chartres', t: 'Termine le chapitre 1 de la saison 2 à 100 %.' }
+  { id: 'indice', nom: 'Le premier indice', t: 'Découvre la ligne en trop, après la finale de Chartres.' }, { id: 'platineg', nom: 'Platine de Chartres', t: 'Termine le chapitre 1 de la saison 2 à 100 %.' },
+  // saison 2, chapitre 2
+  { id: 'placement', nom: 'Bien placé', t: 'Réussis 20 actions où tu places ton joueur.' }, { id: 'gps', nom: 'Le GPS', t: 'Réussis 60 actions où tu places ton joueur.' }, { id: 'touraine', nom: 'De l’île à la Loire', t: 'Gagne un match sur l’île, un au bord de la Loire et un dans le brouillard.' }, { id: 'brouillard', nom: 'Il voit clair', t: 'Gagne les quatre matchs Difficile du chapitre 2 de la saison 2.' },
+  { id: 'constellation', nom: 'Sa constellation', t: 'Gagne les quatre matchs Légende du chapitre 2 de la saison 2.' }, { id: 'preuvesb', nom: 'Quatre preuves', t: 'Fais valider les copies des épisodes 30, 31, 32 et 33.' }, { id: 'juge', nom: 'Juge de touche', t: 'Classe une affaire à la salle VAR.' }, { id: 'jugeb', nom: 'Le grand juge', t: 'Classe les quatre affaires du chapitre 2 de la saison 2.' },
+  { id: 'descartes', nom: 'Descartes battu', t: 'Gagne la finale à La Haye.' }, { id: 'innocent', nom: 'L’image ne ment pas', t: 'Découvre ce que la caméra a vraiment filmé, après la finale de La Haye.' }, { id: 'platineh', nom: 'Platine de La Haye', t: 'Termine le chapitre 2 de la saison 2 à 100 %.' }
 ];
 function peintTrophee(id, ok) {
   const B = new Buf(28, 28), or = ['#ffd23e', '#d08e1c', '#fff3bf'], ar = ['#dfe6ee', '#9aa7b6', '#ffffff'], socle = () => { B.rect(7, 23, 14, 3, '#7a4a24'); B.rect(7, 23, 14, 1, '#b0713a'); };
@@ -428,6 +440,17 @@ function peintTrophee(id, ok) {
       averse: () => { const arc = (rx, ry, c) => B.poly(Array.from({ length: 25 }, (_, i) => [14 - Math.cos(i * Math.PI / 24) * rx, 23 - Math.sin(i * Math.PI / 24) * ry]), c); B.rect(2, 3, 24, 22, '#8fb4d0'); ['#f0483c', '#ff9a3c', '#ffe04a', '#5fce6a', '#3fa8f0', '#8a5ae0'].forEach((c, i) => arc(12 - i * 1.6, 14 - i * 1.6, c)); arc(2.6, 4.6, '#8fb4d0'); B.rect(2, 21, 24, 4, '#469a50'); dessineBallon(B, 14, 20, 3.4, .5); }, laser: () => { B.rect(2, 3, 24, 22, '#14223a'); for (const [x, c] of [[5, '#3fe0a0'], [14, '#4fc8ff'], [23, '#ff5ac8']]) B.seg(x, 24, 14, 11, c, 1, 3); B.disc(14, 11, 5, '#fffdf2'); B.disc(14, 11, 3.6, '#e0412f'); B.disc(14, 11, 2, '#fffdf2'); B.disc(14, 11, .8, '#e0412f'); },
       preuves: () => { for (const [x, y, c] of [[3, 7, '#d9cca6'], [6, 5, '#efe2bf'], [9, 3, '#fffaea']]) B.rect(x, y, 15, 19, c); for (let i = 0; i < 4; i++) B.rect(11, 6.6 + i * 3, 11 - (i % 2) * 3, 1, '#7f94c9'); B.disc(20.6, 20, 5.6, '#2f8a4a'); B.disc(20.2, 19.6, 4.7, '#5fc06a'); B.cap(17.8, 19.8, 19.6, 21.8, 1, 1, '#fffaea'); B.cap(19.6, 21.8, 23, 17.6, 1, 1, '#fffaea'); },
       chasles: () => { B.rect(8, 3, 12, 11, '#2a2a38'); B.rect(8, 3, 3, 11, '#4a4a60'); B.rect(8, 11, 12, 3, '#4a5aa8'); B.ell(14, 14.6, 10.4, 2.2, '#2a2a38'); fl(4, 24, 13.4, 18.6, '#ffd23e', 1.1); fl(13.4, 18.6, 24.6, 23.6, '#ff9ad0', 1.1); },
+      placement: () => { prairie(); B.rect(6.6, 4, 1, 20, '#ffe9a8'); B.rect(3, 20, 22, 1, '#ffe9a8'); B.disc(18, 11, 5.4, '#161226'); B.disc(18, 11, 4.4, '#8fe8ff'); B.disc(18, 11, 2.6, '#3f8f4c'); B.disc(18, 11, 1.3, '#fffdf2'); for (let i = 0; i < 3; i++) { B.rect(17.6, 16.8 + i * 1.5, .9, .8, '#8fe8ff'); B.rect(8.6 + i * 1.6, 10.6, .8, .9, '#8fe8ff'); } },
+      gps: () => { B.rect(2, 3, 24, 22, '#8fd0a0'); B.poly([[2, 15], [12, 10], [26, 18], [26, 25], [2, 25]], '#5fae6a'); B.seg(2, 21, 26, 7, '#fff3c4', 1, 2.4); B.disc(14, 10.6, 6.6, '#a8281c'); B.disc(13.6, 10.2, 5.8, '#e0412f'); B.poly([[8.6, 13], [19.4, 13], [14, 24]], '#e0412f'); B.disc(13.8, 10.4, 2.5, '#fffdf2'); mot(B, '60', 18.4, 20, '#fffdf2'); },
+      touraine: () => { B.rect(2, 3, 24, 22, '#8fd0f0'); B.rect(2, 17, 24, 8, '#4f94cc'); B.rect(6, 10, 16, 8, '#f6ead2'); for (const x of [6, 13, 20]) { B.rect(x - 1.6, 8, 4, 10, '#fbf3e2'); B.poly([[x - 2.4, 8], [x + .4, 3], [x + 3.2, 8]], '#4f6284'); } B.ell(8, 22, 7, 1.6, '#f0d596'); for (let i = 0; i < 4; i++) B.rect(13 + i * 3, 20 + (i % 2) * 2, 2.4, .7, '#dff2fa'); },
+      brouillard: () => { B.rect(2, 3, 24, 22, '#aab8c4'); B.halo(14, 13, 12, '#fff8dc', 1, 1); for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) { B.rect(7.4 + i * 3.6, 7 + j * 3.4, 2.6, 2.4, '#5a6678'); B.rect(7.8 + i * 3.6, 7.4 + j * 3.4, 1.8, 1.6, '#fffbe0'); } for (const [x, y, l] of [[9, 19, 8], [19, 21.6, 7], [14, 24, 10]]) B.ell(x, y, l, 1.2, '#e6edf0'); },
+      constellation: () => { B.rect(2, 3, 24, 22, '#141a44'); const P = [[5, 8], [11, 13], [16, 7.6], [19, 16], [24, 12], [12, 21.6]]; for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 4], [3, 5]]) B.seg(...P[i], ...P[j], '#8fb4ff', 1, 1.4); for (const [x, y] of P) { B.disc(x, y, 2, '#fff3c4'); B.disc(x, y, 1, '#ffffff'); } },
+      preuvesb: () => { D.preuves(); B.disc(7, 7, 5.4, '#161226'); B.disc(7, 7, 4.5, '#ffd23e'); mot(B, '4', 5.4, 4.6, '#161226'); },
+      juge: () => { B.seg(6, 25, 6, 4, '#7a4a24', 1, 2.4); B.poly([[7, 4], [24, 4], [24, 16], [7, 16]], '#e0412f'); B.poly([[15.5, 4], [24, 4], [24, 10], [15.5, 10]], '#ffd23e'); B.poly([[7, 10], [15.5, 10], [15.5, 16], [7, 16]], '#ffd23e'); B.disc(6, 3.6, 1.6, or[1]); },
+      jugeb: () => { B.rect(2, 4, 24, 17, '#20283a'); B.rect(3.4, 5.4, 21.2, 14.2, '#2f7a45'); B.rect(8, 7, .9, 11, '#ffe9a8'); B.rect(5, 15, 18, .9, '#ffe9a8'); fl(9, 14.6, 20.6, 8.4, '#ffd23e', 1); B.rect(11, 21, 6, 3, '#39435f'); B.rect(8, 24, 12, 1.6, '#39435f'); B.disc(21.6, 21.6, 4.6, '#2f8a4a'); B.cap(19.4, 21.8, 21, 23.4, .9, .9, '#fffaea'); B.cap(21, 23.4, 24, 19.8, .9, .9, '#fffaea'); },
+      descartes: () => { B.rect(2, 3, 24, 22, '#1f5f52'); B.rect(7.4, 5, 1.1, 18, '#ffe9a8'); B.rect(4, 19, 20, 1.1, '#ffe9a8'); B.poly([[5.6, 6.4], [8, 2.6], [10.4, 6.4]], '#ffe9a8'); B.poly([[22.4, 17], [26, 19.6], [22.4, 22.2]], '#ffe9a8'); B.disc(16.6, 11, 4.4, '#2c211d'); B.disc(16.6, 11.8, 3.2, '#f3cfac'); B.rect(13, 8.4, 7.4, 2.4, '#2c211d'); B.rect(12.4, 10, 1.6, 6, '#2c211d'); B.rect(19.4, 10, 1.6, 6, '#2c211d'); B.rect(15.2, 13, 3, .8, '#2c211d'); B.poly([[12.6, 16], [20.8, 16], [19.6, 18.6], [13.8, 18.6]], '#fbfbf4'); },
+      innocent: () => { B.rect(3, 6, 22, 17, '#2a3048'); B.rect(4, 7, 20, 15, '#39435f'); B.disc(14, 14.6, 6.4, '#161226'); B.disc(14, 14.6, 5.4, '#8fb4d8'); B.disc(14, 14.6, 3.4, '#22345a'); B.disc(12.6, 13, 1.2, '#eaf6fd'); B.rect(7, 3.6, 7, 3, '#2a3048'); B.disc(21.6, 9.4, 1.3, '#ff5a4a'); B.disc(21.4, 20.6, 4.6, '#2f8a4a'); B.cap(19.2, 20.8, 20.8, 22.4, .9, .9, '#fffaea'); B.cap(20.8, 22.4, 23.8, 18.8, .9, .9, '#fffaea'); },
+      platineh: () => { D.platine(); B.disc(20.6, 20.4, 5.6, '#161226'); B.disc(20.6, 20.4, 4.7, '#1f7f6c'); B.rect(19, 16.6, .9, 7.6, '#ffe9a8'); B.rect(16.8, 21.6, 7.6, .9, '#ffe9a8'); B.disc(22.2, 18.8, 1.1, '#ff9ad0'); },
       indice: () => { prairie(); B.disc(14, 14, 5, '#a8dca0'); B.disc(14, 14, 4.2, '#3f8f4c'); B.rect(13.6, 3, 1, 22, '#fffdf2'); for (const [e, c] of [[7, '#c2185a'], [4, '#ffffff']]) B.seg(3, 23, 25, 5, c, 1, e); }, platineg: () => { D.platine(); for (const [x, h] of [[18.6, 11], [24, 9]]) { B.rect(x - 1.6, 26 - h * .6, 3.4, h * .6, '#ecdfc2'); B.poly([[x - 1.8, 26 - h * .6], [x + .1, 26 - h], [x + 2, 26 - h * .6]], '#c9bb9c'); } B.disc(21.4, 23, 1.6, '#2450c8'); }
     });
   }
@@ -435,4 +458,4 @@ function peintTrophee(id, ok) {
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

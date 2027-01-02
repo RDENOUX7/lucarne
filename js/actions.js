@@ -425,4 +425,4 @@ function gardeMoi(S, e, X, t, p0, o = {}) {
 }
 /** l'annonce qui suit une action : [cri, titre de la fiche] */
 const issueAction = (A, X, gardien) => X.bon ? [A.dit[Math.floor(X.r[7] * A.dit.length)], ''] : A.c === 'def' ? ['But encaissé', X.advB || 'Ils ont marqué'] : A.perdu || [NOMS_ISSUE[X.issue][0], NOMS_ISSUE[X.issue][1](gardien)];
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);

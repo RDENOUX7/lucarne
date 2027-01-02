@@ -52,10 +52,12 @@ const EXPR_V = /−?‹[^›]+›(?: [+−=] −?‹[^›]+›)+/g;
  *   `2k + 1`   ne se coupe jamais en fin de ligne
  *   [3/4]      fraction         ^2 ou ^{10}   exposant
  *   √{a + b}   racine, avec son trait au-dessus de tout ce qui est dessous
+ *   ⟨3¦−2⟩     un vecteur en colonne      ⟦a;b¦c;d⟧   un déterminant
  * Les espaces insécables français sont posés tout seuls.
  */
 function M(s) {
   s = grandes(String(s).replace(/(−?‹[^›]+› = )`([^`]+)`/g, '`$1$2`').split('`').map((t, i) => i % 2 ? t : t.replace(EXPR_V, '`$&`')).join('`')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s = s.replace(/((?:`[^`]*`|−?‹[^›]+›|)(?:\u00a0)?)⟨([^⟨⟩¦]*)¦([^⟨⟩¦]*)⟩([.,)]*)/g, (_, v, a, b, p) => `<span class="m">${v}<span class="col2"><i>${a}</i><i>${b}</i></span>${p}</span>`).replace(/⟦([^⟦⟧;¦]*);([^⟦⟧;¦]*)¦([^⟦⟧;¦]*);([^⟦⟧;¦]*)⟧([.,)]*)/g, (_, a, b, c, d, p) => `<span class="m"><span class="detm"><i>${a}</i><i>${b}</i><i>${c}</i><i>${d}</i></span>${p}</span>`); // un vecteur en colonne, un déterminant entre ses deux barres
   s = s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(^|[\s(«\u00a0])([Àà]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (m|cm|km|€|%)(?![\wÀ-ÿ])/g, '$1\u00a0$2');
   s = s.replace(/(^|\s)([a-f]\)) `/g, '$1`$2 ').replace(/(^|\s)([a-f]\)) (\[[^\[\]]+\]|√\d+)/g, '$1`$2 $3`').replace(/(^|\s)([a-f]\)) (?=\d)/g, '$1$2\u00a0'); // « a) » reste avec ce qui le suit
   s = s.replace(/([−(|]*)\[([^\[\]\/]+)\/([^\[\]]+)\]([.,)|…]*)/g, (_, v, a, b, p) => { const f = `<span class="fr"><i>${a.trim()}</i><i>${b.trim()}</i></span>`; return v || p ? `<span class="m">${v}${f}${p}</span>` : f; }); // le signe et la ponctuation restent collés à la fraction
@@ -69,7 +71,7 @@ function M(s) {
 /** les exposants des textes simples */
 const EXPO = Object.fromEntries([...'0123456789−+n'].map((c, i) => [c, [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ'][i]]));
 /** le même texte, sans balises (lecteurs d'écran, messages) */
-const brut = s => String(s).replace(/`/g, '').replace(/‹([^›]+)›/g, '$1\u20d7').replace(/\^\{([^}]+)\}/g, (_, e) => [...e].every(c => EXPO[c]) ? [...e].map(c => EXPO[c]).join('') : /^[a-z]{2,}$/.test(e) ? e : '^' + (/[ +×]/.test(e) ? `(${e})` : e)).replace(/\^(\w)/g, (_, e) => EXPO[e] || '^' + e).replace(/√\{([^{}]+)\}/g, (_, a) => /^[\d\u202f]+$|^[a-z]$/.test(a) ? '√' + a : `√(${a})`).replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b));
+const brut = s => String(s).replace(/`/g, '').replace(/⟨([^¦⟩]*)¦([^⟩]*)⟩/g, '\u00a0($1\u00a0; $2)').replace(/⟦([^;]*);([^¦]*)¦([^;]*);([^⟧]*)⟧/g, '$1, $2, puis $3, $4').replace(/‹([^›]+)›/g, '$1\u20d7').replace(/\^\{([^}]+)\}/g, (_, e) => [...e].every(c => EXPO[c]) ? [...e].map(c => EXPO[c]).join('') : /^[a-z]{2,}$/.test(e) ? e : '^' + (/[ +×]/.test(e) ? `(${e})` : e)).replace(/\^(\w)/g, (_, e) => EXPO[e] || '^' + e).replace(/√\{([^{}]+)\}/g, (_, a) => /^[\d\u202f]+$|^[a-z]$/.test(a) ? '√' + a : `√(${a})`).replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b));
 
 /* ---------- la balance : résoudre une équation geste par geste ----------
    un état : [a, b, c, d] pour ax + b = cx + d. Un geste, toujours des deux côtés : ['n', k] ajouter le nombre k, ['x', k] ajouter kx, ['/', k] diviser par k */
@@ -158,4 +160,4 @@ function morceauxZ(z, { Z, P }) {
 const ecritZ = (z, S, f = v => nb(v)) => { const L = morceauxZ(z, S), b = v => v === Infinity ? '+∞' : v === -Infinity ? '−∞' : f(v); return !L.length ? '∅' : L.length === 1 && L[0][0] === -Infinity && L[0][1] === Infinity ? 'ℝ' : L.map(([a, c, p, q]) => a === c ? `{${b(a)}}` : `${p ? '[' : ']'}${b(a)} ; ${b(c)}${q ? ']' : '['}`).join(' ∪ '); };
 
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
-(window.LV = window.LV || []).push(11);
+(window.LV = window.LV || []).push(12);
