@@ -68,4 +68,4 @@ function fondBeauce(B, W, yt, titre) {
   champDeBle(B, 0, W, h + 1, yt - 8, g, { fx: W * .5, dense: 5 }); botte(B, W * .3, h + 11, 3); botte(B, W * .66, h + 9, 2.4);
   const y = yt - 15; B.rect(0, y, W, 9, '#7a4a24'); B.rect(0, y, W, 1, '#e0ba88'); B.rect(0, y + 8, W, 1, '#4a2c14'); mot(B, titre, 5, y + 2, '#ffe9a8'); for (let x = largeurMot(titre) + 13; x < W - 8; x += 13) { B.seg(x, y + 6.4, x + 6, y + 3, '#ffd23e', 1, 2); B.poly([[x + 8, y + 1.8], [x + 4.4, y + 2.2], [x + 6.4, y + 5]], '#ffd23e'); }
 }
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

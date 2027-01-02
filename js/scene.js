@@ -22,6 +22,8 @@ const PEAU_BALLON = {
   damier: (x, y, z) => ((Math.floor((Math.atan2(z, x) / Math.PI + 1) * 4) + Math.floor((y + 1) * 3)) % 2 + 2) % 2,
   disque: (x, y, z) => { const q = Math.hypot(x, y); return Math.abs(z) < .2 ? 0 : q < .34 ? 1 : (q * 9) % 1 < .3 ? 2 : 0; },
   code: (x, y, z) => { const c = Math.floor((y + 1) * 4.5), a = (Math.atan2(z, x) / Math.PI + 1) * (c === 0 || c === 8 ? 4 : 9), i = Math.floor(a), f = a - i, g = ((y + 1) * 4.5) % 1; return g > .28 && g < .78 && graineCase(i + 5, c + 9) < .74 && f < (graineCase(i, c) < .4 ? .42 : .78) ? 1 : 0; },
+  vitrail: (x, y, z) => { let m = -1, n = -1, i = 0; ICO.forEach((p, k) => { const d = x * p[0] + y * p[1] + z * p[2]; if (d > m) { n = m; m = d; i = k; } else if (d > n) n = d; }); return m - n < .07 ? 0 : 1 + i % 6; },
+  fleche: (x, y, z) => { const l = Math.atan2(z, x), a = Math.abs(y); return (l > -2.7 && l < 1.1 && a < .15) || (l >= 1 && l < 2.3 && a < (2.3 - l) * .42) ? 1 : Math.abs(a - .74) < .05 ? 2 : 0; },
   mosaique: (x, y, z) => { let m = -1, q = ICO[0]; for (const p of ICO) { const d = x * p[0] + y * p[1] + z * p[2]; if (d > m) { m = d; q = p; } } const h = Math.hypot(q[0], q[2]) || 1, u = (x * -q[2] + z * q[0]) / h, v = y * h - q[1] * (x * q[0] + z * q[2]) / h, a = Math.abs(u), b = Math.abs(v); return m > 0 && Math.max(a, b) < .1 ? 2 : m > 0 && (Math.max(a, b) < .26 || a + b < .37) ? 1 : 0; },
   signes: (x, y, z) => { const c = Math.floor((Math.atan2(z, x) / Math.PI + 1) * 3), a = ((Math.atan2(z, x) / Math.PI + 1) * 3) % 1 - .5, b = y; if (Math.abs(b) > .62) return 0; const p = c % 2; return Math.abs(b) < .11 && Math.abs(a) < .3 ? 1 + p : !p && Math.abs(a) < .1 && Math.abs(b) < .34 ? 1 : 0; },
   sixcoupes: (x, y, z) => { if (Math.abs(y) > .86) return 0; const a = ((Math.atan2(z, x) / Math.PI + 1) * 3 + (y + 1) * .7) % 6, i = Math.floor(a), f = a - i; return f < .14 ? 0 : 1 + i; },
@@ -323,4 +325,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

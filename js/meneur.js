@@ -16,13 +16,23 @@ function placeLettre([x, y], G) {
 }
 /** une lettre claire, cerclée de sombre : elle se lit sur la pelouse */
 function lettreB(B, t, x, y, c = '#fffdf2') { t = String(t); const X = Math.round((x - mesureDsn(t) / 2) * B.e), Y = Math.round((y - 1.75) * B.e); for (const [a, b] of [[-1, 0], [2, 0], [0, -1], [0, 1], [-1, -1], [2, 1], [-1, 1], [2, -1], [1, 1], [1, -1]]) ecrisFin(B, t, X + a, Y + b, B.e, '#161226', DSN); ecrisFin(B, t, X, Y, B.e, c, DSN); ecrisFin(B, t, X + 1, Y, B.e, c, DSN); }
+/** où écrire le nom d'une flèche : à côté de son milieu, dans le cadre, loin du joueur, des autres noms et des autres flèches */
+function placeNom(f, G, X, Y, [x0, y0, x1, y1], noms) {
+  const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1], d = Math.hypot(dx, dy), s = dx >= 0 ? 1 : -1, vec = /‹|^[a-z]$/.test(String(f.n)), hx = 5, hy = vec ? 9 : 5, xa = G.A && X(G.A[0]), ya = G.A && Y(G.A[1]);
+  let mieux = null, m = 1e9; for (const [k, [t, c, e]] of [[.5, 1, 9.4], [.5, -1, 9.4], [.72, 1, 9.4], [.72, -1, 9.4], [.3, 1, 9.4], [.3, -1, 9.4], [.95, 1, 9.4], [.95, -1, 9.4], [1, 0, 0]].entries()) {
+    let x = X(f.a[0] + dx * t) - c * s * dy / d * e, y = Y(f.a[1] + dy * t) - c * s * dx / d * e, p = k * .6; if (!c) { x += dx / d * 8; y -= dy / d * 8; }
+    if (x < x0 + hx || x > x1 - hx || y < y0 + hy || y > y1 - 5) p += 20; if (G.A && Math.abs(x - xa) < 18 && y > ya - 40 && y < ya + 5) p += 12; for (const q of noms) if (Math.abs(q[0] - x) < 11 && Math.abs(q[1] - y) < 13) p += 14;
+    for (const q of G.F) for (let u = 0; u <= 1; u += .04) if (Math.abs(X(q.a[0] + (q.b[0] - q.a[0]) * u) - x) < hx + 1 && Math.abs(Y(q.a[1] + (q.b[1] - q.a[1]) * u) - (y - (vec ? 2 : 0))) < hy - 1) p += q === f ? .5 : 1;
+    if (p < m) { m = p; mieux = [x, y]; }
+  } return mieux;
+}
 /** la pelouse, les carreaux, la figure, les flèches et les points d'un plan ; ox, oy : le coin en bas à gauche, u : la taille d'un carreau */
 function dessinePlan(B, G, ox, oy, u, o = {}) {
   const X = x => ox + x * u, Y = y => oy - y * u, g = graine(8), m = o.marge ?? 5, x0 = ox - m, y0 = Y(G.h) - m, l = G.w * u + m * 2, h = G.h * u + m * 2;
-  if (o.lettres) o = { ...o, nu: 1, seul: 1 }; if (!o.nu) { B.rect(x0 - 1, y0 - 1, l + 2, h + 2, '#161226'); for (let j = 0; j < G.h + 1; j++) B.rect(x0, Math.max(y0, Y(j + 1)), l, Math.min(u, y0 + h - Math.max(y0, Y(j + 1))) + .5, j % 2 ? '#3f8f4c' : '#479a53'); B.rect(x0, Y(0), l, m, '#479a53'); for (let i = 0; i < l * h / 18; i++) { const x = x0 + g() * l, y = y0 + g() * h, c = B.lit(x, y); if (c) B.rect(x, y, .5, 1, g() < .5 ? plusSombre(c, .1) : plusClair(c, .1)); } }
+  if (o.lettres) o = { ...o, nu: 1, seul: 1 }; if (!o.nu) { B.rect(x0 - 1, y0 - 1, l + 2, h + 2, '#161226'); for (let j = 0; Y(j) > y0; j++) B.rect(x0, Math.max(y0, Y(j + 1)), l, Math.min(u, y0 + h - Math.max(y0, Y(j + 1))) + .5, j % 2 ? '#3f8f4c' : '#479a53'); B.rect(x0, Y(0), l, m, '#479a53'); for (let i = 0; i < l * h / 18; i++) { const x = x0 + g() * l, y = y0 + g() * h, c = B.lit(x, y); if (c) B.rect(x, y, .5, 1, g() < .5 ? plusSombre(c, .1) : plusClair(c, .1)); } }
   if (!o.seul) for (let i = 0; i <= G.w; i++) B.seg(X(i), Y(0), X(i), Y(G.h), '#f4ffe8', .5, 1); if (!o.seul) for (let j = 0; j <= G.h; j++) B.seg(X(0), Y(j), X(G.w), Y(j), '#f4ffe8', .5, 1);
   if (!o.lettres) for (const [L, c] of [[G.Z, G.zb ? '#fffdf2' : '#8fe8ff'], [G.Y, '#fffdf2']]) if (L) for (const [e, k] of [[4, '#161226'], [2, c]]) L.forEach((p, i) => { const q = L[(i + 1) % L.length]; if (!(G.ouvert && i === L.length - 1)) B.seg(X(p[0]), Y(p[1]), X(q[0]), Y(q[1]), k, 1, e); });
-  if (!o.lettres) for (const f of G.F || []) { flecheB(B, X(f.a[0]), Y(f.a[1]), X(f.b[0]), Y(f.b[1]), typeof f.c === 'string' ? f.c : COUL_F[f.c || 0], Math.min(1.5, u / 11)); if (f.n) { const dx = f.b[0] - f.a[0], dy = f.b[1] - f.a[1], d = Math.hypot(dx, dy), s = dx >= 0 ? 1 : -1; vecteurB(B, f.n, X((f.a[0] + f.b[0]) / 2) - s * dy / d * 9.4, Y((f.a[1] + f.b[1]) / 2) - s * dx / d * 9.4, typeof f.c === 'string' ? f.c : COUL_F[f.c || 0]); } }
+  const noms = []; if (!o.lettres) for (const f of G.F || []) { flecheB(B, X(f.a[0]), Y(f.a[1]), X(f.b[0]), Y(f.b[1]), typeof f.c === 'string' ? f.c : COUL_F[f.c || 0], Math.min(1.5, u / 11)); if (f.n) { const [lx, ly] = placeNom(f, G, X, Y, [x0, y0, x0 + l, y0 + h], noms); noms.push([lx, ly]); vecteurB(B, f.n, lx, ly, typeof f.c === 'string' ? f.c : COUL_F[f.c || 0]); } }
   for (const [x, y, t] of G.P || []) { if (!o.lettres) { B.disc(X(x), Y(y), 2.3, '#161226'); B.disc(X(x), Y(y), 1.5, '#fffdf2'); } if (t && !o.points) { const d = placeLettre([x, y], G); const r = G.A && x === G.A[0] && y === G.A[1] && !o.papier ? 1.45 : 1; lettreB(B, t, X(x) + d[0] * 6.4 * r, Y(y) - d[1] * 7.4 * r); } }
 }
 /** une lettre avec sa petite flèche au-dessus, ou un simple numéro */
@@ -42,7 +52,7 @@ DESSINS.plan = {
 class Meneur {
   /** s : l'écran ; o : la question ; R : les joueurs { moi, ami0, adv0… } ; att : on attaque (une passe) ou on défend (une course) ; ballon : ses couleurs */
   constructor(s, o, R, att, ballon, vert) {
-    this.vert = vert && vert.every(c => lumi(c) > .2 && lumi(c) < .62) ? vert : ['#3f8f4c', '#479a53']; this.s = s; this.o = o; this.G = o.G; this.R = R; this.att = att; this.col = ballon; this.v = null; this.etat = 'pose'; this.cache = new Map(); this.vie = true; this.X = { r: Array.from({ length: 8 }, Math.random), ami: R.ami0.dit, copain: R.ami0.dit, adv: R.adv0.dit, adv1: R.adv1.dit, advB: `But de ${R.adv0.dit}` }; this.geste = null;
+    this.vert = vert && vert.every(c => lumi(c) > .2 && lumi(c) < .62) ? vert : ['#3f8f4c', '#479a53']; this.s = s; this.o = o; this.G = o.G; this.R = R; this.att = att; this.col = ballon; this.v = null; this.etat = 'pose'; this.cache = new Map(); this.vie = true; this.X = { r: Array.from({ length: 8 }, Math.random), ami: R.ami0.dit, copain: R.ami0.dit, adv: R.adv0.dit, adv1: R.adv1.dit, advB: `But ${deQui(R.adv0.dit)}` }; this.geste = null;
     const t = this.t = document.createElement('canvas'); t.className = 'scene plan'; t.tabIndex = 0; t.setAttribute('role', 'application'); t.setAttribute('aria-label', `${DESSINS.plan.dit(o.G)} Le ballon est en colonne ${o.G.A[0]}, ligne ${o.G.A[1]}. Utilise les flèches du clavier pour tracer.`); this.g = t.getContext('2d'); s.prepend(t);
     const ici = e => { const r = t.getBoundingClientRect(), k = r.width / this.W; return [Math.max(0, Math.min(this.G.w, Math.round(((e.clientX - r.left) / k - this.ox) / this.u))), Math.max(0, Math.min(this.G.h, Math.round((this.oy - (e.clientY - r.top) / k) / this.u)))]; };
     for (const n of ['touchstart', 'touchmove']) t.addEventListener(n, e => e.preventDefault(), { passive: false }); // sinon le téléphone croit qu'on fait défiler, et avale le toucher suivant
@@ -116,7 +126,7 @@ Object.assign(ACTIONS, {
   tracee: { c: 'att', q: 'vec', pl: 1, ic: 'copain', nom: X => `Passe à ${X.ami}`, nom2: () => 'Passe à tracer', bt: 'Passe !', dit: ['Dans la course !', 'Passe au millimètre !'], perdu: ['Interceptée !', 'La passe est interceptée'] },
   ouverture: { c: 'att', q: 'vec', pl: 1, ic: 'copain', nom: X => `Ouverture pour ${X.ami}`, nom2: () => 'L’ouverture', bt: 'Passe !', dit: ['Quelle ouverture !', 'Il est seul, et il marque !'], perdu: ['Mal visé !', 'L’ouverture est coupée'] },
   profondeur: { c: 'att', q: 'vec', pl: 1, ic: 'copain', nom: X => `${X.ami} part en profondeur`, nom2: () => 'En profondeur', bt: 'Passe !', dit: ['La passe qui tue !', 'Personne ne l’a vue venir !'], perdu: ['Interceptée !', 'La défense a coupé la passe'] },
-  couverture: { c: 'def', q: 'vec', pl: 1, ic: 'chaussure', st: 'tac', nom: X => `${X.adv} va passer : sois au bout`, nom2: () => 'Coupe la passe', bt: 'J’y cours', dit: ['Ballon volé !', 'Tu avais tout lu !'] },
+  couverture: { c: 'def', q: 'vec', pl: 1, ic: 'chaussure', st: 'tac', nom: X => `Coupe la passe ${deQui(X.adv)}`, nom2: () => 'Coupe la passe', bt: 'J’y cours', dit: ['Ballon volé !', 'Tu avais deviné !'] },
   repli: { c: 'def', q: 'vec', pl: 1, ic: 'chaussure', st: 'tac', nom: X => `Replie-toi devant ${X.adv}`, nom2: () => 'Le repli', bt: 'J’y cours', dit: ['Bien placé !', 'Ils ne passent pas !'] },
   marquage: { c: 'def', q: 'vec', pl: 1, ic: 'chaussure', st: 'tac', nom: X => `${X.adv1} se démarque : suis-le`, nom2: () => 'Le marquage', bt: 'J’y cours', dit: ['Il ne t’a pas échappé !', 'Collé à lui !'] }
 });
@@ -125,7 +135,7 @@ PAS.push('tracee', 'ouverture', 'profondeur'); TAC.push('couverture', 'repli', '
 /** la même question, quand on défend : on ne part plus du ballon, mais de sa place */
 const enDefense = o => { const d = t => typeof t === 'string' ? t.replace('Trace la passe', 'Trace ta course').replace(/depuis le ballon/g, 'depuis ta place').replace(/Depuis le ballon/g, 'Depuis ma place').replace('Je pars du ballon', 'Je pars de ma place').replace('ton doigt sur le ballon', 'ton doigt sur le rond bleu') : t; return { ...o, q: d(o.q), h: d(o.h), x: o.x.map(d), o: d(o.o), err: (x, y) => d((o.err && o.err(x, y)) || pourquoiVec(o.r, [x, y])) }; };
 /** la correction dessinée : sa flèche en rouge, la bonne en vert */
-const planCorrige = (o, v) => { const a = o.G.A, b = [a[0] + o.r[0], a[1] + o.r[1]], f = v && (v[0] !== o.r[0] || v[1] !== o.r[1]); return { ...o.G, k: 'plan', ...(o.YC ? { Y: o.YC, ouvert: 0 } : {}), P: [...(o.PC || []), ...((o.nom && !(o.G.P || []).some(p => p[0] === b[0] && p[1] === b[1]) ? [...(o.G.P || []), [...b, o.nom]] : o.G.P) || [])], F: [...(o.G.F || []), ...(f ? [{ a, b: [a[0] + v[0], a[1] + v[1]], c: COUL_F[4] }] : []), { a, b, c: COUL_F[3] }] }; };
+const planCorrige = (o, v) => { const a = o.G.A, b = [a[0] + o.r[0], a[1] + o.r[1]], f = v && (v[0] !== o.r[0] || v[1] !== o.r[1]); return { ...o.G, k: 'plan', ...(o.YC ? { Y: o.YC, ouvert: 0 } : {}), P: [...(o.PC || []), ...((o.nom && !(o.G.P || []).some(p => p[0] === b[0] && p[1] === b[1]) ? [...(o.G.P || []), [...b, o.nom]] : o.G.P) || [])], F: [...(o.FC || o.G.F || []), ...(f ? [{ a, b: [a[0] + v[0], a[1] + v[1]], c: COUL_F[4] }] : []), { a, b, c: COUL_F[3] }] }; };
 
 /* ---------- Gégé montre le geste, une seule fois, sans enjeu ---------- */
 /** rend une promesse, tenue quand le joueur a réussi sa passe d'essai (ou a passé) */
@@ -134,11 +144,11 @@ function essaiPasse(R, ballon) {
     const G = { w: 7, h: 6, A: [1, 1], amis: [[5, 4]] }, o = { t: 'vec', G, r: [4, 3] }, d = document.createElement('div'); d.className = 'pardessus visite essai'; boite.append(d); let P = null, fini = false; const fin = fait => { if (fini) return; fini = true; if (P) P.arrete(); d.remove(); ok(fait === 1); }; d.fin = fin;
     const dit = (t, b) => { d.querySelectorAll('.dit').forEach(x => x.remove()); const p = document.createElement('div'); p.className = 'dit'; p.innerHTML = `<div class="pan">${teteGege()}<div><b>Tonton Gégé</b><p>${t}</p></div></div>${b}`; d.append(typo(p)); }, passer = bouton('Passer', 'nu petit', 'data-non');
     const pose = () => { if (P) P.arrete(); d.meneur = P = new Meneur(d, o, R, true, ballon); P.montre = 1; P.change = () => { const b = $('[data-tir]', d); if (b) b.disabled = !P.v; }; place(); }, place = () => { const b = $('.dit', d); P.pose(70, HJ() - b.offsetHeight - 24); }; d.redim = place;
-    dit('Nouveau geste ! Pose ton doigt sur le ballon, et tire la flèche jusqu’à ton joueur. Ici, c’est pour essayer.', `<div class="rang">${passer}${bouton('Passe !', 'or', 'data-tir disabled')}</div>`); pose();
+    dit('Nouveau geste ! Pose ton doigt sur le ballon, et fais-le glisser jusqu’à ton joueur. C’est un essai : ça ne compte pas.', `<div class="rang">${passer}${bouton('Passe !', 'or', 'data-tir disabled')}</div>`); pose();
     d.addEventListener('click', async e => {
       const b = e.target.closest('button'); if (!b || b.disabled) return; Son.joue('touche'); if ('non' in b.dataset || 'oui' in b.dataset) return fin(1);
       if ('tir' in b.dataset) { b.disabled = true; const bon = P.v[0] === 4 && P.v[1] === 3; await P.joue(bon, 0, { passe: () => Son.joue('passe'), frappe: () => Son.joue('frappe'), bien: () => Son.joue('but'), mal: () => Son.joue('arret') }); if (fini) return; if (bon) dit('Voilà, c’est ça ! La flèche s’accroche toute seule aux carreaux. Tu peux la corriger tant que tu n’as pas validé.', bouton('C’est compris', 'or grand', 'data-oui')); else { dit('Pas tout à fait. La flèche doit arriver aux pieds de ton joueur. Réessaie !', `<div class="rang">${passer}${bouton('Passe !', 'or', 'data-tir disabled')}</div>`); pose(); } }
     });
   });
 }
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

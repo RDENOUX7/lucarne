@@ -35,4 +35,4 @@ const Son = {
   retour() { if (this.boucle && this.boucle.a) this.boucle.a.play().catch(() => {}); if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); }
 };
 const vibre = m => { try { if (Son.reg.son && navigator.vibrate) navigator.vibrate(m); } catch (e) { /* pas de vibreur */ } };
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

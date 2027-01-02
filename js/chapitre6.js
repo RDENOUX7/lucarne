@@ -107,7 +107,7 @@ pose('23m', [
   } },
   { no: 'Retrouver le plus petit', f: r => {
     const [k, b] = r.de([[1.5, 24], [1.5, 16], [1.5, 30], [2.5, 12], [2.5, 20], [1.2, 25], [1.2, 40], [4, 15], [3, 18], [1.25, 16], [1.25, 40]]), a = ar(k * b), [J, K] = r.deux();
-    return { t: 'nb', q: `${J} a joué ${a} matchs. C’est ${nb(k)} fois plus que ${K}. Combien de matchs pour ${K} ?`, r: b, ap: 'matchs', s: INVENTE, _: { k, a }, h: `« ${nb(k)} fois plus », c’est une multiplication. Fais le contraire.`, x: [`Le nombre cherché, fois ${nb(k)}, donne ${a}.`, `\`${a} ÷ ${nb(k)} = ${b}\``], o: `\`${b} × ${nb(k)} = ${a}\``, err: v => v === ar(a * k) ? `Tu as trouvé plus que ${a}. Il en a joué moins.` : v === ar(a - k) ? 'On parle de « fois plus », pas de « de plus ».' : '', v: [23, 73] };
+    return { t: 'nb', q: `${J} a joué ${a} matchs. C’est ${nb(k)} fois plus ${queQui(K)}. Combien de matchs pour ${K} ?`, r: b, ap: 'matchs', s: INVENTE, _: { k, a }, h: `« ${nb(k)} fois plus », c’est une multiplication. Fais le contraire.`, x: [`Le nombre cherché, fois ${nb(k)}, donne ${a}.`, `\`${a} ÷ ${nb(k)} = ${b}\``], o: `\`${b} × ${nb(k)} = ${a}\``, err: v => v === ar(a * k) ? `Tu as trouvé plus que ${a}. Il en a joué moins.` : v === ar(a - k) ? 'On parle de « fois plus », pas de « de plus ».' : '', v: [23, 73] };
   } },
   { no: 'Le quotient, comparé à 1', f: r => {
     const q = r.de([1.3, 1.05, 2.4, 1.01, .9, .75, .98, .4, 1]), z = q > 1 ? 0 : q < 1 ? 1 : 2, u = q > 1 ? 'plus grand que 1' : q < 1 ? 'plus petit que 1' : 'égal à 1', E1 = `Le quotient est ${u}.`;
@@ -1019,4 +1019,4 @@ Object.assign(REPERES, {
 });
 
 if (typeof module !== 'undefined') module.exports = { inq, range24 };
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

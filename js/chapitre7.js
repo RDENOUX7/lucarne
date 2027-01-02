@@ -5,7 +5,7 @@
    ‹AB› s'écrit avec une flèche au-dessus. Dessin en plus : 'plan'. */
 'use strict';
 
-CHAPITRES.push({ n: 7, sai: 2, no: 1, titre: 'Vecteurs', stat: 'VEC', pret: true, eps: [27], prevu: 3, lieu: 'Chartres', stades: { f: 33, m: 34, d: 35, l: 36 }, lieux: { f: 'Le city, dans les blés', m: 'Le village, jour de montgolfières', d: 'Le grand stade, sous l’arc-en-ciel', l: 'Le chaudron, soir de lasers' } });
+CHAPITRES.push({ n: 7, sai: 2, no: 1, titre: 'Vecteurs', stat: 'VEC', pret: true, eps: [27, 28, 29], fin: 's', cop: 'DA', boss: 'chasles', lieu: 'Chartres', stade: 37, stades: { f: 33, m: 34, d: 35, l: 36 }, lieux: { f: 'Le city, dans les blés', m: 'Le village, jour de montgolfières', d: 'Le grand stade, sous l’arc-en-ciel', l: 'Le chaudron, soir de lasers' }, mot: 'Dix questions sur les trois épisodes. Ton équipe commence avec deux buts de retard. Michel Chasles est né à Épernon, tout près de Chartres. La relation de Chasles porte son nom.' });
 EPISODES.push({ n: 27, ch: 7, titre: 'La même course', sujet: 'Translations et vecteurs', video: 'e27', duree: 481, promesse: 'Reconnaître deux vecteurs égaux, en tracer un, et prouver un parallélogramme.' });
 
 /* ---------- les outils ---------- */
@@ -22,7 +22,7 @@ function pourquoiVec([a, b], [x, y]) {
   if (abso(x - a) + abso(y - b) === 1) return 'Tu y es presque : il y a une case d’écart. Recompte depuis le ballon.';
   return `Ta flèche fait ${ditVec([x, y])}. Ce n’est pas ce qu’il fallait.`;
 }
-const plusV = (a, b) => [a[0] + b[0], a[1] + b[1]], moinsV = ([a, b]) => [a ? -a : 0, b ? -b : 0], foisV = ([a, b], k) => [a * k, b * k], vers = (a, b) => [b[0] - a[0], b[1] - a[1]], memeV = (a, b) => a[0] === b[0] && a[1] === b[1];
+const plusV = (a, b) => [a[0] + b[0], a[1] + b[1]], moinsV = ([a, b]) => [a ? -a : 0, b ? -b : 0], foisV = ([a, b], k) => [a * k + 0, b * k + 0], vers = (a, b) => [b[0] - a[0], b[1] - a[1]], memeV = (a, b) => a[0] === b[0] && a[1] === b[1];
 /** un vecteur écrit avec ses deux lettres */
 const V2 = (a, b) => `‹${a}${b}›`;
 const colinV = (u, v) => u[0] * v[1] - u[1] * v[0] === 0, longV = v => Math.hypot(v[0], v[1]);
@@ -92,7 +92,7 @@ pose('27f', [
   } },
   { no: 'Lire une flèche', f: r => {
     const v = tireV(r, 6, 4, v => v[0] > 0 && v[1] > 0), [a, b] = r.de(['AB', 'CD', 'MN', 'RS']), w = v[0] + 3, h = v[1] + 2, A = [r.i(1, 2), 1];
-    return { t: 'tr', q: `Compte les cases de ${a} à ${b}.`, d: { k: 'plan', w, h, F: [{ a: A, b: plusV(A, v) }], P: [[...A, a], [...plusV(A, v), b]] }, m: '□ vers la droite, □ vers le haut', r: v, sol: `${ditVec(v)}`, _: { v }, h: `Le départ, c’est ${a}. Compte les cases, pas les lignes.`, x: [`Je pars de ${a}, et je vais sur le côté : ${casesV(v[0])}.`, `Puis je monte jusqu’à ${b} : ${casesV(v[1])}.`], o: `${V2(a, b)} : ${ditVec(v)}.`, err: (x, y) => x === v[1] && y === v[0] ? 'Tu as échangé les deux nombres : d’abord vers la droite, ensuite vers le haut.' : x === v[0] + 1 || y === v[1] + 1 ? 'Tu as compté une ligne de trop. Le point de départ, c’est zéro.' : '', v: [27, 179] };
+    return { t: 'tr', q: `Compte les cases de ${a} à ${b}.`, d: { k: 'plan', w, h, F: [{ a: A, b: plusV(A, v) }], P: [[...A, a], [...plusV(A, v), b]] }, m: '□ à droite, □ en haut', r: v, sol: `${ditVec(v)}`, _: { v }, h: `Le départ, c’est ${a}. Compte les cases, pas les lignes.`, x: [`Je pars de ${a}, et je vais sur le côté : ${casesV(v[0])}.`, `Puis je monte jusqu’à ${b} : ${casesV(v[1])}.`], o: `${V2(a, b)} : ${ditVec(v)}.`, err: (x, y) => x === v[1] && y === v[0] ? 'Tu as échangé les deux nombres : d’abord vers la droite, ensuite vers le haut.' : x === v[0] + 1 || y === v[1] + 1 ? 'Tu as compté une ligne de trop. Le point de départ, c’est zéro.' : '', v: [27, 179] };
   } },
   { no: 'Le départ et l’arrivée', f: r => {
     const [a, b, c] = r.mel([...'ABCDEFGHKMNRST']), J = r.de(NOUS_), d = r.pf();
@@ -294,4 +294,4 @@ Object.assign(FICHES, {
 Object.assign(REPERES, { 27: [[0, 'L’accroche'], [25, 'Le problème'], [54, 'La découverte'], [90, 'L’explication'], [169, 'Un exemple'], [212, 'À toi'], [373, 'Comme en contrôle'], [412, 'Le récap']] });
 
 if (typeof module !== 'undefined') module.exports = { ditVec, pourquoiVec };
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

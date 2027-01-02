@@ -1,6 +1,9 @@
 /* LUCARNE : outils communs à toutes les questions */
 'use strict';
 
+/** « de » devant un nom : de Zidane, d’Iniesta */
+const queQui = n => (/^[AEIOUÀÂÄÉÈÊËÎÏÔÖÛÜ]/i.test(n) ? 'qu’' : 'que ') + n;
+const deQui = n => /^[AEIOUÀÂÄÉÈÊËÎÏÔÖÛÜ]/i.test(n) ? 'd’' + n : 'de ' + n;
 const pgcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
 const ppcm = (a, b) => a / pgcd(a, b) * b;
 const diviseurs = n => { const r = []; for (let i = 1; i <= n; i++) if (n % i === 0) r.push(i); return r; };
@@ -32,9 +35,9 @@ const INVENTE = 'Situation inventée.';
 
 /** une expression entre accents graves reste d'un seul tenant ; trop longue pour une ligne de téléphone, elle peut se couper avant un =, puis avant un + */
 function insecable(a) {
-  const m = t => `<span class="m">${t}</span>`, long = t => t.replace(/<[^>]*>/g, '').replace(/&\w+;/g, 'x').length > 32; if (!long(a)) return m(a);
+  const m = t => `<span class="m">${t}</span>`, long = t => t.replace(/<[^>]*>|[‹›]/g, '').replace(/&\w+;/g, 'x').length > 32; if (!long(a)) return m(a);
   const coupe = (t, sg) => { const R = []; let d = 0, k = 0; for (let i = 0; i < t.length; i++) { const c = t[i]; if (c === '<') { d += t[i + 1] === '/' ? -1 : 1; i = t.indexOf('>', i); } else if (c === '(') d++; else if (c === ')') d--; else if (!d && c === ' ' && ((sg.includes(t[i + 1]) && t[i + 2] === ' ') || (sg[0] === '=' && /^&[lg]t; /.test(t.slice(i + 1, i + 6))))) { R.push(t.slice(k, i)); k = i + 1; } } R.push(t.slice(k)); return R; };
-  return coupe(a, '=≤≥').map(t => long(t) ? coupe(t, '+').map(m).join(' ') : m(t)).join(' ');
+  return coupe(a, '=≤≥').map(t => long(t) ? coupe(t, t.includes('‹') ? '+−' : '+').map(m).join(' ') : m(t)).join(' ');
 }
 /** les parenthèses autour d'une fraction grandissent avec elle : on marque ces paires avant tout le reste */
 function grandes(s) {
@@ -42,6 +45,8 @@ function grandes(s) {
   L.forEach((c, i) => { if (c === '(') P.push(i); else if (c === ')' && P.length) { const a = P.pop(), d = L.slice(a + 1, i).join(''); if (/\[[^\[\];]+\/[^\[\]]+\]/.test(d) && !/[`(\u0001]/.test(d) && !/[A-Za-zÀ-ÿ]{3}/.test(d)) { L[a] = '\u0001'; L[i] = '\u0002'; } } });
   return L.join('');
 }
+/** un calcul avec des vecteurs, hors des accents graves : ‹AB› + ‹BC› = ‹AC› */
+const EXPR_V = /−?‹[^›]+›(?: [+−=] −?‹[^›]+›)+/g;
 /**
  * Petit langage pour écrire les maths :
  *   `2k + 1`   ne se coupe jamais en fin de ligne
@@ -50,7 +55,7 @@ function grandes(s) {
  * Les espaces insécables français sont posés tout seuls.
  */
 function M(s) {
-  s = grandes(String(s).replace(/−?‹[^›]+›(?: = −?‹[^›]+›)+/g, '`$&`')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s = grandes(String(s).replace(/(−?‹[^›]+› = )`([^`]+)`/g, '`$1$2`').split('`').map((t, i) => i % 2 ? t : t.replace(EXPR_V, '`$&`')).join('`')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   s = s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(^|[\s(«\u00a0])([Àà]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (m|cm|km|€|%)(?![\wÀ-ÿ])/g, '$1\u00a0$2');
   s = s.replace(/(^|\s)([a-f]\)) `/g, '$1`$2 ').replace(/(^|\s)([a-f]\)) (\[[^\[\]]+\]|√\d+)/g, '$1`$2 $3`').replace(/(^|\s)([a-f]\)) (?=\d)/g, '$1$2\u00a0'); // « a) » reste avec ce qui le suit
   s = s.replace(/([−(|]*)\[([^\[\]\/]+)\/([^\[\]]+)\]([.,)|…]*)/g, (_, v, a, b, p) => { const f = `<span class="fr"><i>${a.trim()}</i><i>${b.trim()}</i></span>`; return v || p ? `<span class="m">${v}${f}${p}</span>` : f; }); // le signe et la ponctuation restent collés à la fraction
@@ -153,4 +158,4 @@ function morceauxZ(z, { Z, P }) {
 const ecritZ = (z, S, f = v => nb(v)) => { const L = morceauxZ(z, S), b = v => v === Infinity ? '+∞' : v === -Infinity ? '−∞' : f(v); return !L.length ? '∅' : L.length === 1 && L[0][0] === -Infinity && L[0][1] === Infinity ? 'ℝ' : L.map(([a, c, p, q]) => a === c ? `{${b(a)}}` : `${p ? '[' : ']'}${b(a)} ; ${b(c)}${q ? ']' : '['}`).join(' ∪ '); };
 
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

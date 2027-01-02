@@ -9,167 +9,208 @@ const PAGES = { 1: { t: 'Page 1', p: ['Aujourd’hui, je me remets aux maths pou
 
 /* ---------- les scènes ----------
    f : le décor [nom, …] ; l : les projecteurs allumés (un nombre, ou 'n' : ceux que le joueur a rallumés) ; a : qui est là { nom: [x, y, options] }, 0 pour faire sortir ;
-   q + t : quelqu'un parle ; n : le récit ; c : le joueur choisit sa réplique [[ce qu'il dit, qui répond, sa réponse], …] ; pap : un papier en gros plan ; s : un son ; w : on attend (ms) ; cam : [x, y, zoom] */
-const QUI = { gege: ['Tonton Gégé', '#7a2f45'], nox: ['Nox', '#6a35a0'], sel: ['Le Sélectionneur', '#39414f'], euclide: ['Euclide', '#8a5a1c'], pythagore: ['Pythagore', '#6a35a0'], archimede: ['Archimède', '#14706f'], viete: ['François Viète', '#4a1f3c'], khwarizmi: ['Al-Khwarizmi', '#1a5f6c'], harriot: ['Thomas Harriot', '#25305c'], moi: ['Toi', '#1f56b8'] };
+   q + t : quelqu'un parle (al : le nom affiché, quand on ne le connaît pas encore) ; n : le récit ; trace : le nouveau décor se dessine par-dessus l'ancien ; c : le joueur choisit sa réplique [[ce qu'il dit, qui répond, sa réponse], …] ; pap : un papier en gros plan ; s : un son ; w : on attend (ms) ; cam : [x, y, zoom] */
+const QUI = { gege: ['Tonton Gégé', '#7a2f45'], nox: ['Nox', '#6a35a0'], sel: ['Le Sélectionneur', '#39414f'], euclide: ['Euclide', '#8a5a1c'], pythagore: ['Pythagore', '#6a35a0'], archimede: ['Archimède', '#14706f'], viete: ['François Viète', '#4a1f3c'], khwarizmi: ['Al-Khwarizmi', '#1a5f6c'], harriot: ['Thomas Harriot', '#25305c'], chasles: ['Michel Chasles', '#3a2f4a'], moi: ['Toi', '#1f56b8'] };
 /** les deux personnages face à face : le gardien à gauche, le joueur à droite */
 const FACE = (k, p = 'hanches') => ({ [k]: [-36, 0, { p, r: .5 }], moi: [36, 4, { p: 'debout', r: -.5 }] });
 const SCENES = {
   p: { ti: 'La lettre', so: 'Le club du Quartier, un soir', L: [
-    { f: ['club'], l: 6, a: { gege: [-30, 4, { p: 'hanches', r: .5 }], moi: [30, 6, { p: 'debout', r: -.5 }] }, n: 'Ce soir-là, tu restes un peu après l’entraînement.' },
-    { q: 'gege', t: 'Regarde-les, nos six projecteurs. Ils ont quarante ans, et ils éclairent encore.' },
-    { q: 'gege', t: 'Ici, on prend tout le monde. Les grands, les petits, et ceux qui ratent. Surtout ceux qui ratent.' },
-    { s: 'papier', n: 'Une enveloppe est glissée sous la porte du club.' },
+    { f: ['club'], l: 6, a: { gege: [-30, 4, { p: 'hanches', r: .5 }], moi: [30, 6, { p: 'debout', r: -.5 }] }, n: 'Ce soir-là, après l’entraînement, tu restes un peu au club avec Tonton Gégé.' },
+    { q: 'gege', t: 'Tu vois nos six projecteurs ? Ils ont quarante ans, et ils éclairent encore très bien le terrain.' },
+    { q: 'gege', t: 'Dans notre club, on accepte tout le monde. Même les joueurs qui ratent souvent, parce qu’ils peuvent progresser.' },
+    { s: 'papier', n: 'Tout à coup, quelqu’un glisse une enveloppe sous la porte du club.' },
     { pap: 'lettre' },
-    { f: ['club'], a: { gege: [-30, 4, { p: 'debout', r: .5, h: 'triste' }], moi: [30, 6, { p: 'debout', r: -.5 }] }, eteint: 1, n: 'Un par un, les projecteurs s’éteignent.' },
-    { q: 'gege', t: 'Six coupes en une saison. Personne n’a jamais fait ça.' },
-    { c: [['Je vais essayer.', 'gege', 'Essayer, c’est déjà plus que ce qu’il imagine.'], ['C’est impossible, non ?', 'gege', 'Impossible, non. Jamais fait, oui. Ce n’est pas pareil.']] },
-    { a: { gege: [-30, 4, { p: 'poing', r: .5, h: 'content' }] }, q: 'gege', t: 'Une coupe gagnée, un projecteur rallumé. Le premier se joue à Alexandrie.' },
-    { a: { gege: 0, moi: [-24, 10, { p: 'debout', dos: 1 }], nox: [20, 'toit', { p: 'bras', e: .62, ombre: 1 }] }, cam: [4, -46, 1.5], s: 'boum', n: 'En partant, tu lèves les yeux. Sur le toit, quelqu’un a tout écouté.' },
-    { a: { nox: 0 }, cam: 0, n: 'Le temps de cligner des yeux, il n’y a plus personne.' }
+    { f: ['club'], a: { gege: [-30, 4, { p: 'debout', r: .5, h: 'triste' }], moi: [30, 6, { p: 'debout', r: -.5 }] }, eteint: 1, n: 'Au même moment, les six projecteurs s’éteignent, l’un après l’autre.' },
+    { q: 'gege', t: 'Le Sélectionneur, c’est lui qui décide qui a le droit de jouer. S’il le veut, notre club ferme pour toujours.' },
+    { q: 'gege', t: 'Il nous demande six coupes en une seule saison. Aucun joueur n’a jamais réussi ça.' },
+    { c: [['Je vais essayer.', 'gege', 'Merci, petit. Le Sélectionneur pense que personne n’osera essayer. Il se trompe.'], ['C’est impossible, non ?', 'gege', 'Personne n’a encore réussi. Mais ça ne veut pas dire que c’est impossible.']] },
+    { a: { gege: [-30, 4, { p: 'poing', r: .5, h: 'content' }] }, q: 'gege', t: 'À chaque coupe gagnée, un projecteur se rallumera. La première finale se joue à Alexandrie.' },
+    { a: { gege: 0, moi: [-24, 10, { p: 'debout', dos: 1 }], nox: [20, 'toit', { p: 'bras', e: .62, ombre: 1 }] }, cam: [4, -46, 1.5], s: 'boum', n: 'En partant, tu lèves les yeux. Un inconnu est debout sur le toit du club. Il a tout entendu.' },
+    { a: { nox: 0 }, cam: 0, n: 'Tu clignes des yeux, et il a déjà disparu.' }
   ] },
-  a1: { ti: 'Le deuxième', so: 'Alexandrie, avant la finale', L: [
-    { f: ['stade', 5], a: FACE('euclide'), q: 'euclide', t: 'Bienvenue à Alexandrie. Tu es le deuxième à venir me défier.' },
-    { q: 'euclide', t: 'Hier, c’était un garçon masqué. Un maillot noir, le numéro 10 dans le dos.' },
-    { c: [['Il a gagné ?', 'euclide', 'Neuf réponses justes sur neuf. Je n’avais jamais vu ça.'], ['C’était qui ?', 'euclide', 'Il n’a pas dit son nom. Mais il a eu neuf réponses justes sur neuf.']] },
-    { a: { euclide: [-36, 0, { p: 'bras', r: .5 }] }, q: 'euclide', t: 'Il en restait une. Il a posé le ballon, et il est parti.' },
-    { q: 'euclide', t: 'J’ai attendu toute la nuit. Et toi, tu resteras jusqu’au bout ?' }
+  a1: { ti: 'Le deuxième joueur', so: 'Alexandrie, avant la finale', L: [
+    { f: ['stade', 5], a: FACE('euclide'), q: 'euclide', t: 'Bienvenue à Alexandrie ! Tu es le deuxième joueur qui vient me défier cette semaine.' },
+    { q: 'euclide', t: 'Le premier est venu hier. C’était un garçon masqué, avec un maillot noir et le numéro 10 dans le dos.' },
+    { c: [['Il a gagné ?', 'euclide', 'Il a répondu juste aux neuf premières questions. Je n’avais jamais vu un joueur aussi fort.'], ['C’était qui ?', 'euclide', 'Il n’a pas voulu dire son nom. Mais il a répondu juste aux neuf premières questions.']] },
+    { a: { euclide: [-36, 0, { p: 'bras', r: .5 }] }, q: 'euclide', t: 'Il ne restait plus que la dixième question. Il a posé le ballon par terre, et il est parti sans répondre.' },
+    { q: 'euclide', t: 'Je l’ai attendu toute la nuit, mais il n’est pas revenu. Et toi, est-ce que tu iras jusqu’à la dernière question ?' }
   ] },
-  b1: { ti: 'La copie du masque', so: 'Alexandrie, après la finale', L: [
-    { f: ['stade', 5], a: { euclide: [-36, 0, { p: 'debout', r: .5, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 1, h: 'content' }] }, q: 'euclide', t: 'Tu es resté, toi. Cette coupe est à toi.' },
-    { q: 'euclide', t: 'Le garçon masqué a oublié sa copie. Regarde la dernière ligne.' },
+  b1: { ti: 'La copie oubliée', so: 'Alexandrie, après la finale', L: [
+    { f: ['stade', 5], a: { euclide: [-36, 0, { p: 'debout', r: .5, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 1, h: 'content' }] }, q: 'euclide', t: 'Toi, tu es resté jusqu’au bout. Tu as bien mérité cette coupe.' },
+    { q: 'euclide', t: 'Le garçon masqué a laissé sa copie ici. Regarde ce qu’il a écrit sur la dernière ligne.' },
     { pap: 'copie', m: 1 },
-    { q: 'euclide', t: 'Un seul mot à la place de la réponse. Garde-le. On ne sait jamais.' },
-    { f: ['club'], l: 'n', allume: 1, a: { gege: [-30, 4, { p: 'joie2', r: .4, h: 'content' }], moi: [30, 6, { p: 'debout', r: -.4 }] }, q: 'gege', t: 'Un projecteur ! Ça faisait longtemps qu’on n’y voyait plus aussi clair.' },
-    { a: { gege: [-30, 4, { p: 'debout', r: .5 }] }, c: [['Tu connais un garçon masqué ?', 'gege', '… Tu as faim ? J’ai fait des sandwichs.'], ['Un numéro 10, ça te dit quelque chose ?', 'gege', '… Il fait froid, non ? Je vais chercher ma veste.']] },
-    { a: { gege: [-120, 4, { p: 'debout' }] }, n: 'Gégé a toujours réponse à tout. Ce soir, c’est la première fois qu’il ne répond pas.' }
+    { q: 'euclide', t: 'Il n’a pas répondu à la question. À la place, il a écrit un seul mot. Garde bien cette copie : elle te servira peut-être.' },
+    { f: ['club'], l: 'n', allume: 1, a: { gege: [-30, 4, { p: 'joie2', r: .4, h: 'content' }], moi: [30, 6, { p: 'debout', r: -.4 }] }, q: 'gege', t: 'Un projecteur vient de se rallumer ! Le Sélectionneur a tenu sa promesse. Bravo, petit !' },
+    { a: { gege: [-30, 4, { p: 'debout', r: .5 }] }, c: [['Tu connais un garçon masqué ?', 'gege', '… Euh. Tu as faim ? J’ai préparé des sandwichs.'], ['Tu connais un joueur avec le numéro 10 ?', 'gege', '… Euh. Il fait froid, non ? Je vais chercher ma veste.']] },
+    { a: { gege: [-120, 4, { p: 'debout' }] }, n: 'D’habitude, Gégé répond à toutes tes questions. Ce soir, il a changé de sujet. C’est bizarre.' }
   ] },
   a2: { ti: 'Le silence', so: 'Crotone, avant la finale', L: [
-    { f: ['stade', 10], a: FACE('pythagore', 'silence'), q: 'pythagore', t: 'Chut ! Chez moi, mes élèves se taisent et ils écoutent.' },
-    { a: { pythagore: [-36, 0, { p: 'bras', r: .5 }] }, q: 'pythagore', t: 'Hier, un joueur masqué est venu. Il n’a pas dit un mot. J’ai beaucoup aimé.' },
-    { c: [['Il s’est arrêté avant la fin ?', 'pythagore', 'Juste avant la dernière question. Comment le sais-tu ?'], ['Il avait peur ?', 'pythagore', 'Non. La peur, je la reconnais. Lui, il était fatigué d’essayer.']] },
-    { q: 'pythagore', t: 'Le pire, c’est qu’il savait. Sa main a commencé à écrire. Et puis elle s’est arrêtée.' },
-    { a: { pythagore: [-36, 0, { p: 'hanches', r: .5 }] }, q: 'pythagore', t: 'Assez parlé. Montre-moi si la tienne va jusqu’au bout.' }
+    { f: ['stade', 10], a: FACE('pythagore', 'silence'), q: 'pythagore', t: 'Chut ! Dans mon école, les élèves se taisent et ils écoutent.' },
+    { a: { pythagore: [-36, 0, { p: 'bras', r: .5 }] }, q: 'pythagore', t: 'Hier, un joueur masqué est venu me défier. Il n’a pas dit un seul mot. J’ai beaucoup aimé.' },
+    { c: [['Il est parti avant la fin ?', 'pythagore', 'Oui, juste avant la dernière question. Comment as-tu deviné ?'], ['Il avait peur de perdre ?', 'pythagore', 'Non, il n’avait pas l’air d’avoir peur. Il avait l’air découragé.']] },
+    { q: 'pythagore', t: 'Pourtant, il connaissait la dernière réponse. Il a commencé à l’écrire, puis il a posé son stylo et il est parti.' },
+    { a: { pythagore: [-36, 0, { p: 'hanches', r: .5 }] }, q: 'pythagore', t: 'Maintenant, c’est ton tour. Montre-moi que toi, tu sais aller jusqu’au bout.' }
   ] },
   b2: { ti: 'Le crochet vide', so: 'Crotone, après la finale', L: [
-    { f: ['stade', 10], a: { pythagore: [-36, 0, { p: 'bras', r: .5 }], moi: [34, 4, { p: 'porte', coupe: 2, h: 'content' }] }, q: 'pythagore', t: 'Battu avec mes propres nombres. C’est bien joué.' },
-    { q: 'pythagore', t: 'Voici ce que le masque a laissé.' },
+    { f: ['stade', 10], a: { pythagore: [-36, 0, { p: 'bras', r: .5 }], moi: [34, 4, { p: 'porte', coupe: 2, h: 'content' }] }, q: 'pythagore', t: 'Tu m’as battu avec des nombres, et pourtant les nombres, c’est ma spécialité. Bien joué !' },
+    { q: 'pythagore', t: 'Le joueur masqué a aussi laissé sa copie chez moi. Voici le mot qu’il a écrit à la fin.' },
     { pap: 'copie', m: 2 },
-    { q: 'pythagore', t: 'Tu veux savoir qui il est ? Va donc compter les crochets, dans ton vestiaire.' },
-    { f: ['vestiaire'], a: { moi: [34, 6, { p: 'debout', r: -.5 }] }, n: 'Dans le vestiaire du club, chaque crochet porte un maillot. Sauf un.' },
-    { a: { gege: [-34, 4, { p: 'hanches', r: .5 }] }, q: 'gege', t: 'Celui-là, on n’y touche pas.' },
-    { c: [['Il est à qui ?', 'gege', 'À personne. C’est bien pour ça qu’il est vide.'], ['Pourquoi il est vide ?', 'gege', 'Parce que personne n’y accroche rien. Allez, file, il est tard.']] },
-    { cam: [0, -96, 1.7], n: 'Le crochet est vide. Pourtant, il n’a pas un grain de poussière.' }
+    { q: 'pythagore', t: 'Au dos de la feuille, il a dessiné un crochet de vestiaire, sans maillot. À ta place, j’irais voir dans ton club.' },
+    { f: ['vestiaire'], a: { moi: [34, 6, { p: 'debout', r: -.5 }] }, n: 'Tu vas voir dans le vestiaire du club. Il y a un maillot sur chaque crochet, sauf sur un seul.' },
+    { a: { gege: [-34, 4, { p: 'hanches', r: .5 }] }, q: 'gege', t: 'N’accroche rien à ce crochet, s’il te plaît. Il doit rester vide.' },
+    { c: [['Il est à qui ?', 'gege', 'Euh… À personne. Allez, rentre chez toi, il est tard.'], ['Pourquoi il doit rester vide ?', 'gege', 'Parce que c’est comme ça. Allez, rentre chez toi, il est tard.']] },
+    { cam: [0, -96, 1.7], n: 'Tu regardes le crochet de plus près. Il est très propre : quelqu’un le nettoie tous les jours.' }
   ] },
   a3: { ti: 'Les gradins', so: 'Syracuse, avant la finale', L: [
-    { f: ['stade', 15], a: FACE('archimede'), q: 'archimede', t: 'Attention ! Tu marches sur mes cercles.' },
-    { q: 'archimede', t: 'Le garçon masqué, lui, il a fait le tour. Il est poli. Mais il regardait sans arrêt les gradins.' },
-    { c: [['Il cherchait quelqu’un ?', 'archimede', 'Je crois, oui. Mais il n’y avait personne pour lui.'], ['Il avait des supporters ?', 'archimede', 'Aucun. Neuf réponses justes, et pas un applaudissement.']] },
-    { a: { archimede: [-36, 0, { p: 'bras', r: .5 }] }, q: 'archimede', t: 'Avant la dernière question, il m’a demandé : « À quoi ça sert, de finir ? »' },
-    { q: 'archimede', t: 'Moi, je trouve toujours une réponse. Pas cette fois. Tu m’aides à la chercher ?' }
+    { f: ['stade', 15], a: FACE('archimede'), q: 'archimede', t: 'Attention, tu marches sur les cercles que j’ai dessinés par terre !' },
+    { q: 'archimede', t: 'Hier, le garçon masqué a fait attention à mes cercles. Mais il regardait sans arrêt les gradins.' },
+    { c: [['Il cherchait quelqu’un ?', 'archimede', 'Je crois que oui. Mais personne n’était venu le voir jouer.'], ['Il avait des supporters ?', 'archimede', 'Aucun. Il a donné neuf bonnes réponses, et personne ne l’a applaudi.']] },
+    { a: { archimede: [-36, 0, { p: 'bras', r: .5 }] }, q: 'archimede', t: 'Avant la dernière question, il m’a demandé : « À quoi ça sert de finir ? » Et il est parti.' },
+    { q: 'archimede', t: 'D’habitude, j’ai réponse à tout. Cette fois, je n’ai pas su quoi lui dire. Joue contre moi, ça va m’aider à réfléchir.' }
   ] },
   b3: { ti: 'Trois applaudissements', so: 'Syracuse, après la finale', L: [
-    { f: ['stade', 15], a: { archimede: [-36, 0, { p: 'joie2', r: .4, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 3, h: 'content' }] }, q: 'archimede', t: 'J’ai trouvé ! On finit pour voir ce qu’il y a après.' },
-    { a: { archimede: [-36, 0, { p: 'debout', r: .5 }] }, q: 'archimede', t: 'Tiens, sa copie. Elle était pliée en quatre.' },
+    { f: ['stade', 15], a: { archimede: [-36, 0, { p: 'joie2', r: .4, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 3, h: 'content' }] }, q: 'archimede', t: 'J’ai trouvé ! Quand on va jusqu’au bout, on découvre qu’on en était capable. Voilà à quoi ça sert de finir.' },
+    { a: { archimede: [-36, 0, { p: 'debout', r: .5 }] }, q: 'archimede', t: 'Tiens, voici la copie du garçon masqué. Il l’avait pliée en quatre.' },
     { pap: 'copie', m: 3 },
-    { a: { archimede: 0, moi: [20, 8, { p: 'debout', dos: 1 }], nox: [-44, 'gradin', { p: 'bras', e: .6, ombre: 1 }] }, cam: [-28, -40, 1.45], s: 'contre', n: 'Dans les gradins, quelqu’un applaudit. Trois fois. Un maillot noir, le numéro 10.' },
-    { a: { nox: 0 }, cam: 0, n: 'Puis plus rien.' },
-    { f: ['club'], l: 'n', allume: 3, a: { gege: [-30, 4, { p: 'hanches', r: .4 }], moi: [30, 6, { p: 'debout', r: -.4 }] }, q: 'gege', t: 'Il t’a applaudi ? Lui ? Il n’applaudit jamais personne.' },
-    { c: [['Donc, tu le connais !', 'gege', 'Je n’ai pas dit ça. … Si, je l’ai dit. Oublie.'], ['Comment tu le sais ?', 'gege', 'Une intuition de gardien. Ne fais pas cette tête.']] },
-    { a: { gege: [-30, 4, { p: 'debout', r: -.6 }] }, n: 'Gégé range vite une photo dans sa poche.' }
+    { a: { archimede: 0, moi: [20, 8, { p: 'debout', dos: 1 }], nox: [-44, 'gradin', { p: 'bras', e: .6, ombre: 1 }] }, cam: [-28, -40, 1.45], s: 'contre', n: 'Dans les gradins, quelqu’un t’applaudit trois fois. Il porte un maillot noir, avec le numéro 10.' },
+    { a: { nox: 0 }, cam: 0, n: 'Tu veux lui parler, mais il est déjà parti.' },
+    { f: ['club'], l: 'n', allume: 3, a: { gege: [-30, 4, { p: 'hanches', r: .4 }], moi: [30, 6, { p: 'debout', r: -.4 }] }, q: 'gege', t: 'Le garçon masqué t’a applaudi ? Ça m’étonne. D’habitude, il n’applaudit personne.' },
+    { c: [['Donc, tu le connais !', 'gege', 'Non, non ! … Bon, d’accord, je l’ai déjà vu. Mais je ne veux pas en parler.'], ['Comment tu le sais ?', 'gege', 'Euh… Je dis ça au hasard. Ne me regarde pas comme ça.']] },
+    { a: { gege: [-30, 4, { p: 'debout', r: -.6 }] }, n: 'Gégé cache vite une photo dans sa poche. Tu n’as pas le temps de voir qui est dessus.' }
   ] },
   a4: { ti: 'Le décodeur', so: 'Tours, avant la finale', L: [
-    { f: ['stade', 20], a: FACE('viete'), q: 'viete', t: 'Des mots écrits sur des copies ? Montre-moi. J’ai décodé les messages secrets du roi.' },
-    { a: { viete: [-36, 0, { p: 'silence', r: .5 }] }, q: 'viete', t: 'Ce n’est pas un code. C’est un rendez-vous, découpé en six.' },
-    { c: [['Un rendez-vous avec qui ?', 'viete', 'Avec celui qui ira au bout des six finales. Pour l’instant, il n’existe pas.'], ['C’est un piège ?', 'viete', 'Un piège attire. Celui-là fait tout pour que tu laisses tomber.']] },
-    { a: { viete: [-36, 0, { p: 'bras', r: .5 }] }, q: 'viete', t: 'Chez moi aussi, il a répondu neuf fois juste. La dixième question était la plus facile.' },
-    { q: 'viete', t: 'C’est ce qui m’inquiète. Ce n’est pas la difficulté qui l’arrête.' }
+    { f: ['stade', 20], a: FACE('viete'), q: 'viete', t: 'Tu as trouvé des mots sur des copies ? Montre-les-moi. J’ai l’habitude : je décode les messages secrets du roi.' },
+    { a: { viete: [-36, 0, { p: 'silence', r: .5 }] }, q: 'viete', t: 'Ce n’est pas un code secret. Si on met les mots bout à bout, c’est une phrase. Il te donne un rendez-vous.' },
+    { c: [['Où est le rendez-vous ?', 'viete', 'Je ne sais pas encore : il manque des mots. Il y en a un dans chaque ville où se joue une finale.'], ['C’est un piège ?', 'viete', 'Je ne crois pas. Il veut te rencontrer, mais seulement si tu gagnes les six finales.']] },
+    { a: { viete: [-36, 0, { p: 'bras', r: .5 }] }, q: 'viete', t: 'Chez moi aussi, il a donné neuf bonnes réponses. Puis il est parti, alors que la dixième question était la plus facile.' },
+    { q: 'viete', t: 'C’est ça qui m’inquiète. Il ne part pas parce que c’est trop dur. Il part pour une autre raison.' }
   ] },
   b4: { ti: 'Le visiteur', so: 'Tours, après la finale', L: [
-    { f: ['stade', 20], a: { viete: [-36, 0, { p: 'hanches', r: .5 }], moi: [34, 4, { p: 'porte', coupe: 4, h: 'content' }] }, q: 'viete', t: 'Belle victoire. Et voici le mot de ta quatrième copie.' },
+    { f: ['stade', 20], a: { viete: [-36, 0, { p: 'hanches', r: .5 }], moi: [34, 4, { p: 'porte', coupe: 4, h: 'content' }] }, q: 'viete', t: 'Belle victoire ! Et voici le mot que le garçon masqué a écrit chez moi.' },
     { pap: 'copie', m: 4 },
-    { q: 'viete', t: 'Il est tout petit. Mais enlève-le, et la phrase tombe.' },
-    { f: ['club'], l: 'n', allume: 4, a: { gege: [-48, 4, { p: 'hanches', r: .5 }], moi: [-14, 8, { p: 'debout', r: .5 }] }, n: 'Un homme attend devant le club. Il regarde les projecteurs comme on regarde une facture.' },
-    { a: { sel: [42, 2, { p: 'bras', r: -.5 }] }, q: 'sel', t: 'Encore une coupe. Vous avez de la chance, cette saison.' },
-    { q: 'gege', t: 'Ce n’est pas de la chance. C’est du travail.' },
-    { q: 'sel', t: 'Le travail ne change personne. Vous le savez très bien, Gégé.' },
-    { c: [['Vous vous connaissez ?', 'gege', 'Dans le foot, tout le monde se connaît. Hein ? Voilà.'], ['Moi, ça m’a changé.', 'sel', 'Nous verrons cela à la sixième coupe.']] },
-    { a: { sel: [130, 2, { p: 'debout' }] }, n: 'Il s’en va sans se retourner. Gégé, lui, n’a plus du tout envie de rire.' }
+    { q: 'viete', t: 'C’est un tout petit mot. Mais sans lui, la phrase ne voudrait rien dire.' },
+    { f: ['club'], l: 'n', allume: 4, a: { gege: [-48, 4, { p: 'hanches', r: .5 }], moi: [-14, 8, { p: 'debout', r: .5 }] }, n: 'De retour au club, tu vois un homme en costume. Il regarde les projecteurs, et il n’a pas l’air content.' },
+    { a: { sel: [42, 2, { p: 'bras', r: -.5 }] }, q: 'sel', t: 'Je suis le Sélectionneur. Alors, vous avez encore gagné une coupe ? Vous avez beaucoup de chance, cette saison.' },
+    { q: 'gege', t: 'Ce n’est pas de la chance. Ce petit s’entraîne tous les jours.' },
+    { q: 'sel', t: 'S’entraîner ne sert à rien. Un joueur faible reste faible. Vous le savez très bien, Gégé.' },
+    { c: [['Vous vous connaissez, tous les deux ?', 'gege', 'Euh… Dans le foot, tout le monde se connaît. Parlons d’autre chose.'], ['Moi, j’ai progressé en m’entraînant.', 'sel', 'C’est ce que nous verrons. Vous n’avez pas encore les six coupes.']] },
+    { a: { sel: [130, 2, { p: 'debout' }] }, n: 'Le Sélectionneur s’en va sans dire au revoir. Gégé a l’air inquiet.' }
   ] },
   a5: { ti: 'La voix', so: 'Bagdad, avant la finale', L: [
-    { f: ['stade', 25], a: FACE('khwarizmi'), q: 'khwarizmi', t: 'Dans ma bibliothèque, tous les livres ont une fin. Le garçon masqué, lui, n’en veut pas.' },
-    { a: { khwarizmi: [-36, 0, { p: 'bras', r: .5 }] }, q: 'khwarizmi', t: 'Il avait presque isolé x. Il restait un geste. Un seul.' },
-    { c: [['Pourquoi s’arrêter si près ?', 'khwarizmi', 'Quand on s’arrête avant la fin, on peut toujours dire qu’on aurait réussi.'], ['Il n’était pas assez fort ?', 'khwarizmi', 'Il est plus fort que toi. Pour l’instant.']] },
-    { q: 'khwarizmi', t: 'Il n’est pas loin, je crois. Ne te retourne pas tout de suite.' },
-    { a: { khwarizmi: [-58, 0, { p: 'debout', r: .5 }], moi: [-6, 8, { p: 'debout', r: .6 }], nox: [48, 0, { p: 'bras', r: -.5, ombre: 1 }] }, noir: 1, s: 'boum', q: 'nox', t: 'Laisse tomber. Tout le monde s’arrête un jour.' },
-    { a: { nox: 0, moi: [20, 6, { p: 'poing', r: -.5 }] }, noir: 0, n: 'Sa voix te fait un drôle d’effet. Comme si tu l’avais déjà entendue.' }
+    { f: ['stade', 25], a: FACE('khwarizmi'), q: 'khwarizmi', t: 'Hier, le garçon masqué est venu chez moi. Je lui ai donné une équation très difficile.' },
+    { a: { khwarizmi: [-36, 0, { p: 'bras', r: .5 }] }, q: 'khwarizmi', t: 'Il l’a presque résolue. Il ne restait qu’une seule étape pour trouver x. Et là, il est parti.' },
+    { c: [['Pourquoi s’arrêter si près de la fin ?', 'khwarizmi', 'Celui qui va au bout peut se tromper. Celui qui s’arrête avant peut toujours se dire qu’il aurait réussi.'], ['Il n’était pas assez fort ?', 'khwarizmi', 'Au contraire : aujourd’hui, il est plus fort que toi. Mais toi, tu vas jusqu’au bout.']] },
+    { q: 'khwarizmi', t: 'Je crois même qu’il est encore ici. Ne te retourne pas tout de suite : il est derrière toi.' },
+    { a: { khwarizmi: [-58, 0, { p: 'debout', r: .5 }], moi: [-6, 8, { p: 'debout', r: .6 }], nox: [48, 0, { p: 'bras', r: -.5, ombre: 1 }] }, noir: 1, s: 'boum', q: 'nox', al: 'Le garçon masqué', t: 'Tu devrais abandonner. Un jour ou l’autre, tout le monde abandonne.' },
+    { a: { nox: 0, moi: [20, 6, { p: 'poing', r: -.5 }] }, noir: 0, n: 'Il disparaît aussitôt. C’est bizarre : tu as l’impression de connaître cette voix.' }
   ] },
-  b5: { ti: 'Un soir', so: 'Bagdad, après la finale', L: [
-    { f: ['stade', 25], a: { khwarizmi: [-36, 0, { p: 'joie2', r: .4, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 5, h: 'content' }] }, q: 'khwarizmi', t: 'Un geste de plus, et c’était fini. Tu vois, ce n’était pas si loin.' },
+  b5: { ti: 'Un soir, au club', so: 'Bagdad, après la finale', L: [
+    { f: ['stade', 25], a: { khwarizmi: [-36, 0, { p: 'joie2', r: .4, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 5, h: 'content' }] }, q: 'khwarizmi', t: 'Bravo ! Toi, tu as fait la dernière étape. Et voici le mot que le garçon masqué a laissé.' },
     { pap: 'copie', m: 5 },
-    { f: ['stade', 25], noir: 1, a: { khwarizmi: 0, moi: [-26, 6, { p: 'debout', r: .5 }], nox: [34, 0, { p: 'hanches', r: -.5 }] }, q: 'nox', t: 'Pourquoi tu continues ?' },
-    { c: [['Parce qu’il en reste une.', 'nox', '… Il en reste toujours une.'], ['Pour mon club.', 'nox', 'Ton club éteindra, comme les autres.']] },
-    { q: 'nox', t: 'Moi, mon club m’a oublié. Tu verras.' },
-    { f: ['club'], noir: 0, l: 'n', allume: 5, a: { nox: 0, gege: [-30, 4, { p: 'debout', r: .5, h: 'triste' }], moi: [30, 6, { p: 'debout', r: -.5 }] }, q: 'gege', t: 'Il a dit ça ? Que je l’avais oublié ?' },
-    { q: 'gege', t: 'Un soir, un gamin a posé son stylo, juste avant la dernière question. Il a dit : « À quoi bon ? » Et il est parti.' },
-    { q: 'gege', t: 'Je n’ai pas su quoi lui répondre. Depuis, j’essuie son crochet tous les matins.' }
+    { f: ['stade', 25], noir: 1, a: { khwarizmi: 0, moi: [-26, 6, { p: 'debout', r: .5 }], nox: [34, 0, { p: 'hanches', r: -.5 }] }, q: 'nox', al: 'Le garçon masqué', t: 'Pourquoi est-ce que tu continues à jouer ?' },
+    { al: 'Le garçon masqué', c: [['Parce qu’il reste une finale.', 'nox', 'Et après cette finale, il y en aura une autre. Ça ne s’arrête jamais.'], ['Pour sauver mon club.', 'nox', 'Ton club fermera quand même. Tu perds ton temps.']] },
+    { q: 'nox', al: 'Le garçon masqué', t: 'Moi aussi, j’avais un club. Il m’a oublié. Un jour, le tien t’oubliera aussi.' },
+    { f: ['club'], noir: 0, l: 'n', allume: 5, a: { nox: 0, gege: [-30, 4, { p: 'debout', r: .5, h: 'triste' }], moi: [30, 6, { p: 'debout', r: -.5 }] }, q: 'gege', t: 'Il t’a dit que son club l’avait oublié ? C’est faux. Je pense à lui tous les jours.' },
+    { q: 'gege', t: 'Ce garçon jouait ici. Un soir, il faisait ses exercices de maths au club, et la dernière question était dure.' },
+    { q: 'gege', t: 'Il a dit : « À quoi bon ? » Puis il est parti, et il n’est jamais revenu. Le crochet vide, c’était le sien.' }
   ] },
   a6: { ti: 'La lunette', so: 'Londres, avant la finale', L: [
-    { f: ['stade', 30], a: FACE('harriot'), q: 'harriot', t: 'Pleine lune. C’est le soir parfait pour une dernière finale.' },
-    { a: { harriot: [-36, 0, { p: 'bras', r: .5 }] }, q: 'harriot', t: 'Ton garçon masqué a passé une heure devant ma lunette. Il ne regardait pas la Lune. Il regardait ton club.' },
-    { q: 'harriot', t: 'Puis il m’a demandé : « Est-ce qu’il est plus fort que moi ? » Il parlait de toi.' },
-    { c: [['Vous avez répondu quoi ?', 'harriot', 'Que je ne savais pas encore quel signe écrire entre vous deux. `<` ou `>` ?'], ['Il a peur de moi ?', 'harriot', 'De toi, non. De la dernière question, oui.']] },
-    { a: { harriot: [-36, 0, { p: 'hanches', r: .5 }] }, q: 'harriot', t: 'Joue. Un signe, ça se prouve.' }
+    { f: ['stade', 30], a: FACE('harriot'), q: 'harriot', t: 'Ce soir, c’est la pleine lune. C’est une belle nuit pour jouer la dernière finale de la saison.' },
+    { a: { harriot: [-36, 0, { p: 'bras', r: .5 }] }, q: 'harriot', t: 'Hier, le garçon masqué a utilisé ma lunette pendant une heure. Il ne regardait pas la Lune : il regardait ton club.' },
+    { q: 'harriot', t: 'Ensuite, il m’a parlé de toi. Il m’a demandé : « Est-ce qu’il est plus fort que moi ? »' },
+    { c: [['Qu’avez-vous répondu ?', 'harriot', 'J’ai répondu que je ne savais pas. Pour le savoir, il faut que vous jouiez l’un contre l’autre.'], ['Il a peur de moi ?', 'harriot', 'Il n’a pas peur de toi. Il a peur de la dernière question.']] },
+    { a: { harriot: [-36, 0, { p: 'hanches', r: .5 }] }, q: 'harriot', t: 'Mais pour le rencontrer, il faut d’abord me battre, moi. Tu es prêt ?' }
   ] },
   b6: { ti: 'Le sixième projecteur', so: 'Londres, après la finale', L: [
-    { f: ['stade', 30], a: { harriot: [-36, 0, { p: 'hanches', r: .5, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 6, h: 'content' }] }, q: 'harriot', t: 'Six finales, et tu les as toutes finies. Voici le dernier mot.' },
+    { f: ['stade', 30], a: { harriot: [-36, 0, { p: 'hanches', r: .5, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 6, h: 'content' }] }, q: 'harriot', t: 'Tu as joué six finales, et tu les as toutes terminées. Voici le dernier mot de la phrase.' },
     { pap: 'copie', m: 6 },
-    { q: 'harriot', t: 'Ton signe, je l’écrirai quand tu l’auras vu, lui. File.' },
-    { f: ['club'], l: 'n', allume: 6, a: { gege: [-30, 4, { p: 'joie', r: .3, h: 'content' }], moi: [30, 6, { p: 'joie2', r: -.3, h: 'content' }] }, s: 'hymne', q: 'gege', t: 'Six sur six ! Regarde-moi ça. On y voit comme en plein jour !' },
-    { a: { gege: [-48, 4, { p: 'hanches', r: .5 }], moi: [-14, 8, { p: 'hanches', r: .5 }], sel: [42, 2, { p: 'debout', r: -.5 }] }, q: 'sel', t: 'Une saison ne prouve rien.' },
-    { c: [['Vous aviez dit six coupes. Comptez.', 'sel', '… Gardez vos ampoules.'], ['Celui qui commence faible peut finir fort.', 'sel', '… Gardez vos ampoules.']] },
-    { a: { sel: [130, 2, { p: 'debout' }] }, q: 'gege', t: 'Il n’a même pas dit au revoir. Le club est sauvé, petit. Grâce à toi.' },
-    { a: { sel: 0, gege: 0, moi: [-8, 12, { p: 'debout', dos: 1 }], nox: [62, 'mat', { p: 'bras', e: .8, ombre: 1 }] }, cam: [44, -18, 1.4], s: 'boum', n: '« Je t’attends sous le sixième projecteur. » Tu te retournes. Il est là.' }
+    { q: 'harriot', t: 'Maintenant, tu sais où le garçon masqué t’attend. Rentre vite à ton club !' },
+    { f: ['club'], l: 'n', allume: 6, a: { gege: [-30, 4, { p: 'joie', r: .3, h: 'content' }], moi: [30, 6, { p: 'joie2', r: -.3, h: 'content' }] }, s: 'hymne', q: 'gege', t: 'Ça y est, les six projecteurs sont rallumés ! On y voit comme en plein jour !' },
+    { a: { gege: [-48, 4, { p: 'hanches', r: .5 }], moi: [-14, 8, { p: 'hanches', r: .5 }], sel: [42, 2, { p: 'debout', r: -.5 }] }, q: 'sel', t: 'Vous avez eu de la chance pendant une saison. Ça ne prouve rien du tout.' },
+    { c: [['Vous vouliez six coupes. Les voilà.', 'sel', '… Bon. J’avais promis, alors je tiens ma promesse : votre club reste ouvert.'], ['J’ai commencé faible, et j’ai fini fort.', 'sel', '… Bon. J’avais promis, alors je tiens ma promesse : votre club reste ouvert.']] },
+    { a: { sel: [130, 2, { p: 'debout' }] }, q: 'gege', t: 'Il est parti sans dire au revoir, mais le club est sauvé ! Et c’est grâce à toi, petit.' },
+    { a: { sel: 0, gege: 0, moi: [-8, 12, { p: 'debout', dos: 1 }], nox: [62, 'mat', { p: 'bras', e: .8, ombre: 1 }] }, cam: [44, -18, 1.4], s: 'boum', n: '« Je t’attends sous le sixième projecteur. » Tu te retournes. Le garçon masqué est là, sous le projecteur.' }
   ] },
   n: { ti: 'Le match de nuit', so: 'Le club du Quartier, minuit', L: [
-    { f: ['club'], l: 6, a: { moi: [-32, 6, { p: 'debout', r: .5 }], nox: [32, 2, { p: 'bras', r: -.5 }] }, q: 'nox', t: 'Tu es venu.' },
-    { q: 'nox', t: 'J’ai joué les six finales, moi aussi. Je n’en ai fini aucune.' },
-    { a: { nox: [32, 2, { p: 'hanches', r: -.5 }] }, q: 'nox', t: 'Dix questions, sur tout ce que tu as appris. On va voir à laquelle tu t’arrêtes.' },
-    { c: [['Je ne m’arrête pas.', 'nox', 'C’est exactement ce que je disais.'], ['Et toi, tu iras au bout ?', 'nox', '… Joue.']] },
-    { a: { o1: [60, -6, { p: 'debout', r: -.5 }], o2: [82, 2, { p: 'bras', r: -.5 }] }, s: 'boum', n: 'Derrière lui, des ombres entrent sur le terrain.' },
-    { a: { o1: 0, o2: 0, nox: 0, gege: [26, 4, { p: 'hanches', r: -.5 }] }, q: 'gege', t: 'Petit ! Il est très fort. Mais il a un défaut, un seul. Et tu le connais.' }
+    { f: ['club'], l: 6, a: { moi: [-32, 6, { p: 'debout', r: .5 }], nox: [32, 2, { p: 'bras', r: -.5 }] }, q: 'nox', t: 'Tu as compris mon message, et tu es venu. Je m’appelle Nox.' },
+    { q: 'nox', t: 'J’ai joué les six finales, moi aussi. Mais à chaque fois, je suis parti avant la dernière question.' },
+    { a: { nox: [32, 2, { p: 'hanches', r: -.5 }] }, q: 'nox', t: 'On va jouer dix questions, sur tout ce que tu as appris. Tu verras : toi aussi, tu vas abandonner.' },
+    { c: [['Non, je n’abandonnerai pas.', 'nox', 'Avant, moi aussi, je disais ça.'], ['Et toi, tu iras jusqu’au bout ?', 'nox', '… Ça ne te regarde pas. Joue.']] },
+    { a: { o1: [60, -6, { p: 'debout', r: -.5 }], o2: [82, 2, { p: 'bras', r: -.5 }] }, s: 'boum', n: 'Derrière lui, ses coéquipiers entrent sur le terrain. On dirait des ombres.' },
+    { a: { o1: 0, o2: 0, nox: 0, gege: [26, 4, { p: 'hanches', r: -.5 }] }, q: 'gege', t: 'Il est très fort, petit. Mais il a un point faible : il abandonne toujours avant la dernière question. Pas toi.' }
   ] },
   c: { ti: 'La dernière question', so: '', L: [
-    { f: ['club'], l: 6, a: { nox: [0, 4, { p: 'debout', h: '' }], balle: [15, 8] }, cam: [0, -18, 1.25], n: 'Il reste une question. Nox a le ballon. Il le regarde longtemps.' },
-    { q: 'nox', t: 'Voilà. C’est toujours ici que ça fait mal.' },
-    { a: { nox: [0, 4, { p: 'debout', r: .6 }] }, q: 'nox', t: 'À quoi bon ?' },
-    { a: { nox: [140, 0, { p: 'debout' }] }, cam: 0, n: 'Il laisse le ballon, et il s’en va. Les ombres disparaissent avec lui.' },
-    { a: { nox: 0, gege: [-34, 4, { p: 'hanches', r: .5 }], moi: [30, 6, { p: 'debout', r: -.5 }] }, q: 'gege', t: 'Cette question, il ne l’a jamais finie. Je prends le but. Et je ne te ferai pas de cadeau !' },
-    { c: [['Je la finis.', 'gege', 'Prends ton temps. Si tu rates, tu recommences.'], ['Et si je rate ?', 'gege', 'Tu recommences. C’est tout le secret, et il n’y en a pas d’autre.']] }
+    { f: ['club'], l: 6, a: { nox: [0, 4, { p: 'debout', h: '' }], balle: [15, 8] }, cam: [0, -18, 1.25], n: 'Il ne reste qu’une question, et c’est à Nox de jouer. Mais il ne bouge pas. Il regarde le ballon.' },
+    { q: 'nox', t: 'C’est toujours pareil. J’arrive à la dernière question, et je n’ose plus répondre.' },
+    { a: { nox: [0, 4, { p: 'debout', r: .6 }] }, q: 'nox', t: 'Et si je me trompe, devant tout le monde ? À quoi bon essayer ?' },
+    { a: { nox: [140, 0, { p: 'debout' }] }, cam: 0, n: 'Il laisse le ballon par terre, et il s’en va. Les ombres partent avec lui.' },
+    { a: { nox: 0, gege: [-34, 4, { p: 'hanches', r: .5 }], moi: [30, 6, { p: 'debout', r: -.5 }] }, q: 'gege', t: 'Alors c’est toi qui vas répondre à cette question. Je me mets dans le but, et je ne te ferai pas de cadeau !' },
+    { c: [['D’accord, je vais la finir.', 'gege', 'Prends ton temps. Si tu te trompes, tu pourras recommencer.'], ['Et si je me trompe ?', 'gege', 'Tu recommences, autant de fois qu’il faut. C’est comme ça qu’on progresse.']] }
   ] },
   d: { ti: 'La place vide', so: 'Le club du Quartier, après le match', L: [
-    { f: ['club'], l: 6, a: { moi: [-32, 6, { p: 'joie2', r: .3, h: 'content' }], nox: [44, 0, { p: 'debout', r: -.5 }] }, s: 'but', n: 'Tu l’as finie. Au bord du terrain, Nox n’est pas parti. Il a tout vu.' },
-    { a: { moi: [-26, 6, { p: 'debout', r: .5 }], nox: [32, 2, { p: 'debout', r: -.5 }] }, q: 'nox', t: 'Tu as fini. … C’était comment ?' },
-    { c: [['Dur. Et puis, d’un coup, c’était fait.', 'nox', '… C’est tout ?'], ['Viens essayer, tu verras.', 'nox', '… Pas ce soir.']] },
-    { a: { nox: [140, 0, { p: 'debout' }] }, s: 'papier', n: 'Il s’enfuit. Un papier tombe de sa poche : une page arrachée à un cahier.' },
+    { f: ['club'], l: 6, a: { moi: [-32, 6, { p: 'joie2', r: .3, h: 'content' }], nox: [44, 0, { p: 'debout', r: -.5 }] }, s: 'but', n: 'Tu as répondu à la dernière question ! Au bord du terrain, Nox t’a regardé jusqu’à la fin.' },
+    { a: { moi: [-26, 6, { p: 'debout', r: .5 }], nox: [32, 2, { p: 'debout', r: -.5 }] }, q: 'nox', t: 'Tu es allé jusqu’au bout. … Qu’est-ce que ça fait ?' },
+    { c: [['C’était dur, mais je suis fier de moi.', 'nox', '… Moi, je n’ai jamais ressenti ça.'], ['Essaie, et tu verras.', 'nox', '… Pas ce soir. Je ne suis pas prêt.']] },
+    { a: { nox: [140, 0, { p: 'debout' }] }, s: 'papier', n: 'Nox s’enfuit. Une feuille tombe de sa poche : c’est une page arrachée à un cahier.' },
     { pap: 'page', m: 1 },
-    { f: ['vestiaire'], a: { nox: 0, gege: [-34, 4, { p: 'debout', r: .5 }], moi: [34, 6, { p: 'debout', r: -.5 }] }, q: 'gege', t: 'Ce crochet, je le gardais pour lui. J’ai cru qu’il fallait le laisser vide.' },
-    { q: 'gege', t: 'Mais un crochet vide, ça n’aide personne. Accroche ton maillot.' },
-    { f: ['vestiaire', 1], s: 'tampon', q: 'gege', t: 'Voilà. Ici, tu as ta place. Même les jours où tu rates. Surtout ces jours-là.' },
-    { c: [['Et Nox ?', 'gege', 'On ajoutera un crochet. Le jour où il poussera la porte.'], ['Il en manque, des pages.', 'gege', 'Cinq. Et je parie que tu vas les trouver.']] },
-    { n: 'Le soir, tu relis la page. C’est bizarre : cette écriture te dit quelque chose.' }
-  ], fin: 'Fin de la saison 1' }
+    { f: ['vestiaire'], a: { nox: 0, gege: [-34, 4, { p: 'debout', r: .5 }], moi: [34, 6, { p: 'debout', r: -.5 }] }, q: 'gege', t: 'Je gardais ce crochet pour Nox. Je voulais qu’il retrouve sa place, s’il revenait un jour.' },
+    { q: 'gege', t: 'Mais toi, tu viens tous les jours, et tu n’as même pas de crochet. Prends celui-là, et accroche ton maillot.' },
+    { f: ['vestiaire', 1], s: 'tampon', q: 'gege', t: 'Voilà, maintenant, c’est ta place. Elle reste à toi, même les jours où tu rates tout.' },
+    { c: [['Et si Nox revient ?', 'gege', 'Ce jour-là, j’ajouterai un crochet pour lui, juste à côté du tien.'], ['Il manque des pages à ce cahier.', 'gege', 'Oui, il en manque cinq. Je suis sûr que tu vas les retrouver.']] },
+    { n: 'Le soir, tu relis la page du cahier. C’est bizarre : tu as l’impression de connaître cette écriture.' }
+  ], fin: 'Fin de la saison 1', fin2: 'Il manque cinq pages au cahier.' },
+
+  /* ---- saison 2 : les lignes effacées. On peut commencer par elle : rien de la saison 1 n'y est raconté ---- */
+  p2: { ti: 'Un terrain sans lignes', so: 'Chartres, un soir', L: [
+    { f: ['stade', 37, 'nu'], a: { gege: [-34, 4, { p: 'hanches', r: .5 }], moi: [30, 6, { p: 'debout', r: -.5 }] }, n: 'Tu arrives à Chartres avec Tonton Gégé, ton entraîneur. Tu viens pour jouer un tournoi.' },
+    { q: 'gege', t: 'Attends… Regarde la pelouse. Il manque quelque chose, non ?' },
+    { a: { moi: [10, 12, { p: 'debout', dos: 1 }] }, s: 'boum', n: 'Il n’y a plus une seule ligne blanche ! Le rond central, les surfaces, les lignes de touche : tout a disparu.' },
+    { a: { moi: [-4, 8, { p: 'debout', r: .5 }], gege: [-42, 4, { p: 'bras', r: .5 }], sel: [44, 2, { p: 'bras', r: -.5 }] }, q: 'sel', t: 'Je suis le Sélectionneur. C’est moi qui décide qui a le droit de jouer. Et sans les lignes, personne ne peut jouer.' },
+    { q: 'sel', t: 'La nuit dernière, quelqu’un a effacé les lignes de quatre stades. Je sais déjà qui c’est. Regardez cette affiche.' },
+    { pap: 'avis' },
+    { c: [['Qui est Nox ?', 'sel', 'Un joueur qui cache son visage. Il est très fort, mais il quitte toujours le terrain avant la fin du match.'], ['Comment savez-vous que c’est lui ?', 'sel', 'Quelqu’un a vu un joueur masqué ici, à minuit. Pour moi, c’est suffisant.']] },
+    { a: { sel: [130, 2, { p: 'debout' }] }, n: 'Le Sélectionneur s’en va coller son affiche partout dans la ville.' },
+    { a: { gege: [-34, 4, { p: 'debout', r: .5 }], moi: [30, 6, { p: 'debout', r: -.5 }] }, q: 'gege', t: 'Ce n’est pas parce que Nox était là qu’il a effacé les lignes. Il faut découvrir ce qui s’est vraiment passé.' },
+    { q: 'gege', t: 'Dans chaque ville, le gardien a gardé le plan de son terrain. Si tu le bats en finale, il t’aidera à retracer les lignes.' },
+    { c: [['Toi, tu connais Nox ?', 'gege', 'Moi ? Euh… Il est tard, on devrait aller s’entraîner.'], ['D’accord, je mène l’enquête !', 'gege', 'Parfait ! Commence par apprendre les vecteurs : tu en auras besoin pour battre le gardien de Chartres.']] },
+    { n: 'Ton enquête commence. Il y a quatre stades à sauver, et le premier est ici, à Chartres.' }
+  ] },
+  a7: { ti: 'Le collectionneur', so: 'Chartres, avant la finale', L: [
+    { f: ['stade', 37, 'nu'], a: FACE('chasles'), q: 'chasles', t: 'Bienvenue à Chartres ! Je m’appelle Michel Chasles. Je suis mathématicien, et je collectionne les vieux papiers.' },
+    { a: { chasles: [-36, 0, { p: 'bras', r: .5 }] }, q: 'chasles', t: 'Un jour, un homme m’a vendu des milliers de lettres écrites par des gens célèbres. Elles étaient toutes fausses !' },
+    { q: 'chasles', t: 'Je l’avais cru sans vérifier. Depuis, avant de croire quelqu’un, je demande toujours une preuve.' },
+    { c: [['On dit que Nox a effacé les lignes.', 'chasles', 'On le dit, oui. Mais est-ce que quelqu’un l’a vu le faire ? Non. On a seulement vu passer un joueur masqué.'], ['Vous croyez que Nox est coupable ?', 'chasles', 'Je n’en sais rien. Personne ne l’a vu effacer les lignes. Il faut trouver une preuve.']] },
+    { a: { chasles: [-36, 0, { p: 'hanches', r: .5 }] }, q: 'chasles', t: 'J’ai le vrai plan de ce terrain dans ma collection. Gagne la finale, et on retracera les lignes ensemble.' }
+  ] },
+  b7: { ti: 'La ligne en trop', so: 'Chartres, après la finale', L: [
+    { f: ['stade', 37, 'nu'], a: { chasles: [-36, 0, { p: 'joie2', r: .4, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 7, h: 'content' }] }, q: 'chasles', t: 'Bravo, tu as gagné ! Comme promis, voici le plan de mon terrain.' },
+    { pap: 'plan' },
+    { f: ['stade', 37], trace: 1, a: { chasles: [-36, 0, { p: 'debout', r: .5, h: 'content' }], moi: [34, 4, { p: 'porte', coupe: 7, h: 'content' }] }, s: 'ouvre', n: 'Vous retracez les lignes toute la soirée. Le terrain est enfin comme avant !' },
+    { f: ['stade', 37, 'trop'], trace: 1, a: { chasles: [-40, 2, { p: 'debout', r: .5 }], moi: [-10, 10, { p: 'debout', dos: 1 }] }, s: 'boum', n: 'Soudain, une autre ligne apparaît toute seule dans l’herbe. Elle traverse tout le terrain, et elle sort du stade.' },
+    { a: { moi: [30, 6, { p: 'debout', r: -.5 }] }, q: 'chasles', t: 'C’est étrange : cette ligne n’est pas sur mon plan. Elle est toute droite. On dirait qu’elle montre une direction.' },
+    { c: [['Où est-ce qu’elle va ?', 'chasles', 'Avec une seule ligne, on ne peut pas le savoir. Trouve une deuxième ligne : l’endroit est là où les deux se croisent.'], ['C’est Nox qui l’a tracée ?', 'chasles', 'Peut-être. Mais on n’a pas de preuve. Note cette ligne dans ton carnet, et continue ton enquête.']] },
+    { pap: 'carnet', m: 1 },
+    { f: ['stade', 37, 'trop'], noir: 1, a: { chasles: 0, moi: [16, 8, { p: 'debout', dos: 1 }], nox: [-44, 'gradin', { p: 'bras', e: .6, ombre: 1 }] }, cam: [-28, -40, 1.45], s: 'boum', q: 'nox', t: 'Ne suis pas cette ligne. Tu n’aimerais pas ce qu’il y a au bout.' },
+    { a: { nox: 0 }, cam: 0, noir: 0, n: 'C’était Nox ! Tu cours vers lui, mais il a déjà disparu. Maintenant, tu en es sûr : il sait quelque chose.' }
+  ] }
 };
 /** l'ordre de l'histoire ; c se joue pendant le match de nuit */
 const ORDRE = ['p', ...[1, 2, 3, 4, 5, 6].flatMap(n => ['a' + n, 'b' + n]), 'n', 'd'];
+/** la saison 2 a sa propre enquête ; elle grandit avec les chapitres */
+const ORDRE2 = ['p2', 'a7', 'b7'], TOUTES = [...ORDRE, ...ORDRE2];
+/** le chapitre d'une scène (0 : aucun), et sa saison */
+const chScene = id => /^[ab]\d+$/.test(id) ? +id.slice(1) : 0, saisonScene = id => ORDRE2.includes(id) ? 2 : 1;
+/** la scène qui ouvre une saison, et le titre de son histoire */
+const OUVRE = { 1: 'p', 2: 'p2' }, TITRE_S = { 1: 'Saison 1 : la place vide', 2: 'Saison 2 : les lignes effacées' };
 
 /* ---------- les règles ---------- */
 const coupe = (E, n) => { const C = CHAPITRES[n - 1]; return !!(C && C.pret && E[C.fin] && E[C.fin].ok); };
 const nbCoupes = E => [1, 2, 3, 4, 5, 6].filter(n => coupe(E, n)).length;
 const sceneVue = (E, id) => !!E.hi[id];
 /** cette scène a-t-elle déjà eu lieu dans la partie ? */
-const sceneAtteinte = (E, id) => id === 'p' ? EPS1.some(n => ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || nbCoupes(E) > 0 : id === 'n' ? E.nox.j > 0 || !!E.hi.n : id === 'd' ? !!E.nox.ok : coupe(E, +id[1]) || (id[0] === 'a' && !!E.hi[id]);
+const sceneAtteinte = (E, id) => id === 'p2' ? EPS.some(n => n >= 27 && ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || coupe(E, 7) : id === 'p' ? EPS1.some(n => ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || nbCoupes(E) > 0 : id === 'n' ? E.nox.j > 0 || !!E.hi.n : id === 'd' ? !!E.nox.ok : coupe(E, chScene(id)) || (id[0] === 'a' && !!E.hi[id]);
 /** les scènes qui attendent le joueur, dans l'ordre ; celle d'avant le match de nuit se lance avec le match */
-const scenesDues = E => ORDRE.filter(id => id !== 'n' && !sceneVue(E, id) && sceneAtteinte(E, id));
+const scenesDues = (E, L = TOUTES) => L.filter(id => id !== 'n' && !sceneVue(E, id) && sceneAtteinte(E, id));
 /** le match de nuit s'ouvre avec les six coupes, quand on a vu le rendez-vous */
 const nuitOuverte = E => nbCoupes(E) === 6 && sceneVue(E, 'b6');
 const nuitAJouer = E => nuitOuverte(E) && !E.nox.ok;
@@ -183,9 +224,16 @@ const fissures = E => { const n = E.ebn || 0; return n >= 40 ? 6 : n >= 25 ? 5 :
 const PALIERS_MASQUE = [1, 3, 8, 15, 25, 40];
 /** ce qu'il faut faire pour connaître la suite */
 function suiteHistoire(E) {
-  if (scenesDues(E).length) return ''; if (!sceneVue(E, 'p')) return 'Elle commence après ta première victoire.'; if (nuitAJouer(E)) return 'Quelqu’un t’attend sous le sixième projecteur.';
-  const n = [1, 2, 3, 4, 5, 6].find(k => !coupe(E, k)); if (n) return `La suite t’attend à la finale du chapitre ${n}.`; return E.nox.ok ? 'Il manque cinq pages au cahier. Elles arriveront avec les autres saisons.' : '';
+  if (scenesDues(E, ORDRE).length) return ''; if (!sceneVue(E, 'p')) return 'Elle commence après ta première victoire en saison 1.'; if (nuitAJouer(E)) return 'Le garçon masqué t’attend sous le sixième projecteur.';
+  const n = [1, 2, 3, 4, 5, 6].find(k => !coupe(E, k)); if (n) return `La suite t’attend à la finale du chapitre ${n}.`; return E.nox.ok ? 'Il manque cinq pages au cahier. Il y en a une à trouver dans chaque saison.' : '';
 }
+/** la même chose, pour la saison 2 */
+function suiteEnquete(E) {
+  if (scenesDues(E, ORDRE2).length) return ''; if (!sceneVue(E, 'p2')) return 'Elle commence après ta première victoire en saison 2.'; if (!coupe(E, 7)) return 'La suite t’attend à la finale de Chartres.'; return 'La suite arrive avec le chapitre 2 de la saison 2.';
+}
+/** les indices trouvés pendant l'enquête */
+const INDICES = [['p2', 'Les lignes ont disparu', 'En une nuit, les lignes de quatre terrains ont été effacées.'], ['p2', 'Un seul témoin', 'Quelqu’un a vu un joueur masqué à minuit. Personne ne l’a vu effacer les lignes.'], ['b7', 'Une ligne en trop', 'À Chartres, une ligne qui n’est pas sur le plan traverse tout le terrain. Elle montre une direction.'], ['b7', 'Nox sait quelque chose', 'Il ne veut pas que tu suives cette ligne.']];
+const indicesDe = E => INDICES.filter(x => sceneVue(E, x[0]));
 /** note qu'une scène a été vue ; rend les trophées gagnés */
 function noteScene(E, id, j = jourDe()) { const T = []; if (!E.hi[id]) E.hi[id] = j; trophees(E, T, j); return T; }
 
@@ -199,5 +247,5 @@ function questionsNuit(E, r = tirage()) {
 /** la dernière question : difficile, jamais celle qu'on vient de rater */
 const derniereQuestion = (E, deja, r = tirage()) => { const ch = r.de([2, 3, 4, 5, 6]); return choisit(E, r.mel(epsDe(ch).flatMap(n => Q[n + 'd'])).filter(q => !deja.includes(q.id)), 1, r)[0]; };
 /** ce que dit Gégé quand la dernière question résiste */
-const ENCORE = ['Raté ? Alors on recommence. C’est ici que les autres s’arrêtent.', 'Lis la correction, respire, et reprends le ballon. Je ne bouge pas.', 'Encore une. Tu n’as jamais été aussi près.', 'Prends une feuille, écris chaque étape. On a toute la nuit.'];
-(window.LV = window.LV || []).push(10);
+const ENCORE = ['Ce n’est pas grave, on recommence. Nox, lui, s’arrête toujours ici. Pas toi.', 'Lis bien la correction, puis reprends le ballon. Je t’attends dans le but.', 'Essaie encore une fois. Tu es tout près de la réponse.', 'Prends une feuille, et écris chaque étape. On a toute la nuit.'];
+(window.LV = window.LV || []).push(11);

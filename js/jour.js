@@ -84,11 +84,11 @@ function tireCalculs(E, n, r = tirage()) {
 const DEFI = { c: 'defi', nom: 'Défi du jour', lieu: 'Le terrain du jour', tirs: 5, seuil: 3 }, CHRONO = 180;
 /** les matchs du dimanche : un par semaine, toujours dans le même ordre. f : [attaques, buts de retard] */
 const DIMANCHES = [
-  { id: 'retard', nom: 'Menés 2 à 0', t: 'Tu commences avec deux buts de retard. Une seule erreur permise.', seuil: 4, f: [4, 2] },
-  { id: 'dix', nom: 'À dix contre onze', t: 'Carton rouge dans ton équipe : trois arrêts à faire, deux buts à marquer. Une seule erreur permise.', seuil: 4, f: [2, 0] },
-  { id: 'tete', nom: 'Sans calculatrice', t: 'Cinq calculs, tout de tête. Une seule erreur permise.', seuil: 4, f: [3, 1] },
-  { id: 'zero', nom: 'Zéro erreur', t: 'Cinq questions, aucune erreur permise. Prends ton temps.', seuil: 5, f: [3, 2] },
-  { id: 'revanche', nom: 'La revanche', t: 'Seulement des questions que tu as déjà ratées. Une seule erreur permise.', seuil: 4, f: [3, 1] }
+  { id: 'retard', nom: 'Menés 2 à 0', t: 'Tu commences avec deux buts de retard. Tu as droit à une seule erreur.', seuil: 4, f: [4, 2] },
+  { id: 'dix', nom: 'À dix contre onze', t: 'Ton équipe a pris un carton rouge. Tu dois faire trois arrêts et marquer deux buts. Tu as droit à une seule erreur.', seuil: 4, f: [2, 0] },
+  { id: 'tete', nom: 'Sans calculatrice', t: 'Cinq calculs à faire de tête. Tu as droit à une seule erreur.', seuil: 4, f: [3, 1] },
+  { id: 'zero', nom: 'Zéro erreur', t: 'Cinq questions, et tu n’as droit à aucune erreur. Prends ton temps.', seuil: 5, f: [3, 2] },
+  { id: 'revanche', nom: 'La revanche', t: 'Seulement des questions que tu as déjà ratées. Tu as droit à une seule erreur.', seuil: 4, f: [3, 1] }
 ];
 const ratees = E => Object.values(Q).flat().filter(q => E.rev[q.id] || (E.q[q.id] && E.q[q.id][1] > 0));
 /** la règle du dimanche, ou null les autres jours */
@@ -126,14 +126,14 @@ function bilanSemaine(E, j = jourDe()) {
    renvoie { ti, t, bt, va } : un titre, une phrase, le bouton et où il mène */
 function objectif(E, j = jourDe()) {
   const C = CHAPITRES[E.chv - 1].pret ? CHAPITRES[E.chv - 1] : PRETS[0], o = (ti, t, bt, ...va) => ({ ti, t, bt, va });
-  if (!EPS.some(n => E.ep[n].vu || E.ep[n].f.j)) { const n = episodeOuvert(E, C.eps[0]) ? C.eps[0] : 1; return o(`Regarde l’épisode ${n}`, 'C’est par là que tout commence. Après la vidéo, ton premier match s’ouvre.', `À l’épisode ${n}`, 'episode', n); }
-  if (defiDispo(E, j)) return o(regleDuJour(E, j) ? 'Joue le match du dimanche' : 'Fais ton défi du jour', 'Cinq questions, trois minutes, et ta flamme s’allume.', 'Y aller', 'defi');
-  if (nuitAJouer(E)) return o('Joue le match de nuit', 'Quelqu’un t’attend au club, sous le sixième projecteur.', 'Y aller', 'histoire');
+  if (!EPS.some(n => E.ep[n].vu || E.ep[n].f.j)) { const n = episodeOuvert(E, C.eps[0]) ? C.eps[0] : 1; return o(`Regarde l’épisode ${n}`, 'Commence par la vidéo du premier épisode. Ensuite, ton premier match s’ouvre.', `À l’épisode ${n}`, 'episode', n); }
+  if (defiDispo(E, j)) return o(regleDuJour(E, j) ? 'Joue le match du dimanche' : 'Fais ton défi du jour', 'Réponds à cinq questions, et ta flamme s’allume. Ça prend environ trois minutes.', 'Y aller', 'defi');
+  if (nuitAJouer(E)) return o('Joue le match de nuit', 'Le garçon masqué t’attend au club, sous le sixième projecteur.', 'Y aller', 'histoire');
   for (const X of [C, ...PRETS.filter(c => c !== C)]) { const n = X.eps.find(n => episodeOuvert(E, n) && !E.ep[n].m.ok); if (n) { const e = E.ep[n]; return !e.vu && !e.f.ok ? o(`Regarde l’épisode ${n}`, `${EPISODES[n - 1].titre} : la vidéo d’abord, les matchs ensuite.`, 'Voir l’épisode', 'episode', n) : o(`Gagne le ${e.f.ok ? 'Moyen' : 'Facile'} de l’épisode ${n}`, e.f.ok ? 'C’est lui qui ouvre la suite.' : 'Après, le Moyen s’ouvre.', 'Au match', 'episode', n); } if (finaleOuverte(E, X.n) && !E[X.fin].ok) return o('Joue la finale', `Le ${nomChDans(X)} est prêt. La coupe t’attend.`, 'À la finale', 'finale', X.n); }
   if (retourDispo(E, j)) return o('Joue un match retour', 'Trois anciennes erreurs sont prêtes à être battues.', 'Y aller', 'match', { ep: 0, c: 'deca' });
-  for (const n of EPS) { const e = E.ep[n]; if (e.m.ok && !e.d.ok) return o(`Gagne le Difficile de l’épisode ${n}`, 'C’est le niveau d’un vrai contrôle.', 'Au match', 'episode', n); if (e.d.ok && !copieOk(E, n)) return o(`Rédige la copie de l’épisode ${n}`, 'Sur une vraie feuille. Ton coach la corrige, et le Légende s’ouvre.', 'Voir la copie', 'copie', String(n)); if (copieOk(E, n) && !e.l.ok) return o(`Tente le Légende de l’épisode ${n}`, 'Le plus dur du jeu. Une seule erreur permise.', 'Au match', 'episode', n); }
-  for (const X of AVEC_FIN) if (E[X.fin].ok && !copieOk(E, X.cop)) return o(`Rédige la copie du ${nomChDans(X)}`, 'Elle boucle le chapitre. Ton coach la corrige.', 'Voir la copie', 'copie', X.cop);
-  return o('Vise les 100 %', 'Rejoue les matchs où il reste des questions jamais réussies.', 'Au terrain', 'terrain');
+  for (const n of EPS) { const e = E.ep[n]; if (e.m.ok && !e.d.ok) return o(`Gagne le Difficile de l’épisode ${n}`, 'C’est le niveau d’un vrai contrôle.', 'Au match', 'episode', n); if (e.d.ok && !copieOk(E, n)) return o(`Rédige la copie de l’épisode ${n}`, 'Sur une vraie feuille. Ton coach la corrige, et le Légende s’ouvre.', 'Voir la copie', 'copie', String(n)); if (copieOk(E, n) && !e.l.ok) return o(`Tente le Légende de l’épisode ${n}`, 'Le plus dur du jeu. Tu as droit à une seule erreur.', 'Au match', 'episode', n); }
+  for (const X of AVEC_FIN) if (E[X.fin].ok && !copieOk(E, X.cop)) return o(`Rédige la copie du ${nomChDans(X)}`, 'C’est la dernière étape du chapitre. Ton coach la corrigera.', 'Voir la copie', 'copie', X.cop);
+  return o('Vise les 100 %', 'Rejoue les matchs où il reste des questions que tu n’as jamais réussies.', 'Au terrain', 'terrain');
 }
 /** les objets les plus proches : ceux qu'il peut déjà acheter, puis ceux dont l'exploit est bien avancé */
 function objetsProches(E, n = 6) {
@@ -142,4 +142,4 @@ function objetsProches(E, n = 6) {
 }
 
 if (typeof module !== 'undefined') module.exports = { PALIERS, DIMANCHES, CALCULS, flammeVide, bilanFlamme, allume, flammeDepuis, pauseFlamme, semaineFlamme, dues, questionsDefi, regleDuJour, defiDispo, objectif, objetsProches, bilanSemaine, stadeDuJour };
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

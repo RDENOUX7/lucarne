@@ -3,10 +3,10 @@
 @font-face{font-family:"Jersey 10";src:url(fonts/jersey10-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-202E,U+2030-206F,U+20AC,U+2122,U+2212;font-display:block}
 @font-face{font-family:"Jersey 15";src:url(fonts/jersey15-ext.woff2) format("woff2");unicode-range:U+0100-02AF;font-display:block}
-@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=10) format("woff2");font-display:block}
+@font-face{font-family:"Signes";src:url(fonts/signes.woff2?v=11) format("woff2");font-display:block}
 
 :root{
-  --version:10;
+  --version:11;
   --p:2px;
   --sb:env(safe-area-inset-bottom,0px); /* ce qu'on laisse libre en bas (voir cadre() dans depart.js) */
   --encre:#1a2233;      /* contour de tout */
@@ -772,11 +772,17 @@ button.zo:active,button.po:active i{transform:translateY(var(--p))}
 .papier.copie ol{gap:0}.papier.copie li{height:30px;display:flex;align-items:center;gap:8px}.papier.copie li i{display:block;height:calc(var(--p)*2);background:repeating-linear-gradient(90deg,#33406e 0 9px,transparent 9px 13px,#33406e 13px 30px,transparent 30px 35px)}.papier.copie li em{margin-left:auto;font-style:normal;color:#2f8a4a;font-size:24px}
 .papier.copie li.der{height:60px}.papier.copie li.der b{font:46px/60px var(--gros);color:#6a35a0}.papier.copie .entete{margin-bottom:0}
 .papier.page p{min-height:30px;font-size:22px;line-height:30px;margin:0}.papier.page h2{margin-bottom:0}.papier.page p:last-child{color:#6a35a0}
+.papier.avis,.papier.planterrain{background:#f7f0dc;color:#2a2436;padding:16px 20px 18px;box-shadow:0 0 0 var(--p) var(--encre),calc(var(--p)*3) calc(var(--p)*4) 0 rgb(0 0 0/.4);display:grid;gap:9px;justify-items:center;text-align:center;font-size:23px;line-height:1.14}.papier.avis{max-width:310px}
+.papier.avis h2{font:44px/.95 var(--gros);color:#9c2a20;margin:0}.papier.avis .tete{display:block;background:#dccfa8;padding:8px 20px 0;box-shadow:0 0 0 var(--p) var(--encre)}.papier.avis .tete canvas,.papier .dessin canvas{display:block}.papier .dessin{max-width:100%}.papier .dessin canvas{max-width:100%;height:auto!important}.papier.avis b{font:34px/1 var(--gros);font-weight:400}.papier.avis .signe{font:27px/1 var(--gros);color:#39414f;justify-self:end}.papier.avis p,.papier.planterrain p{margin:0}
+.papier.planterrain h2{font:32px/1 var(--gros);margin:0}.papier.planterrain .dessin{display:block;box-shadow:0 0 0 var(--p) var(--encre)}.papier.planterrain p{font-size:21px}
+.papier.carnet{text-align:center}.papier.carnet .dessin{display:grid;justify-items:center;margin:2px 0 6px}.papier.carnet p{margin:0}
 .serre.papier{font-size:20px;line-height:26px}.serre.papier.copie li{height:24px}.serre.papier.copie li.der{height:46px}.serre.papier.copie li.der b{font-size:40px;line-height:46px}
 .phrase{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 7px}.phrase span{font:25px/1 var(--gros);background:#2c2650;color:#8f82b8;padding:4px 9px 6px;min-width:34px;text-align:center}.phrase span.ok{background:var(--jaune);color:var(--encre)}
 .histoire .bloc.club{text-align:center}.histoire .vueclub{margin:-2px 0 8px;display:grid;justify-items:center}.histoire .vueclub canvas{box-shadow:0 0 0 var(--p) var(--encre)}.histoire .bloc .btn{width:100%;margin-top:8px}.histoire .bloc .phrase{margin:4px 0 8px}
 .histoire .bloc.nox{display:flex;gap:12px;align-items:center;--f:#1d1a33;--c1:rgb(255 255 255/.14);--c2:rgb(0 0 0/.3);color:#eee6ff}.histoire .bloc.nox h2{color:#d3a8ff}.histoire .bloc.nox .pn{flex:none}
 .pages{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;justify-items:center;margin:4px 0 8px}.pages button{background:none;border:0;padding:0;position:relative;width:100%;min-height:44px}.pages canvas{width:100%!important;height:auto!important;image-rendering:pixelated}.pages button b{position:absolute;inset:0;display:grid;place-items:center;font:30px/1 var(--gros);color:#8f82b8}.pages button:first-child b{color:#6a35a0}
+.histoire .onglets-s{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}.histoire .onglets-s button{min-height:46px;font:25px/1 var(--gros);padding:4px 6px 8px;--f:#2c2650;--c1:rgb(255 255 255/.16);--c2:rgb(0 0 0/.3);color:#d9cff2}.histoire .onglets-s [aria-pressed=true]{--f:var(--jaune);--c1:rgb(255 255 255/.55);--c2:rgb(0 0 0/.22);color:var(--encre)}
+.histoire .vuecarnet{display:grid;justify-items:center;margin:4px 0 8px}.histoire .vuecarnet canvas{max-width:100%;height:auto!important;box-shadow:0 0 0 var(--p) var(--encre)}.indices{list-style:none;padding:0;margin:0}.indices li{border-top:var(--p) solid rgb(26 34 51/.18);padding:7px 2px 9px;display:grid;gap:2px}.indices li:first-child{border-top:0}.indices b{font:25px/1 var(--gros);font-weight:400}.indices small{font:20px/1.1 var(--txt);opacity:.85}
 .revoir{list-style:none;padding:0;margin:0}.revoir button{width:100%;min-height:50px;background:none;border:0;border-top:var(--p) solid rgb(26 34 51/.18);display:grid;grid-template-columns:1fr auto;text-align:left;padding:5px 2px;color:inherit;align-items:center}.revoir b{font:25px/1 var(--gros)}.revoir small{font:18.5px/1.05 var(--txt);opacity:.75;grid-row:2}.revoir em{grid-row:1/3;grid-column:2;font:22px/1 var(--gros);font-style:normal}
 .decra.histo{--f:#2a2150;--c1:rgb(255 255 255/.18);--c2:rgb(0 0 0/.3);color:#f4ecff;padding:3px 12px 5px 8px;overflow:hidden}.decra.histo .tn{flex:none;display:block;margin:0 0 -5px}.jour .gg{position:relative}.jour .gg .pt{position:absolute;right:4px;top:4px}
 .visite .quatre .btn:last-child:nth-child(odd){grid-column:1/-1}

@@ -276,7 +276,11 @@ const TROPHEES = [
   { id: 'cinqcinq', nom: 'Cinq sur cinq', t: 'Réussis 5 défis du jour sans faute.' }, { id: 'dimanche', nom: 'Le match du dimanche', t: 'Gagne 4 matchs du dimanche.' }, { id: 'retoura', nom: 'Match retour', t: 'Bats 5 anciennes erreurs.' }, { id: 'retourb', nom: 'La gomme', t: 'Bats 25 anciennes erreurs.' },
   { id: 'retourc', nom: 'Plus jamais', t: 'Bats 60 anciennes erreurs.' }, { id: 'ami', nom: 'Entre amis', t: 'Gagne un match amical.' },
   // l'histoire
-  { id: 'histoire', nom: 'La lettre', t: 'Découvre le début de l’histoire.' }, { id: 'sixmots', nom: 'Le message', t: 'Retrouve les six mots cachés sur les copies.' }, { id: 'nuit', nom: 'Jusqu’au bout', t: 'Gagne le match de nuit.' }, { id: 'fissure', nom: 'Masque fissuré', t: 'Bats 15 anciennes erreurs.' }
+  { id: 'histoire', nom: 'La lettre', t: 'Découvre le début de l’histoire.' }, { id: 'sixmots', nom: 'Le message', t: 'Retrouve les six mots cachés sur les copies.' }, { id: 'nuit', nom: 'Jusqu’au bout', t: 'Gagne le match de nuit.' }, { id: 'fissure', nom: 'Masque fissuré', t: 'Bats 15 anciennes erreurs.' },
+  // saison 2, chapitre 1
+  { id: 'enquete', nom: 'Le dossier est ouvert', t: 'Découvre le début de l’enquête de la saison 2.' }, { id: 'traceur', nom: 'Bien tracé', t: 'Réussis 20 actions où tu traces une flèche.' }, { id: 'geometre', nom: 'Le géomètre', t: 'Réussis 60 actions où tu traces une flèche.' }, { id: 'beauce', nom: 'Le tour de la plaine', t: 'Gagne un match dans les blés, un le jour des montgolfières et un sous l’arc-en-ciel.' },
+  { id: 'averse', nom: 'Après la pluie', t: 'Gagne les trois matchs Difficile du chapitre 1 de la saison 2.' }, { id: 'laser', nom: 'Visée laser', t: 'Gagne les trois matchs Légende du chapitre 1 de la saison 2.' }, { id: 'preuves', nom: 'Preuves à l’appui', t: 'Fais valider les copies des épisodes 27, 28 et 29.' }, { id: 'chasles', nom: 'Chasles battu', t: 'Gagne la finale à Chartres.' },
+  { id: 'indice', nom: 'Le premier indice', t: 'Découvre la ligne en trop, après la finale de Chartres.' }, { id: 'platineg', nom: 'Platine de Chartres', t: 'Termine le chapitre 1 de la saison 2 à 100 %.' }
 ];
 function peintTrophee(id, ok) {
   const B = new Buf(28, 28), or = ['#ffd23e', '#d08e1c', '#fff3bf'], ar = ['#dfe6ee', '#9aa7b6', '#ffffff'], socle = () => { B.rect(7, 23, 14, 3, '#7a4a24'); B.rect(7, 23, 14, 1, '#b0713a'); };
@@ -415,8 +419,20 @@ function peintTrophee(id, ok) {
       ami: () => { B.cap(3, 18, 11, 13, 2.8, 2.6, '#e0412f'); B.cap(25, 18, 17, 13, 2.8, 2.6, '#2b5fd9'); B.cap(11, 13, 16, 14.6, 2.4, 2.2, '#c98f62'); B.cap(17, 13, 12.6, 15.6, 2.2, 2, '#f3cfac'); dessineBallon(B, 14, 6, 4.2, .5); B.rect(9, 22, 10, 2, or[0]); }
     });
   }
+  { // saison 2 : des flèches, une loupe, la cathédrale
+    const fl = (x0, y0, x1, y1, c, r = 1.3) => { const d = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / d, uy = (y1 - y0) / d, a = x1 - ux * 5, b = y1 - uy * 5; B.cap(x0, y0, a, b, r, r, c); B.poly([[x1, y1], [a - uy * 3.6, b + ux * 3.6], [a + uy * 3.6, b - ux * 3.6]], c); }, prairie = () => { B.rect(2, 3, 24, 22, '#3f8f4c'); for (let i = 0; i < 4; i++) { B.rect(2, 3 + i * 7, 24, .5, '#a8dca0'); B.rect(2 + i * 8 - .5, 3, .5, 22, '#a8dca0'); } };
+    Object.assign(D, {
+      enquete: () => { B.cap(18, 18, 24, 24.6, 2.2, 2.6, '#7a4a24'); B.disc(12, 12, 10, or[1]); B.disc(11.6, 11.6, 9, or[0]); B.disc(12, 12, 7, '#cfeaf6'); B.disc(11.4, 11.4, 6.2, '#eaf8fd'); B.poly([[8, 9], [10, 8], [12, 9], [14, 8], [16, 9], [15, 13], [12, 15.4], [9, 13]], '#2b2740'); B.rect(9.4, 10.6, 1.8, 1, '#d3a8ff'); B.rect(12.8, 10.6, 1.8, 1, '#d3a8ff'); },
+      traceur: () => { prairie(); dessineBallon(B, 6, 21, 3, .5); fl(7, 20, 22.6, 6.6, '#ffd23e'); }, geometre: () => { prairie(); fl(4, 22, 12, 9, '#ffd23e'); fl(12, 9, 24, 13, '#ff9ad0'); fl(4, 22, 23.6, 15.4, '#8fe8ff', 1); mot(B, '60', 15, 19, '#fffdf2'); },
+      beauce: () => { B.rect(2, 3, 24, 13, '#a8d8f4'); B.rect(2, 16, 24, 9, '#e8bb52'); for (let i = 0; i < 8; i++) { B.rect(3.4 + i * 3, 13.6, .8, 8, '#b9782a'); B.ell(3.8 + i * 3, 13.4, 1.1, 2, '#f9e2a0'); } B.disc(18, 7.4, 4.2, '#e0412f'); B.ell(18, 7.4, 1.6, 4.2, '#ffd23e'); B.poly([[15.4, 10.4], [20.6, 10.4], [19, 13], [17, 13]], '#e0412f'); B.rect(17, 13.4, 2, 1.8, '#7a4a24'); },
+      averse: () => { const arc = (rx, ry, c) => B.poly(Array.from({ length: 25 }, (_, i) => [14 - Math.cos(i * Math.PI / 24) * rx, 23 - Math.sin(i * Math.PI / 24) * ry]), c); B.rect(2, 3, 24, 22, '#8fb4d0'); ['#f0483c', '#ff9a3c', '#ffe04a', '#5fce6a', '#3fa8f0', '#8a5ae0'].forEach((c, i) => arc(12 - i * 1.6, 14 - i * 1.6, c)); arc(2.6, 4.6, '#8fb4d0'); B.rect(2, 21, 24, 4, '#469a50'); dessineBallon(B, 14, 20, 3.4, .5); }, laser: () => { B.rect(2, 3, 24, 22, '#14223a'); for (const [x, c] of [[5, '#3fe0a0'], [14, '#4fc8ff'], [23, '#ff5ac8']]) B.seg(x, 24, 14, 11, c, 1, 3); B.disc(14, 11, 5, '#fffdf2'); B.disc(14, 11, 3.6, '#e0412f'); B.disc(14, 11, 2, '#fffdf2'); B.disc(14, 11, .8, '#e0412f'); },
+      preuves: () => { for (const [x, y, c] of [[3, 7, '#d9cca6'], [6, 5, '#efe2bf'], [9, 3, '#fffaea']]) B.rect(x, y, 15, 19, c); for (let i = 0; i < 4; i++) B.rect(11, 6.6 + i * 3, 11 - (i % 2) * 3, 1, '#7f94c9'); B.disc(20.6, 20, 5.6, '#2f8a4a'); B.disc(20.2, 19.6, 4.7, '#5fc06a'); B.cap(17.8, 19.8, 19.6, 21.8, 1, 1, '#fffaea'); B.cap(19.6, 21.8, 23, 17.6, 1, 1, '#fffaea'); },
+      chasles: () => { B.rect(8, 3, 12, 11, '#2a2a38'); B.rect(8, 3, 3, 11, '#4a4a60'); B.rect(8, 11, 12, 3, '#4a5aa8'); B.ell(14, 14.6, 10.4, 2.2, '#2a2a38'); fl(4, 24, 13.4, 18.6, '#ffd23e', 1.1); fl(13.4, 18.6, 24.6, 23.6, '#ff9ad0', 1.1); },
+      indice: () => { prairie(); B.disc(14, 14, 5, '#a8dca0'); B.disc(14, 14, 4.2, '#3f8f4c'); B.rect(13.6, 3, 1, 22, '#fffdf2'); for (const [e, c] of [[7, '#c2185a'], [4, '#ffffff']]) B.seg(3, 23, 25, 5, c, 1, e); }, platineg: () => { D.platine(); for (const [x, h] of [[18.6, 11], [24, 9]]) { B.rect(x - 1.6, 26 - h * .6, 3.4, h * .6, '#ecdfc2'); B.poly([[x - 1.8, 26 - h * .6], [x + .1, 26 - h], [x + 2, 26 - h * .6]], '#c9bb9c'); } B.disc(21.4, 23, 1.6, '#2450c8'); }
+    });
+  }
   (D[id] || D.platine)(); B.contour(ENCRE);
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

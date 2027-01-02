@@ -26,19 +26,19 @@ const optsGege = () => { const { nom, ventre, carrure, ...G } = GARDIENS.gege; r
 let _tg = null;
 /** sa tête, comme une icône */
 function teteGege(e = 1) { if (!_tg) { const k = 1.75, f = figure({ ...optsGege(), s: k, pose: POSES.debout, humeur: 'content', large: 40, haut: 72 }), [x, y] = POSES.debout.tete, c = f.b.coupe(f.ox + x * k - 15, f.oy + y * k - 18, 30, 31).toile(); _tg = { src: c.toDataURL(), w: 30, h: 31 }; } return `<img class="ic tg" src="${_tg.src}" style="width:calc(var(--p)*${30 * e});height:calc(var(--p)*${31 * e})" alt="" draggable="false">`; }
-const CONSEILS = ['deux erreurs, ça arrive aux meilleurs. Regarde trente secondes de la vidéo, ton match t’attend.', 'respire. Relis la correction, ligne par ligne, puis repars.', 'c’est maintenant qu’on apprend. Revois le passage, et prends un indice à la prochaine.', 'pas de panique. Écris les étapes sur un papier : on voit mieux où ça coince.'];
+const CONSEILS = ['tu as fait deux erreurs de suite. Ça arrive à tout le monde. Revois ce passage de la vidéo, puis reprends ton match.', 'prends ton temps. Relis la correction ligne par ligne, puis continue ton match.', 'c’est normal de se tromper quand on apprend. Revois ce passage, et demande un indice à la prochaine question.', 'pas de panique. Écris chaque étape sur une feuille : tu verras mieux où tu te trompes.'];
 /** Gégé en pied, à la taille de la place qui reste au-dessus du panneau */
 function poseGege(dit) { const p = PX(), place = (HJ() - dit.offsetHeight - 16) / p, k = Math.min(2.5, place / 60); if (k < .9) return; const f = figure({ ...optsGege(), s: k, pose: POSES.hanches, humeur: 'content', large: 64, haut: 76 }), y1 = Math.ceil(f.oy + 3), y0 = Math.max(0, Math.floor(f.oy - 58 * k)), l = Math.ceil(44 * k); dit.prepend(poseToile(f.b.coupe(Math.round(f.ox - l / 2), y0, l, y1 - y0), 'gg')); }
 /** ce qu'il dit la première fois qu'on ouvre un écran : [ce qu'on éclaire, le texte] */
 const PREMIERE = {
-  episode: ['.billets', 'D’abord la vidéo. Ensuite, les matchs : Facile, Moyen, Difficile. Le Moyen ouvre l’épisode suivant.'],
-  vestiaire: ['.casier', 'Un prix ? Ça s’achète avec tes pièces. Un cadenas ? Ça se gagne avec un exploit : touche l’objet, je te dis lequel.'],
-  trophees: ['.legende', 'Touche un trophée : tu sauras comment le gagner. Les coupes des finales sont à gauche, avec la flèche.'],
-  finale: [null, 'La finale, c’est dix actions, et tu commences menés 2 à 0. Il te faut huit bonnes réponses.'],
-  copie: [null, 'Une vraie feuille, un vrai stylo, comme au contrôle. Écris toutes tes étapes. C’est ton coach qui corrige, pas moi.'],
-  coach: [null, 'Ici, c’est le coin du coach. Toi, tu y trouves tes copies, ton bilan et ta sauvegarde.'],
-  erreurs: [null, 'Une question ratée revient trois fois : après 3 jours, 10 jours, puis 30. Réussis les trois, et l’erreur est battue.'],
-  bonus: [null, 'Un bonus, c’est une vidéo en plus et un match amical. Des pièces, un trophée, et aucune pression.']
+  episode: ['.billets', 'Regarde d’abord la vidéo. Ensuite, joue les matchs : Facile, puis Moyen, puis Difficile. Quand tu gagnes le Moyen, l’épisode suivant s’ouvre.'],
+  vestiaire: ['.casier', 'Les objets qui ont un prix s’achètent avec tes pièces. Ceux qui ont un cadenas se gagnent en jouant : touche un objet, et tu sauras comment l’avoir.'],
+  trophees: ['.legende', 'Touche un trophée pour savoir comment le gagner. Pour voir les coupes des finales, touche la flèche de gauche.'],
+  finale: [null, 'Une finale, c’est dix questions. Au début, ton équipe perd déjà 2 à 0. Pour gagner la coupe, il te faut huit bonnes réponses.'],
+  copie: [null, 'Prends une vraie feuille et un vrai stylo, comme au contrôle. Écris toutes tes étapes. Ensuite, c’est ton coach qui corrige.'],
+  coach: [null, 'Cette page sert surtout à ton coach. Toi, tu y trouves tes copies, ton bilan et ta sauvegarde.'],
+  erreurs: [null, 'Quand tu rates une question, elle revient trois fois : après 3 jours, puis 10 jours, puis 30 jours. Si tu la réussis les trois fois, ton erreur est battue.'],
+  bonus: [null, 'Un bonus, c’est une vidéo en plus et un match amical. Tu peux y gagner des pièces et un trophée, et ça ne change pas ton pourcentage.']
 };
 /** Gégé montre des choses, une par une. L : [[sélecteur ou null, texte], …] ; promesse : vrai si le joueur est allé au bout (ou a passé), faux si l'écran a changé sous ses pieds */
 function gegeMontre(L, s = ecran.s) {
@@ -60,27 +60,32 @@ function premiereFois() { if (!ecran || !E.joueur || !E.joueur.nom) return; cons
 async function arrivee(s) {
   const ici = () => ecran && ecran.nom === 'terrain' && !enRoute; if (enRoute) return;
   if (E.montre.includes('gg:visite') && E.nouv === 8) { // il connaît la version 8 : le bug de la visite, puis l'histoire
-    const L = [[null, `C’est moi, Gégé ! La dernière fois, je suis parti trop vite : un bug. C’est réparé.`], ['.jour .fl', 'Ta flamme grandit chaque jour où tu joues un match, ou le défi du jour juste à côté.'], ['.jour .gg', 'Touche ma tête quand tu veux : je t’explique le jeu et les objets.'], ...(sceneAtteinte(E, 'p') ? [[null, 'Et maintenant, assieds-toi. Je ne t’ai jamais raconté comment tout a commencé.']] : [])];
-    if (!(await gegeMontre(L, ecran.s))) return; E.nouv = 9; garde(); if (ici() && scenesDues(E).length) vaHistoire(scenesDues(E)); return;
+    const L = [[null, `C’est moi, Gégé ! La dernière fois, je suis parti trop vite, à cause d’un bug. Maintenant, c’est réparé.`], ['.jour .fl', 'Voici ta flamme. Elle grandit chaque jour où tu joues un match, ou le défi du jour qui est juste à côté.'], ['.jour .gg', 'Si tu as une question, touche ma tête : je t’explique le jeu et les objets.'], ...(sceneAtteinte(E, 'p') ? [[null, 'Et maintenant, assieds-toi. Je ne t’ai jamais raconté comment tout a commencé.']] : [])];
+    if (!(await gegeMontre(L, ecran.s))) return; E.nouv = 9; garde(); const S_ = scenesDues(E, E.chv >= 7 ? ORDRE2 : ORDRE); if (ici() && S_.length) vaHistoire(S_); return;
   }
   if (E.montre.includes('gg:visite') && E.nouv === 9) { // il connaît la version 9 : la saison 2 arrive
-    const ouv = episodeOuvert(E, 27), L = [[null, `${nomJoueur()}, grande nouvelle : la saison 2 commence ! Fini les nombres, place au terrain.`], [null, 'Tu deviens meneur de jeu. Tes passes, tu les traces avec le doigt, et le ballon suit ta flèche.'], ['.titre [data-ch="1"]', ouv ? 'Elle est ouverte. Va jusqu’au bout avec cette flèche, après le chapitre 6.' : 'Elle est au bout de cette flèche, après le chapitre 6. Elle s’ouvre quand tu gagnes le Moyen de l’épisode 26. Ton coach peut aussi te l’ouvrir plus tôt.']];
+    const ouv = episodeOuvert(E, 27), L = [[null, `${nomJoueur()}, j’ai une grande nouvelle : la saison 2 commence ! Cette fois, on va faire de la géométrie.`], [null, 'Tu deviens meneur de jeu : tu traces tes passes avec le doigt, et le ballon suit ta flèche.'], ['.titre [data-ch="1"]', ouv ? 'La saison 2 est déjà ouverte. Pour y aller, touche cette flèche jusqu’à dépasser le chapitre 6.' : 'Pour voir la saison 2, touche cette flèche jusqu’à dépasser le chapitre 6. Elle s’ouvre quand tu gagnes le match Moyen de l’épisode 26. Ton coach peut aussi te l’ouvrir plus tôt.']];
     if (!(await gegeMontre(ecran.arg === 7 || E.chv === 7 ? L.slice(0, 2) : L, ecran.s))) return; E.nouv = 10; garde(); return;
   }
+  if (E.montre.includes('gg:visite') && E.nouv === 10) { // il connaît la version 10 : la suite du chapitre, sa finale, et l'enquête
+    const ouv = episodeOuvert(E, 27), L = [[null, `${nomJoueur()}, j’ai du nouveau pour la saison 2 : les épisodes 28 et 29, et une finale à Chartres, contre Michel Chasles.`], [null, `La saison 2 a maintenant sa propre histoire : une enquête. ${ouv ? 'Elle commence après ta première victoire dans cette saison.' : 'Tu la découvriras quand tu ouvriras la saison 2.'}`], ['.jour .gg', 'Tu peux aussi revoir les scènes que tu connais déjà. Touche ma tête, puis « L’histoire ».']];
+    if (!(await gegeMontre(L, ecran.s))) return; E.nouv = 11; garde(); if (ici() && E.chv === 7 && scenesDues(E, ORDRE2).length) vaHistoire(scenesDues(E, ORDRE2)); return;
+  }
   if (!E.montre.includes('gg:visite')) {
-    const debut = !E.tirs && !E.ep[1].vu; if (!debut && E.nouv < 7) { await nouveautes_(); if (!ici()) return; } const n = E.fl.n, f = n > 1 ? `Tes ${n} derniers jours d’affilée comptent déjà.` : 'Joue un peu aujourd’hui pour l’allumer.';
+    const debut = !E.tirs && !E.ep[1].vu; if (!debut && E.nouv < 7) { await nouveautes_(); if (!ici()) return; } const n = E.fl.n, f = n > 1 ? `Tes ${n} derniers jours de suite comptent déjà.` : 'Joue un match aujourd’hui pour l’allumer.';
     const C0 = CHAPITRES[E.chv - 1]; const vu = await gegeMontre(debut ? [
-      [null, `Salut ${nomJoueur()} ! Moi, c’est Tonton Gégé. Je garde le but du premier match, et je suis ton entraîneur.`], ['.noeud[data-n="0"]', 'Chaque joueur, c’est un épisode : une vidéo, puis des matchs. Chaque bonne réponse est une action réussie.'],
-      ['.nav', 'Tes buts rapportent des pièces. Au vestiaire, tu les échanges contre des maillots, des ballons et des célébrations.'], ['.jour .fl', 'Ça, c’est ta flamme. Elle grandit chaque jour où tu joues un match.'], ['.jour .gg', 'Et si tu es perdu, touche ma tête. Allez, commence par l’épisode ' + C0.eps[0] + ' !']
+      [null, `Salut ${nomJoueur()} ! Moi, c’est Tonton Gégé. Je garde le but du premier match, et je suis ton entraîneur.`], ['.noeud[data-n="0"]', 'Chaque joueur sur le terrain représente un épisode. Un épisode, c’est une vidéo, puis des matchs. À chaque bonne réponse, tu réussis une action.'],
+      ['.nav', 'Tes bonnes réponses rapportent des pièces. Au vestiaire, tu peux acheter des maillots, des ballons et des célébrations.'], ['.jour .fl', 'Voici ta flamme. Elle grandit chaque jour où tu joues un match.'], ['.jour .gg', 'Si tu as besoin d’aide, touche ma tête. Maintenant, commence par l’épisode ' + C0.eps[0] + ' !']
     ] : [
-      [null, `Salut ${nomJoueur()} ! Tu me reconnais ? Tonton Gégé. À partir d’aujourd’hui, je suis ton entraîneur.`], ['.jour .fl', `Voici ta flamme. Elle grandit chaque jour où tu joues. ${f}`],
-      ['.jour .def', 'Le défi du jour : cinq questions, trois minutes. Tes anciennes erreurs y reviennent, pour que tu les battes.'], ['.jour .gg', 'Perdu ? Touche ma tête. Je t’explique le jeu, et je te dis comment gagner chaque objet.'],
+      [null, `Salut ${nomJoueur()} ! Tu me reconnais ? Je suis Tonton Gégé, et à partir d’aujourd’hui, je suis ton entraîneur.`], ['.jour .fl', `Voici ta flamme. Elle grandit chaque jour où tu joues. ${f}`],
+      ['.jour .def', 'Voici le défi du jour : cinq questions, en trois minutes environ. Certaines sont d’anciennes erreurs, pour que tu les corriges.'], ['.jour .gg', 'Si tu as besoin d’aide, touche ma tête. Je t’explique le jeu, et je te dis comment gagner chaque objet.'],
       ...(sceneAtteinte(E, 'p') ? [[null, 'Et maintenant, assieds-toi. Je ne t’ai jamais raconté comment tout a commencé.']] : [])
     ], ecran.s);
-    if (!vu) return; E.montre.push('gg:visite'); E.nouv = 10; garde(); if (!debut && ici() && scenesDues(E).length) vaHistoire(scenesDues(E)); return;
+    if (!vu) return; E.montre.push('gg:visite'); E.nouv = 11; garde(); const S_ = scenesDues(E, E.chv >= 7 ? ORDRE2 : ORDRE); if (!debut && ici() && S_.length) vaHistoire(S_); return;
   }
-  if (E.chv === 7 && episodeOuvert(E, 27) && !E.montre.includes('gg:saison2')) { if (await gegeMontre([[null, 'Bienvenue dans la saison 2 : la géométrie. Ici, le terrain est vu du ciel, et c’est toi qui distribues le jeu.'], ['.noeud[data-n="0"]', 'Commence par la vidéo de l’épisode 27. Ensuite, trois actions sur cinq se jouent en traçant une passe.']], ecran.s)) { E.montre.push('gg:saison2'); garde(); } return; }
-  if (!sceneVue(E, 'p') && sceneAtteinte(E, 'p')) return void vaHistoire(['p']); // après la première victoire
+  if (E.chv === 7 && episodeOuvert(E, 27) && !E.montre.includes('gg:saison2')) { if (await gegeMontre([[null, 'Bienvenue dans la saison 2 ! Ici, on fait de la géométrie. Tu vois le terrain d’en haut, et c’est toi qui fais les passes.'], ['.noeud[data-n="0"]', 'Commence par la vidéo de l’épisode 27. Ensuite, dans chaque match, tu traceras trois passes avec le doigt, et tu répondras à deux autres questions.']], ecran.s)) { E.montre.push('gg:saison2'); garde(); } return; }
+  if (E.chv < 7 && !sceneVue(E, 'p') && sceneAtteinte(E, 'p')) return void vaHistoire(['p']); // après la première victoire
+  if (E.chv >= 7 && !sceneVue(E, 'p2') && sceneAtteinte(E, 'p2')) return void vaHistoire(['p2']);
   if (nouvelleFlamme) { const b = nouvelleFlamme; nouvelleFlamme = null; if (ici()) { bulle(b, 6500); $('#bulle').style.bottom = boite.getBoundingClientRect().bottom - $('.jour', s).getBoundingClientRect().top + 8 + 'px'; } }
 }
 let nouvelleFlamme = null;
@@ -136,7 +141,7 @@ function peintSemaine(S) {
   const pan = (x, y, w, h, col) => { B.rect(x - 1, y, w + 2, h, ENCRE); B.rect(x, y - 1, w, h + 2, ENCRE); B.rect(x, y, w, h, col); B.rect(x, y, w, .5, '#ffffff'); }; B.ell(46, 110, 21, 3.6, '#14204a'); const f = figureJoueur({ s: 1.32, pose: POSES.bras, humeur: 'content', large: 56, haut: 66 }); B.colle(f.b, 46 - f.ox, 109 - f.oy); const F = peintFlamme(1.5, !E.fl.n); B.colle(F, 128 - F.w / 2, 36);
   pan(8, 116, 176, 31, '#fffaea'); S.S.forEach((x, i) => { const q = x.e === 'rem' ? null : peintFlamme(.52, x.e !== 'feu'), X = 21 + i * 25; if (q) B.colle(q, X - q.w / 2, 118); else B.spr(ICONES.rem, PAL, X - 7, 122); }); pan(8, 153, 176, 62, '#fffaea'); pan(8, 221, 176, 27, '#fbdcd2');
   const t = B.toile(); c.width = t.width * e; c.height = t.height * e; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, c.width, c.height); const u = FIN * e, mot_ = (m, x, y, k, col, al = 'left', fo = '"Jersey 10"') => { g.font = `${k * u}px ${fo}, "Signes", sans-serif`; g.textAlign = al; g.textBaseline = 'alphabetic'; g.fillStyle = col; g.fillText(m.replace(/ ([:!?])/g, '\u00a0$1'), x * u, y * u); return g.measureText(m).width / u; };
-  const titre = `La semaine de ${nomJoueur()}`; g.font = `${20 * u}px "Jersey 10"`; const lt = g.measureText(titre).width / u; mot_(titre, 96, 21, lt > 176 ? 20 * 176 / lt : 20, '#ffd23e', 'center'); mot_(`du ${jourMois(S.du)} au ${jourMois(S.au)}`, 96, 32, 9.6, '#dfe8ff', 'center', '"Jersey 15"'); mot_(pluriel(E.fl.n, 'jour'), 128, 98, 21, '#fffaea', 'center'); mot_(`Record : ${E.fl.m}`, 128, 108, 9.6, '#dfe8ff', 'center', '"Jersey 15"');
+  const titre = `La semaine ${deQui(nomJoueur())}`; g.font = `${20 * u}px "Jersey 10"`; const lt = g.measureText(titre).width / u; mot_(titre, 96, 21, lt > 176 ? 20 * 176 / lt : 20, '#ffd23e', 'center'); mot_(`du ${jourMois(S.du)} au ${jourMois(S.au)}`, 96, 32, 9.6, '#dfe8ff', 'center', '"Jersey 15"'); mot_(pluriel(E.fl.n, 'jour'), 128, 98, 21, '#fffaea', 'center'); mot_(`Record : ${E.fl.m}`, 128, 108, 9.6, '#dfe8ff', 'center', '"Jersey 15"');
   [...'LMMJVSD'].forEach((l, i) => mot_(l, 21 + i * 25, 143.6, 8.6, S.S[i].ici ? '#b3261e' : '#1a2233', 'center'));
   [['Jours joués', `${S.joues} sur ${S.passes}`], ['Actions réussies', `${S.o} sur ${S.t}`], ['Questions des défis réussies', S.dt ? `${S.d} sur ${S.dt}` : 'aucun défi'], ['Erreurs battues', String(S.b)]].forEach(([a, b], i) => { mot_(a, 14, 166 + i * 14, 10.6, '#1a2233', 'left', '"Jersey 15"'); mot_(b, 178, 166 + i * 14, 12.6, '#2b5fd9', 'right'); });
   mot_(S.bloque ? 'À revoir ensemble' : 'Rien ne bloque', 14, 233, 12.4, '#9c2a20'); const q = S.bloque ? `${S.bloque.no}, ${nomEp(S.bloque.ep).toLowerCase()} : ${pluriel(S.bloque.n, 'erreur')}` : 'Aucune question ratée en attente.'; g.font = `${10 * u}px "Jersey 15"`; const lq = g.measureText(q).width / u; mot_(q, 14, 243.5, lq > 164 ? 10 * 164 / lq : 10, '#1a2233', 'left', '"Jersey 15"'); return c;
@@ -155,21 +160,21 @@ ECRANS.semaine = s => {
 
 /* ---------- le bouton Gégé : ses quatre aides ---------- */
 const COMMENT = [
-  ['Un épisode', 'Une vidéo, une fiche, puis des matchs. Regarde la vidéo, et le premier match s’ouvre. Le niveau Moyen ouvre l’épisode suivant.'],
-  ['Un match', 'Chaque question est une action. Bonne réponse : but, passe ou arrêt réussi. Mauvaise réponse : raté, et parfois un but contre toi. La correction s’affiche toujours.'],
-  ['Tracer une passe', 'En saison 2, pose ton doigt sur le ballon et tire la flèche. Elle s’accroche aux cases : pas besoin d’être précis. Tu peux la corriger tant que tu n’as pas validé.'],
-  ['Les niveaux', 'Facile, Moyen, Difficile, et Légende. Le Difficile ressemble à un contrôle. Le Légende s’ouvre quand ton coach a validé ta copie.'],
-  ['Le geste parfait', 'Pendant l’action, deux cercles apparaissent. Touche l’écran quand ils se rejoignent : une pièce de plus. Ça ne change jamais le résultat.'],
+  ['Un épisode', 'Un épisode contient une vidéo, une fiche et des matchs. Quand tu as regardé la vidéo, le premier match s’ouvre. Quand tu gagnes le match Moyen, l’épisode suivant s’ouvre.'],
+  ['Un match', 'Chaque question est une action. Si tu réponds juste, l’action est réussie : un but, une passe ou un arrêt. Si tu te trompes, l’action est ratée, et l’autre équipe peut marquer. Après chaque question, tu vois la correction.'],
+  ['Tracer une passe', 'En saison 2, pose ton doigt sur le ballon, et fais glisser jusqu’à l’arrivée. La flèche s’accroche toute seule aux cases. Tu peux la corriger tant que tu n’as pas validé.'],
+  ['Les niveaux', 'Il y a quatre niveaux : Facile, Moyen, Difficile et Légende. Le niveau Difficile ressemble à un contrôle. Le niveau Légende s’ouvre quand ton coach a validé ta copie.'],
+  ['Le geste parfait', 'Pendant une action, deux cercles apparaissent. Si tu touches l’écran quand ils se rejoignent, tu gagnes une pièce de plus. Ça ne change pas le résultat de l’action.'],
   ['Les pièces', `Chaque bonne réponse en rapporte : ${VALEUR.f} en Facile, ${VALEUR.m} en Moyen, ${VALEUR.d} en Difficile, ${VALEUR.l} en Légende. Un match gagné pour la première fois donne une prime.`],
-  ['L’indice', 'Il t’aide sans donner la réponse, et il ne te coûte rien. Mais certains objets se gagnent sans indice.'],
-  ['La copie', 'Tu rédiges sur une vraie feuille, et ton coach corrige. C’est l’entraînement le plus proche du contrôle.'],
-  ['La finale', 'Dix actions sur tout le chapitre, et deux buts de retard au départ. Huit bonnes réponses, et la coupe est à toi. À égalité : tirs au but.'],
-  ['L’histoire', 'Chaque finale gagnée rallume un projecteur du club, et ajoute deux scènes. Tu peux les revoir quand tu veux : touche ma tête, puis « L’histoire ».'],
-  ['Les 100 %', 'Pour boucler un chapitre, réussis chaque question au moins une fois, gagne tous les matchs, la finale, et fais valider les copies.']
+  ['L’indice', 'L’indice t’aide sans donner la réponse, et il est gratuit. Mais pour gagner certains objets, il faut jouer sans indice.'],
+  ['La copie', 'Tu rédiges tes réponses sur une vraie feuille, puis ton coach les corrige. C’est le meilleur entraînement pour un contrôle.'],
+  ['La finale', 'Une finale, c’est dix questions sur tout le chapitre. Au début, ton équipe perd 2 à 0. Avec huit bonnes réponses, tu gagnes la coupe. Avec sept, le match se joue aux tirs au but.'],
+  ['L’histoire', 'Chaque saison raconte une histoire. Tu découvres la suite en gagnant les finales. Pour revoir une scène, touche ma tête, puis « L’histoire ».'],
+  ['Les 100 %', 'Pour finir un chapitre à 100 %, il faut réussir chaque question au moins une fois, gagner tous les matchs et la finale, et faire valider toutes les copies.']
 ];
 function menuGege() {
   const d = document.createElement('div'); d.className = 'pardessus visite plein gege'; boite.append(d); const fin = () => d.remove(); d.fin = fin;
-  const accueil = () => { const O = objectif(E); d.className = 'pardessus visite plein gege'; d.innerHTML = `<div class="dit seul"><div class="pan"><div><b>Tonton Gégé, ton entraîneur</b><p>Salut ${nomJoueur()} ! ${O.ti} : c’est ce que je ferais à ta place. Tu veux savoir autre chose ?</p></div></div><div class="quatre">${[['jouer', 'Comment jouer'], ['objets', 'Les objets'], ['flamme', 'La flamme'], ['but', 'Mon objectif'], ['histoire', 'L’histoire']].map(([k, t]) => bouton(t, 'nu', `data-g="${k}"`)).join('')}</div>${bouton('Au jeu !', 'or grand', 'data-non')}</div>`; typo(d); poseGege($('.dit', d)); };
+  const accueil = () => { const O = objectif(E); d.className = 'pardessus visite plein gege'; d.innerHTML = `<div class="dit seul"><div class="pan"><div><b>Tonton Gégé, ton entraîneur</b><p>Salut ${nomJoueur()} ! Voici mon conseil pour aujourd’hui : « ${O.ti} ». Tu as une autre question ?</p></div></div><div class="quatre">${[['jouer', 'Comment jouer'], ['objets', 'Les objets'], ['flamme', 'La flamme'], ['but', 'Mon objectif'], ['histoire', 'L’histoire']].map(([k, t]) => bouton(t, 'nu', `data-g="${k}"`)).join('')}</div>${bouton('Au jeu !', 'or grand', 'data-non')}</div>`; typo(d); poseGege($('.dit', d)); };
   const page = (titre, corps) => { d.className = 'pardessus gegep'; d.innerHTML = `<header class="haut"><button class="pan carre" data-ret aria-label="Retour">${imgIcone('retour')}</button><div class="pan titre"><h1>${titre}</h1><p>par Tonton Gégé</p></div></header><div class="defile">${corps}</div><div class="bas fixe">${bouton('Au jeu !', 'or grand', 'data-non')}</div>`; d.prepend(fond('tableau')); typo(d); };
   const P = {
     jouer: () => page('Comment jouer', COMMENT.map(([t, x], i) => `<section class="pan bloc q${i ? '' : ' on'}"><button data-q="${i}" aria-expanded="${!i}">${t}<em></em></button><p>${x}</p></section>`).join('')),
@@ -189,4 +194,4 @@ function menuGege() {
 function blocPause() {
   const f = E.fl, j = jourDe(), p = enPause(E, j); return `<section class="pan bloc"><h2>La flamme</h2><p>${pluriel(f.n, 'jour')} d’affilée, record ${f.m}. ${p ? `En pause jusqu’au ${jf(f.pb)} compris : les jours sans jouer ne comptent pas.` : 'Vacances, maladie, semaine de contrôles ? Mets-la en pause : les jours sans jouer ne compteront pas.'}</p>${p ? bouton('Arrêter la pause', 'vert', 'data-pause="0"') : `<div class="rang">${[3, 7, 14].map(n => bouton(`${n} jours`, 'petit', `data-pause="${n}"`)).join('')}</div>`}</section>`;
 }
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

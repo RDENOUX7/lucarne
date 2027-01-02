@@ -46,7 +46,8 @@ const STADES = [
   { nom: 'Le city, dans les blés', base: 19, paille: 1, pelouse: ['#63a94e', '#589d46'], craie: '#fffdf2', gardien: 'gege', motte: '#d9b45a', habit: { accs: [{ id: 'bob', c: '#f2d27e', c2: '#b9402c' }], tenue: { c1: '#3f7fd0', c2: '#fffdf2', m: 'carreaux', short: '#7a5434', bas: '#eec39a', bas2: '#eec39a', pieds: '#7a4a24', ecusson: false, sponsor: false } } },
   { nom: 'Le village, jour de montgolfières', base: 20, pelouse: ['#58a552', '#4d9a4a'], craie: '#fffdf2', gardien: 'bastos', habit: { accs: [{ id: 'casquette', c: '#e0412f', c2: '#ffd23e' }], tenue: { c1: '#e0412f', c2: '#ffd23e', m: 'rayures', short: '#1d2f55', bas: '#e0412f', bas2: '#ffd23e', pieds: '#fffdf2', long: 1, manche: '#e0412f', ecusson: '#fffdf2' } } },
   { nom: 'Le grand stade, sous l’arc-en-ciel', base: 3, pluie: 1, arcenciel: 1, pelouse: ['#469a50', '#3c8f48'], craie: '#f4faf2', gardien: 'igor', habit: { tenue: { c1: '#4a5fe0', c2: '#ffe04a', m: 'bande', short: '#2a3aa0', bas: '#4a5fe0', bas2: '#ffe04a', pieds: '#fffdf2', long: 1, manche: '#4a5fe0', ecusson: '#ffe04a' } } },
-  { nom: 'Le chaudron, soir de lasers', base: 4, lasers: 1, meteo: 'lasers', pelouse: ['#26664a', '#205b41'], craie: '#d8ffec', gardien: 'mur', habit: { accs: [{ id: 'bandeau', c: '#5fffb0' }], tenue: { c1: '#14223a', c2: '#3fe0a0', m: 'briques', short: '#0f1a2c', bas: '#14223a', bas2: '#3fe0a0', pieds: '#ff5ac8', long: 1, manche: '#14223a', ecusson: '#3fe0a0' } } }
+  { nom: 'Le chaudron, soir de lasers', base: 4, lasers: 1, meteo: 'lasers', pelouse: ['#26664a', '#205b41'], craie: '#d8ffec', gardien: 'mur', habit: { accs: [{ id: 'bandeau', c: '#5fffb0' }], tenue: { c1: '#14223a', c2: '#3fe0a0', m: 'briques', short: '#0f1a2c', bas: '#14223a', bas2: '#3fe0a0', pieds: '#ff5ac8', long: 1, manche: '#14223a', ecusson: '#3fe0a0' } } },
+  { nom: 'Chartres', heure: 'soir de lumières', base: 21, surface: 1, pelouse: ['#3f7f5c', '#387453'], craie: '#fdf8ea', gardien: 'chasles' } // surface : dans l'histoire, ses lignes s'effacent et reviennent
 ];
 /** le gardien du jour : le même homme, habillé pour la météo */
 const gardienDe = niv => ({ ...GARDIENS[STADES[niv].gardien], ...(STADES[niv].habit || {}) });
@@ -403,6 +404,7 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
       { const x = W * .14, y = yb - 15; b.seg(x, y - 9, x - 5, y + 9, '#4a3028', 1, 2); b.seg(x, y - 9, x + 5, y + 9, '#4a3028', 1, 2); b.seg(x, y - 9, x + .6, y + 9, '#6a4636', 1, 2); b.cap(x - 7, y - 5.4, x + 9, y - 15.4, 1.7, 2.5, '#8a5a34'); b.cap(x - 7, y - 6, x + 9, y - 16.2, .7, .9, '#d9a26a'); b.cap(x + 8.6, y - 15.4, x + 10.6, y - 16.6, 2.9, 2.9, '#f2c14e'); b.cap(x - 8, y - 4.8, x - 6.6, y - 5.6, 2.1, 2.1, '#f2c14e'); } }; // la lunette, pointée vers la Lune
   } else if (base === 19) { peintBles(B, W, yb, g);
   } else if (base === 20) { tr.push(...peintEnvol(B, W, yb, g, kit)); B.avant = b => devantEnvol(b, W, yb);
+  } else if (base === 21) { tr.push(...peintChartres(B, W, yb, g, kit)); B.avant = b => devantChartres(b, W, yb);
   } else if (base === 18) {
     peintClub(B, W, yb); for (let n = 1; n <= 6; n++) projette(B, W, yb, n);
   } else {
@@ -450,6 +452,7 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
   if (S.parade) for (let i = 0; i < 90; i++) { const x = g() * W, y = yb + 2 + g() * (H - yb); B.rect(x, y, 2, 1, ['#fffdf2', '#ffd23e', '#e0412f', '#4fb3e8'][(g() * 4) | 0]); }
   if (S.club) for (let n = 1; n <= 6; n++) eclaireSol(B, W, yb, n);
   if (base === 17) { B.halo(W * .74, yg + 46, 84, '#cfd6ff', .4, 1); }
+  if (base === 21) for (const [x, y, k, c] of [[.5, 40, 92, '#a08aff'], [.16, 50, 66, '#ff6ac0'], [.84, 54, 66, '#4fe0d0']]) B.halo(W * x, yg + y, k, c, .26, 1);
   if (S.lumieres) { for (const [x, y, k] of [[.2, 36, 70], [.8, 40, 70], [.5, 120, 90]]) B.halo(W * x, yg + y, k, '#a8d4ff', .28, 1); }
   if (S.lasers) for (const [x, y, k, c] of [[.16, 40, 78, '#3fe0a0'], [.84, 44, 78, '#ff5ac8'], [.5, 112, 84, '#4fc8ff']]) B.halo(W * x, yg + y, k, c, .4, 1);
   if (S.paille) { const q = graine(57); for (let i = 0; i < 90; i++) { const x = q() * W, y = yb + 3 + q() * (H - yb), k = 1 + (y - yb) / (H - yb) * 3; B.seg(x, y, x + k * (q() - .5) * 3, y + k * (q() - .5), q() < .5 ? '#e8c468' : '#c99a3c', 1, 1); } for (let i = 0; i < 16; i++) { const x = (q() < .5 ? q() * .14 : 1 - q() * .14) * W, y = yb + 4 + q() * (H - yb); B.disc(x, y, 1.1, '#e0332a'); B.rect(x, y + 1, .5, 2, '#3f7d42'); } }
@@ -464,4 +467,4 @@ function peintStade(niv, W, H, yg, kit, semence = 7) {
   const image = (idx, exc) => { const b = B.copie(); if (tr.length) { poseTribunes(b, idx, exc); { const e = b.e, i0 = yb * e * b.W; b.d.set(B.d.subarray(i0, Math.min(b.H, (yb + 8) * e) * b.W), i0); } } if (B.avant) B.avant(b); pubs(b); return b; };
   return { niv, W, H, yg, yb, image, S };
 }
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

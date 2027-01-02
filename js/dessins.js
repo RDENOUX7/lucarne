@@ -153,4 +153,4 @@ const DESSINS = {
   }
 };
 const peintDessin = (D, W, encre = '#fffaea') => DESSINS[D.k].peint(D, W, encre);
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);

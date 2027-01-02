@@ -346,7 +346,7 @@ pose('5l', [
       [`${A} dit : « ${B} ment. » ${B} dit : « ${A} et moi, on est pareils. »`, 0, `Si ${A} mentait, ${B} serait sincère. Mais alors ${B} aurait menti en disant qu’ils sont pareils : contradiction. Donc ${A} est sincère, et ${B} ment.`],
       [`${A} dit : « Nous mentons tous les deux. »`, 1, `Si ${A} était sincère, sa phrase serait vraie, donc il mentirait : contradiction. Donc ${A} ment. Sa phrase est fausse, donc ${B} est sincère.`],
       [`${A} dit : « Au moins un de nous deux ment. »`, 0, `Si ${A} mentait, sa phrase serait fausse, donc personne ne mentirait : contradiction. Donc ${A} est sincère. Sa phrase est vraie, donc c’est ${B} qui ment.`]][k];
-    return { t: 'liste', fixe: 1, q: `Chez les gardiens, chacun dit toujours la vérité, ou ment toujours. ${S[0]} Qui est sincère ?`, _: { k, bon: S[1] }, c: [{ t: `${A} seulement` }, { t: `${B} seulement` }, { t: 'Les deux' }, { t: 'Aucun des deux' }].map((o, i) => ({ ...o, ok: i === S[1] ? 1 : 0, e: i === S[1] ? '' : S[2] })), h: `Suppose que ${A} mente, et regarde si ça tient debout. Puis suppose qu’il soit sincère.`, x: [S[2]], o: 'Supposer, déduire, tomber sur une contradiction : c’est du raisonnement par l’absurde.', v: [5, 97, 0] };
+    return { t: 'liste', fixe: 1, q: `Chez les gardiens, chacun dit toujours la vérité, ou ment toujours. ${S[0]} Qui est sincère ?`, _: { k, bon: S[1] }, c: [{ t: `${A} seulement` }, { t: `${B} seulement` }, { t: 'Les deux' }, { t: 'Aucun des deux' }].map((o, i) => ({ ...o, ok: i === S[1] ? 1 : 0, e: i === S[1] ? '' : S[2] })), h: `Suppose ${queQui(A)} mente, et regarde si ça tient debout. Puis suppose qu’il soit sincère.`, x: [S[2]], o: 'Supposer, déduire, tomber sur une contradiction : c’est du raisonnement par l’absurde.', v: [5, 97, 0] };
   } },
   { no: 'Les chaussettes', f: r => {
     const c = r.i(3, 6), k = r.i(3, 6), N = c * (k - 1) + 1;
@@ -1072,4 +1072,4 @@ Object.assign(REPERES, {
 });
 
 if (typeof module !== 'undefined') module.exports = { ar, bn, iv, ineg, dansIv, interIv, unionIv, entiersIv, famFr };
-(window.LV = window.LV || []).push(10);
+(window.LV = window.LV || []).push(11);
