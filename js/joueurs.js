@@ -137,7 +137,7 @@ function couleurTete(u, v, X, Y, T) {
   if (rase && v < (d ? 9 : 1) && a <= w) return melange(ton(rp, l), ton(rc, l), rase);
   if (d) return ton(rp, v > 2.6 ? l - .22 : l);
   if (!cache && v < 1) { const o = coupe(u - dt * .35 - .28, v - .62, d); if (o && o[1] === 1) l -= .26; }
-  if (dt) { u = (u - dt) / (u * tour > dt * tour ? .86 : 1.06); a = Math.abs(u); if (tour && Math.hypot((u0 + tour * 3.1) / .78, (v - .3) / 1.2) < 1 && !T.long) return Math.hypot(u0 + tour * 3.05, v - .35) < .42 && k > 1.6 ? rp[0] : rp[1]; }
+  if (dt) { u = (u - dt) / (u * tour > dt * tour ? .86 : 1.06); a = Math.abs(u); const or = Math.sign(tour) * (4.15 - 1.05 * Math.abs(tour)); if (Math.abs(tour) > .6 && Math.hypot((u0 + or) / .78, (v - .3) / 1.2) < 1 && !T.long) return Math.hypot(u0 + or - Math.sign(tour) * .05, v - .35) < .42 && k > 1.6 ? rp[0] : rp[1]; }
   let c; const clos = T.yeux === 'clos' || (T.yeux === 'clin' && u > 0);
   const e = a - 1.62, oeil = v - .12;
   if (clos) { if (Math.abs(e) < 1.02 && Math.abs(oeil - .16 + .3 * e * e) < (k < 1.5 ? .34 : .2)) return melange(NOIR, rp[0], .1); }
@@ -466,4 +466,4 @@ const GARDIENS = {
 /** Nox ne montre ni sa peau ni ses cheveux : la crête fait partie du déguisement */
 const NOX = { nom: 'NOX', num: 10, teint: '#1c1a2a', carrure: 1, coiffe: { s: 'crete', c: '#b06af0', fantaisie: 1 }, accs: [{ id: 'noxm', c: '#2b2740', c2: '#b06af0' }], gants: '#2b2740', gants2: '#7a3fa0', tenue: { c1: '#1d1d2b', c2: '#7a3fa0', m: 'eclair', short: '#14141f', bas: '#1d1d2b', bas2: '#7a3fa0', pieds: '#b06af0', c3: '#7a3fa0', manche: '#14141f', num: '#e6d0ff', long: 1, ecusson: false, sponsor: false } };
 const SELECTIONNEUR = { nom: 'Le Sélectionneur', s: 1.12, teint: '#d9cfc6', carrure: .98, coiffe: { s: 'court', c: '#9aa0aa' }, accs: [{ id: 'feutre', c: '#4a5262', c2: '#1a1c24' }, { id: 'soleil', c: '#14161e' }], tenue: { c1: '#4a5262', c2: '#23272f', m: 'uni', robe: 1, short: '#4a5262', bas: '#23272f', bas2: '#23272f', pieds: '#14161e', pieds2: '#23272f', semelle: '#0e1016', long: 1, manche: '#4a5262', c3: '#23272f', col: 'v', ecusson: false, sponsor: false } };
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

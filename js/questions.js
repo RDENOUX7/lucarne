@@ -50,20 +50,21 @@ function grandes(s) {
  * Les espaces insécables français sont posés tout seuls.
  */
 function M(s) {
-  s = grandes(String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  s = grandes(String(s).replace(/−?‹[^›]+›(?: = −?‹[^›]+›)+/g, '`$&`')).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   s = s.replace(/ ([?!:;»])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/(^|[\s(«\u00a0])([Àà]) (?=\S)/g, '$1$2\u00a0').replace(/(\d) (m|cm|km|€|%)(?![\wÀ-ÿ])/g, '$1\u00a0$2');
   s = s.replace(/(^|\s)([a-f]\)) `/g, '$1`$2 ').replace(/(^|\s)([a-f]\)) (\[[^\[\]]+\]|√\d+)/g, '$1`$2 $3`').replace(/(^|\s)([a-f]\)) (?=\d)/g, '$1$2\u00a0'); // « a) » reste avec ce qui le suit
   s = s.replace(/([−(|]*)\[([^\[\]\/]+)\/([^\[\]]+)\]([.,)|…]*)/g, (_, v, a, b, p) => { const f = `<span class="fr"><i>${a.trim()}</i><i>${b.trim()}</i></span>`; return v || p ? `<span class="m">${v}${f}${p}</span>` : f; }); // le signe et la ponctuation restent collés à la fraction
   s = s.replace(/\^\{([^}]+)\}/g, '<sup>$1</sup>').replace(/\^(\w)/g, '<sup>$1</sup>').replace(/²/g, '<sup>2</sup>').replace(/³/g, '<sup>3</sup>');
   s = s.replace(/([−(|]*(?:\d[\d\u202f,]*|[a-z](?![a-zà-ÿ]))?)√(?:\{([^{}]+)\}|(\d[\d\u202f]*|[a-zA-Z](?![a-zà-ÿ])))((?:[.,)|…]|<sup>[^<]*<\/sup>)*)/g, (_, v, a, b, p) => { a = a || b; return `<span class="m">${v}<span class="rac${/<sup|class="fr"/.test(a) ? ' eleve' : ''}"><b>√</b><i>${a}</i></span>${p}</span>`; }); // le nombre devant et la ponctuation restent collés à la racine
   s = s.replace(/\u0001([^\u0001\u0002]*)\u0002((?:<sup>[^<]*<\/sup>|[.,)])*)/g, '<span class="m"><span class="gp">$1</span>$2</span>').replace(/`([^`]+)`/g, (_, a) => insecable(a));
+  s = s.replace(/‹([^›]+)›((?:[.,)]|<\/span>)*)/g, (_, a, p) => p ? `<span class="m"><span class="vec">${a}</span>${p[0] === '<' ? '' : p}</span>${p[0] === '<' ? p : ''}` : `<span class="vec">${a}</span>`); // un vecteur : ses lettres sous une flèche
   s = s.replace(/(^|[\s(\u00a0])([A-Za-zÀ-ÿ’]+(?:-[A-Za-zÀ-ÿ’]+)+)/g, '$1<span class="m">$2</span>'); // un mot composé reste entier
   return s;
 }
 /** les exposants des textes simples */
 const EXPO = Object.fromEntries([...'0123456789−+n'].map((c, i) => [c, [...'⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺ⁿ'][i]]));
 /** le même texte, sans balises (lecteurs d'écran, messages) */
-const brut = s => String(s).replace(/`/g, '').replace(/\^\{([^}]+)\}/g, (_, e) => [...e].every(c => EXPO[c]) ? [...e].map(c => EXPO[c]).join('') : /^[a-z]{2,}$/.test(e) ? e : '^' + (/[ +×]/.test(e) ? `(${e})` : e)).replace(/\^(\w)/g, (_, e) => EXPO[e] || '^' + e).replace(/√\{([^{}]+)\}/g, (_, a) => /^[\d\u202f]+$|^[a-z]$/.test(a) ? '√' + a : `√(${a})`).replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b));
+const brut = s => String(s).replace(/`/g, '').replace(/‹([^›]+)›/g, '$1\u20d7').replace(/\^\{([^}]+)\}/g, (_, e) => [...e].every(c => EXPO[c]) ? [...e].map(c => EXPO[c]).join('') : /^[a-z]{2,}$/.test(e) ? e : '^' + (/[ +×]/.test(e) ? `(${e})` : e)).replace(/\^(\w)/g, (_, e) => EXPO[e] || '^' + e).replace(/√\{([^{}]+)\}/g, (_, a) => /^[\d\u202f]+$|^[a-z]$/.test(a) ? '√' + a : `√(${a})`).replace(/\[([^\[\]\/]+)\/([^\[\]]+)\]/g, (_, a, b) => (/[ +−]/.test(a) ? `(${a})` : a) + '/' + (/[ +−]/.test(b) ? `(${b})` : b));
 
 /* ---------- la balance : résoudre une équation geste par geste ----------
    un état : [a, b, c, d] pour ax + b = cx + d. Un geste, toujours des deux côtés : ['n', k] ajouter le nombre k, ['x', k] ajouter kx, ['/', k] diviser par k */
@@ -152,4 +153,4 @@ function morceauxZ(z, { Z, P }) {
 const ecritZ = (z, S, f = v => nb(v)) => { const L = morceauxZ(z, S), b = v => v === Infinity ? '+∞' : v === -Infinity ? '−∞' : f(v); return !L.length ? '∅' : L.length === 1 && L[0][0] === -Infinity && L[0][1] === Infinity ? 'ℝ' : L.map(([a, c, p, q]) => a === c ? `{${b(a)}}` : `${p ? '[' : ']'}${b(a)} ; ${b(c)}${q ? ']' : '['}`).join(' ∪ '); };
 
 if (typeof module !== 'undefined') module.exports = { pgcd, ppcm, diviseurs, paires, enListe, nb, tirage, M, brut, JOUEURS };
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

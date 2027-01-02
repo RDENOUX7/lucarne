@@ -137,7 +137,7 @@ ECRANS.journal = (s, a) => {
 const apresFinale = (n, a) => avecScene('b' + n, 'resultat', a);
 
 /* ---------- les six coupes gagnées : la parade dans les rues de Londres, et la saison en chiffres ---------- */
-const saisonGagnee = () => PRETS.length >= 6 && PRETS.slice(0, 6).every(C => E[C.fin].ok);
+const saisonGagnee = () => S1.length >= 6 && S1.every(C => E[C.fin].ok);
 ECRANS.saison = (s, a) => {
   const m = a && a.m, nt = Object.keys(E.tro).length, nc = nbCopies(E), N = nomJoueur(), chif = [[nb(E.buts), 'actions réussies'], [nb(E.mg), `match${E.mg > 1 ? 's' : ''} gagné${E.mg > 1 ? 's' : ''}`], [nb(E.serieMax), 'meilleure série'], [nb(E.jours.length), `jour${E.jours.length > 1 ? 's' : ''} de jeu`], [nb(nc), `copie${nc > 1 ? 's' : ''} validée${nc > 1 ? 's' : ''}`], [nb(nt), `trophée${nt > 1 ? 's' : ''} sur ${TROPHEES.length}`]];
   s.innerHTML = `<canvas class="scene"></canvas><div class="verdict"><h1 class="long">Champion <br>de la saison</h1></div><div class="bas fixe"><div class="pan saisonch"><b>La saison de ${N} en chiffres</b><ul>${chif.map(([n, t]) => `<li><i>${n}</i><span>${t}</span></li>`).join('')}</ul></div><div class="rang">${bouton('Raconter à mon coach', 'bleu petit', 'data-dis')}${bouton(m ? 'Continuer' : 'Retour', 'or', 'data-suite')}</div></div>`;
@@ -171,4 +171,4 @@ ECRANS.defaite = (s, a) => {
   s.insertAdjacentHTML('beforeend', `<div class="verdict"><h1 class="non">${pres ? 'Si près' : 'Pas cette fois'}</h1><p class="pan final"><span>${nomJoueur()}</span><b>${m.nous}<i>à</i>${m.eux}</b><span>${EQUIPES[C.boss].court}</span></p>${m.tab === 0 ? '<p class="pan tab">battus aux tirs au but</p>' : ''}</div><div class="bas fixe"><p class="pan promesse">${deja ? `${pluriel(m.buts, 'bonne réponse', 'bonnes réponses')} sur 10, il en fallait ${r.seuil}. ${COUPES_CH[C.n].nom} reste quand même dans ta vitrine : tu l’as déjà gagnée.` : `${pluriel(m.buts, 'bonne réponse', 'bonnes réponses')} sur 10, il en fallait ${r.seuil}. ${COUPES_CH[C.n].nom} t’attend : trois actions d’entraînement sur ce qui t’a manqué, et la revanche s’ouvre.`}</p>${deja ? bouton('Rejouer la finale', 'or grand', `data-va="finale:${C.n}"`) : bouton('À l’entraînement', 'or grand', 'data-ent')}<div class="rang">${bouton('Voir mes erreurs', 'bleu petit', 'data-err')}${bouton('Plus tard', 'nu petit', deja ? 'data-va="terrain"' : `data-va="finale:${C.n}"`)}</div></div>`);
   const sc = plateau(s, 'perdu', C, { bas: $('.bas', s).offsetHeight + 72 * PX() }); sc.demarre(); if (!deja) $('[data-ent]', s).addEventListener('click', () => { Son.joue('touche'); va('match', { ep: 0, c: 'e' + m.c }); }); $('[data-err]', s).addEventListener('click', () => { Son.joue('touche'); va('resultat', a); }); Son.ambiance('stade', .1); return { ferme: () => sc.arrete(), redim: () => { refais(); ecran.apres(1); }, apres: muet => { sc.joue(0, {}, {}); if (!muet) Son.joue('perd'); } };
 };
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

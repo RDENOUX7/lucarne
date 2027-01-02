@@ -1,6 +1,6 @@
 # Lucarne
 
-Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles), 3 (puissances, racines et fractions), 4 (calcul littéral), 5 (équations) et 6 (inégalités et signes) sont jouables en entier.
+Le jeu de révision de maths de seconde où chaque question est une action de match : un but, une passe, un arrêt, un tacle. Saison 1 : les chapitres 1 (arithmétique), 2 (nombres réels et intervalles), 3 (puissances, racines et fractions), 4 (calcul littéral), 5 (équations) et 6 (inégalités et signes) sont jouables en entier. Saison 2 (géométrie) : elle commence avec l'épisode 27, sur les vecteurs, où l'on trace ses passes au doigt.
 
 La bonne réponse décide toujours de l'action. Il y a trente-six actions différentes, un vrai score, des coéquipiers à recruter, des célébrations à collectionner, et une finale à la fin de chaque chapitre. Les six coupes réunies, c’est la parade des champions.
 
@@ -25,7 +25,7 @@ Ce qui est envoyé sur la branche `main` arrive en ligne en quelques minutes. Su
 
 ## Où se trouve quoi
 
-- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre6.js` : celles des chapitres 2 à 6, avec les copies, les fiches et les repères des vidéos. `js/dessins.js` : les petits dessins de maths.
+- `js/saison1.js` : la liste des chapitres et des épisodes, les questions du chapitre 1. `js/chapitre2.js` à `js/chapitre6.js` : celles des chapitres 2 à 6, avec les copies, les fiches et les repères des vidéos. `js/chapitre7.js` : le premier chapitre de la saison 2. `js/meneur.js` : le terrain vu du dessus et les flèches tracées au doigt. `js/beauce.js` : ses décors. `js/dessins.js` : les petits dessins de maths.
 - `js/bonus.js` : les épisodes bonus et leur match amical.
 - `js/sous-titres.js` : les sous-titres. `videos/` : les vidéos. `img/` : les affiches.
 - `js/etat.js` : les règles (ce qui s'ouvre, les pourcentages, les trophées, les pièces). `js/jour.js` : la flamme, les anciennes erreurs, le défi du jour et le match du dimanche. `js/histoire.js` : les scènes de l'histoire et les règles du match de nuit. `js/objets.js` : la collection du vestiaire. `js/equipes.js` : les coéquipiers et les équipes adverses.

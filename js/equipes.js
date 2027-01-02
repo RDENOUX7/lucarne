@@ -83,4 +83,4 @@ function distribue(J, equipe, adv, rnd = Math.random) {
   return R;
 }
 if (typeof module !== 'undefined') module.exports = { VEDETTES, EQUIPES, CLUBS, nomCourt };
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

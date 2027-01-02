@@ -93,8 +93,8 @@ const ECRANS = {};
 
 /* ---------- titre ---------- */
 ECRANS.titre = s => {
-  s.innerHTML = `<canvas class="scene"></canvas><h1 class="sr">Lucarne</h1><div class="logo"></div><p class="saison"><span class="pan">Saison 1 : Nombres et calculs</span></p><button class="invite"><span>Touche pour tirer</span></button>`;
-  const sc = new Scene($('.scene', s)), W = Math.ceil(LJ() / PX()), j = E.joueur || JOUEUR0; sc.ballonCol = ballonDe(j.ballon); sc.fete = j.fete; sc.prepare({ 2: 8, 3: 11, 4: 16, 5: 21, 6: 27 }[E.chv] || 3, distribue(dessinJoueur(), equipeDe(E), 'barca'), LJ(), HJ(), Math.max(206, HJ() * .32)); sc.demarre(); sc.chauffe();
+  s.innerHTML = `<canvas class="scene"></canvas><h1 class="sr">Lucarne</h1><div class="logo"></div><p class="saison"><span class="pan">${saisonDe(CHAPITRES[E.chv - 1]) === 2 ? 'Saison 2 : Géométrie' : 'Saison 1 : Nombres et calculs'}</span></p><button class="invite"><span>Touche pour tirer</span></button>`;
+  const sc = new Scene($('.scene', s)), W = Math.ceil(LJ() / PX()), j = E.joueur || JOUEUR0; sc.ballonCol = ballonDe(j.ballon); sc.fete = j.fete; sc.prepare({ 2: 8, 3: 11, 4: 16, 5: 21, 6: 27, 7: 33 }[E.chv] || 3, distribue(dessinJoueur(), equipeDe(E), 'barca'), LJ(), HJ(), Math.max(206, HJ() * .32)); sc.demarre(); sc.chauffe();
   $('.logo', s).append(poseToile(peintLogo(Math.min(1, (W - 8) / 187)))); let tire = 0;
   const suite = () => va(E.joueur && E.joueur.nom ? 'terrain' : 'vestiaire', E.joueur && E.joueur.nom ? undefined : 'premier');
   $('.invite', s).addEventListener('click', async () => { if (tire++) { if (tire > 2) suite(); return; } $('.invite span', s).hidden = true; await attend(60); sc.joue(1, { z: 'HD' }, { elan: () => Son.joue('elan', .7), frappe: () => { Son.joue('frappe'); vibre(18); }, bien: () => Son.joue('but') }).then(suite); });
@@ -108,27 +108,29 @@ const NOEUDS = {
   3: [{ u: -.55, v: .93, ep: 9 }, { u: .54, v: .73, ep: 10 }, { u: -.58, v: .5, ep: 11 }, { u: .58, v: .26, ep: 12 }, { u: 0, v: .06, finale: 1 }],
   4: [{ u: -.55, v: .94, ep: 13 }, { u: .56, v: .745, ep: 14 }, { u: -.57, v: .59, ep: 15 }, { u: .56, v: .41, ep: 16 }, { u: -.62, v: .2, ep: 17 }, { u: 0, v: .06, finale: 1 }],
   5: [{ u: .54, v: .94, ep: 18 }, { u: -.55, v: .785, ep: 19 }, { u: .56, v: .61, ep: 20 }, { u: -.57, v: .42, ep: 21 }, { u: .62, v: .2, ep: 22 }, { u: 0, v: .06, finale: 1 }],
-  6: [{ u: -.55, v: .93, ep: 23 }, { u: .54, v: .73, ep: 24 }, { u: -.58, v: .5, ep: 25 }, { u: .58, v: .26, ep: 26 }, { u: 0, v: .06, finale: 1 }]
+  6: [{ u: -.55, v: .93, ep: 23 }, { u: .54, v: .73, ep: 24 }, { u: -.58, v: .5, ep: 25 }, { u: .58, v: .26, ep: 26 }, { u: 0, v: .06, finale: 1 }],
+  7: [{ u: -.52, v: .86, ep: 27 }, { u: .5, v: .6, n: 28, bt: 'Le une-deux' }, { u: -.56, v: .37, n: 29, bt: 'Plus loin' }, { u: 0, v: .07, finale: 1, bt: 1 }] // bt : pas encore dans le jeu
 };
 const COUL = { f: '#6cc067', m: '#4fb3e8', d: '#f79a4c', c: '#fbf3dc', l: '#e0412f', v: '#ffd23e' };
 /** 0 fermé, 1 ouvert, 2 gagné */
-const etatNoeud = (n, C) => n.finale ? (E[C.fin].ok ? 2 : finaleOuverte(E, C.n) ? 1 : 0) : E.ep[n.ep].m.ok ? 2 : episodeOuvert(E, n.ep) ? 1 : 0;
+const etatNoeud = (n, C) => n.bt ? 0 : n.finale ? (E[C.fin].ok ? 2 : finaleOuverte(E, C.n) ? 1 : 0) : E.ep[n.ep].m.ok ? 2 : episodeOuvert(E, n.ep) ? 1 : 0;
 /** le point de la carte à jouer maintenant : le premier dont le Moyen n'est pas gagné, sinon la finale, sinon ce qui manque aux 100 % */
-function aFaire(C) { const N = NOEUDS[C.n], m = N.findIndex(n => n.ep && !E.ep[n.ep].m.ok); if (m >= 0) return episodeOuvert(E, N[m].ep) ? m : undefined; if (!E[C.fin].ok) return N.length - 1; const p = N.findIndex(n => n.ep && pourcentEp(E, n.ep) < 100); return p < 0 ? N.length - 1 : p; }
+function aFaire(C) { const N = NOEUDS[C.n], m = N.findIndex(n => n.ep && !E.ep[n.ep].m.ok); if (m >= 0) return episodeOuvert(E, N[m].ep) ? m : undefined; if (!C.fin) { const q = N.findIndex(n => n.ep && pourcentEp(E, n.ep) < 100); return q < 0 ? undefined : q; } if (!E[C.fin].ok) return N.length - 1; const p = N.findIndex(n => n.ep && pourcentEp(E, n.ep) < 100); return p < 0 ? N.length - 1 : p; }
 const pastilles = n => `<span class="past" aria-label="${pourcentEp(E, n)} %">${['f', 'm', 'd', 'c', 'l'].map(c => { const ok = c === 'c' ? copieOk(E, n) : E.ep[n][c].ok; return `<i style="--c:${COUL[c]}" class="${ok ? 'ok' : ''}"></i>`; }).join('')}</span>`;
 /** le nom du gardien de la finale ; dans : au milieu d'une phrase */
 const nomBoss = (C, dans) => dans ? GARDIENS[C.boss].nom.replace(/^Al-/, 'al-') : GARDIENS[C.boss].nom;
 ECRANS.terrain = s => {
   const ch = CHAPITRES[E.chv - 1], N = NOEUDS[ch.n] || NOEUDS[1], pc = pourcent(E, ch.n), suivant = CHAPITRES[ch.n], neuf = suivant && suivant.pret && episodeOuvert(E, suivant.eps[0]) && !E.ep[suivant.eps[0]].vu;
-  s.innerHTML = `<canvas class="scene"></canvas><header class="haut chap"><div class="pan titre"><button data-ch="-1" aria-label="Chapitre précédent"${ch.n < 2 ? ' disabled' : ''}>◀</button><div><p>Chapitre ${ch.n}</p><h1 class="${ch.titre.length > 16 ? 'long' : ''}">${ch.titre}</h1></div>${ch.pret ? `<b>${pc}<small>%</small></b>` : ''}<button data-ch="1" aria-label="Chapitre suivant"${ch.n > 5 ? ' disabled' : ''}>▶${neuf ? '<i class="pt"></i>' : ''}</button></div>${btSon()}</header><div class="noeuds"></div>${nav('terrain')}`;
+  s.innerHTML = `<canvas class="scene"></canvas><header class="haut chap"><div class="pan titre"><button data-ch="-1" aria-label="Chapitre précédent"${ch.n < 2 ? ' disabled' : ''}>◀</button><div><p>${LJ() < 350 ? nomCh(ch).replace('chapitre', 'ch.') : nomCh(ch)}</p><h1 class="${ch.titre.length > 16 ? 'long' : ''}">${ch.titre}</h1></div>${ch.pret ? `<b>${pc}<small>%</small></b>` : ''}<button data-ch="1" aria-label="Chapitre suivant"${ch.n >= CHAPITRES.length ? ' disabled' : ''}>▶${neuf ? '<i class="pt"></i>' : ''}</button></div>${btSon()}</header><div class="noeuds"></div>${nav('terrain')}`;
   const c = new Carte($('.scene', s)), basse = $('.nav', s).offsetHeight, h0 = $('.haut', s).offsetHeight; $('.haut', s).addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b && !b.disabled) { Son.joue('touche'); E.chv += +b.dataset.ch; garde(); va('terrain'); } });
-  const et = ch.pret ? N.map(n => etatNoeud(n, ch)) : N.map(() => 0); bilanDuJour(); const bande = bandeJour(s); const fragile = ch.pret && E.tirs > 0 && partieFragile(); if (fragile) { const d = document.createElement('button'); d.className = 'pan decra sauve'; d.innerHTML = `${imgIcone('cadenas', 1.4)}<span><b>Copie ta sauvegarde</b><small>Ici, la partie s’efface quand tu fermes le navigateur</small></span><em>▶</em>`; bande.before(d); d.addEventListener('click', () => envoie(exporte(E), 'Sauvegarde')); } const rappel = ch.pret && !fragile ? rappelHistoire() : null; if (rappel) bande.before(rappel);
-  c.prepare(LJ(), HJ(), h0 - 6, basse + 4 + bande.offsetHeight + 6 + (fragile || rappel ? $('.decra', s).offsetHeight + 4 : 0), N, et, dessinJoueur(), ch.n, ch.boss || 'mur'); c.ballonCol = ballonDe(E.joueur.ballon); Son.ambiance('menu', .32);
+  const et = ch.pret ? N.map(n => etatNoeud(n, ch)) : N.map(() => 0); bilanDuJour(); const bande = bandeJour(s); const fragile = ch.pret && E.tirs > 0 && partieFragile(); if (fragile) { const d = document.createElement('button'); d.className = 'pan decra sauve'; d.innerHTML = `${imgIcone('cadenas', 1.4)}<span><b>Copie ta sauvegarde</b><small>Ici, la partie s’efface quand tu fermes le navigateur</small></span><em>▶</em>`; bande.before(d); d.addEventListener('click', () => envoie(exporte(E), 'Sauvegarde')); } const rappel = ch.pret && !fragile && saisonDe(ch) === 1 ? rappelHistoire() : null; if (rappel) bande.before(rappel);
+  c.prepare(LJ(), HJ(), h0 - 6, basse + 4 + bande.offsetHeight + 6 + (fragile || rappel ? $('.decra', s).offsetHeight + 4 : 0), N, et, dessinJoueur(), ch.n, ch.boss || (ch.fin ? 'mur' : '')); c.ballonCol = ballonDe(E.joueur.ballon); Son.ambiance('menu', .32);
   if (!ch.pret) { c.rend(0); s.classList.add('bientot'); $('.noeuds', s).innerHTML = `<div class="pan chantier"><h2>Bientôt</h2><p>Les vidéos de ce chapitre sont déjà prêtes. Ses matchs arrivent.</p>${bouton(`Revenir au chapitre ${PRETS.length}`, 'or', 'data-un')}</div>`; $('[data-un]', s).addEventListener('click', () => { Son.joue('touche'); E.chv = PRETS.length; garde(); va('terrain'); }); return { redim: 1 }; }
   c.courant = aFaire(ch); c.demarre(); const serre = N.length > 4;
   $('.noeuds', s).classList.toggle('serre', serre);
   $('.noeuds', s).innerHTML = N.map((n, i) => {
     const [x, y, k] = c.pos(i), o = et[i], p = c.px, ici = c.courant === i ? 'ici' : '';
+    if (n.finale && n.bt) return `<button class="noeud fin clos" style="left:${x}px;top:${y - 46 * p}px;--h:${42 * p}px" data-n="${i}"><span class="pan">${imgIcone('cadenas')}<b>La finale</b><small>bientôt</small></span></button>`; if (n.bt) return `<button class="noeud clos" style="left:${x}px;top:${y - 44 * k * p}px;--h:${46 * k * p}px" data-n="${i}"><span class="pan"><b>${imgIcone('cadenas')}${n.bt}</b><small>épisode ${n.n}, bientôt</small></span></button>`;
     if (n.finale) return `<button class="noeud fin ${o ? 'va' : 'clos'} ${ici}" style="left:${x}px;top:${y - 46 * p}px;--h:${42 * p}px" data-n="${i}"><span class="pan">${o ? '' : imgIcone('cadenas')}<b>La finale</b><small>${o === 2 ? `${nomBoss(ch)} battu${(u => !u ? `, ${E[ch.fin].m} sur ${FINALE.tirs}` : u.tab ? ' aux tirs au but' : `, ${u.n} à ${u.e}`)(E.une[ch.fin])}` : 'contre ' + nomBoss(ch, 1)}</small></span></button>`;
     const e = EPISODES[n.ep - 1]; return `<button class="noeud ${o ? 'va' : 'clos'} ${ici}" style="left:${x}px;top:${y - 44 * k * p}px;--h:${46 * k * p}px" data-n="${i}"><span class="pan"><b>${o ? `${e.n}. ` : imgIcone('cadenas')}${e.titre}</b>${o ? pastilles(e.n) : `<small>épisode ${e.n}</small>`}</span></button>`;
   }).join('');
@@ -140,7 +142,8 @@ ECRANS.terrain = s => {
   }
   $('.noeuds', s).addEventListener('click', e => {
     const b = e.target.closest('[data-n]'); if (!b) return; const i = +b.dataset.n, n = N[i];
-    if (!et[i]) { Son.joue('non'); bulle(n.finale ? `Gagne le match Moyen des ${['', '', '', 'trois', 'quatre', 'cinq'][ch.eps.length]} épisodes pour défier ${nomBoss(ch, 1)}.` : n.ep === ch.eps[0] ? `Gagne le match Moyen de l’épisode\u00a0${n.ep - 1} pour ouvrir ce chapitre.` : `Gagne le match Moyen de l’épisode\u00a0${n.ep - 1} pour ouvrir celui-ci.`); return; }
+    if (n.bt) { Son.joue('non'); return bulle(n.finale ? 'La finale de ce chapitre arrive bientôt.' : `L’épisode\u00a0${n.n} arrive bientôt dans le jeu. Sa vidéo est déjà prête.`); }
+    if (!et[i]) { Son.joue('non'); bulle(ch.sai && n.ep === ch.eps[0] ? `Gagne le match Moyen de l’épisode\u00a0${n.ep - 1} pour ouvrir la saison ${ch.sai}. Ton coach peut aussi te l’ouvrir.` : n.finale ? `Gagne le match Moyen des ${['', '', '', 'trois', 'quatre', 'cinq'][ch.eps.length]} épisodes pour défier ${nomBoss(ch, 1)}.` : n.ep === ch.eps[0] ? `Gagne le match Moyen de l’épisode\u00a0${n.ep - 1} pour ouvrir ce chapitre.` : `Gagne le match Moyen de l’épisode\u00a0${n.ep - 1} pour ouvrir celui-ci.`); return; }
     Son.joue('touche'); if (n.finale) va('finale', ch.n); else va('episode', n.ep);
   });
   setTimeout(() => { if (ecran && ecran.s === s && !$('#dialogue') && !$('.pardessus')) arrivee(s); }, 500);
@@ -223,4 +226,4 @@ ECRANS.video = (s, a) => {
 };
 /** la vidéo par-dessus un match ou un résultat, au bon passage. v : [épisode, seconde, partie] */
 function passage([ep, t, part = 0], sujet, retour = 'Revenir au match') { const d = document.createElement('div'); d.className = 'pardessus'; d.innerHTML = `<header class="haut"><div class="pan titre"><h1>${sujet}</h1><p>${nomEp(ep)}${videosDe(ep).length > 1 ? `, partie ${part + 1}` : ''}, à ${duree(t)}</p></div></header><div class="defile"></div><div class="bas fixe">${bouton(retour, 'or grand', 'data-ret')}</div>`; const l = lecteur(ep, { depuis: t, part }), am = Son.veut; $('.defile', d).append(l.d); boite.append(d); l.lance(); return new Promise(ok => { const fin = () => { l.ferme(); d.remove(); if (am) Son.ambiance(am.n, am.v); ok(); }; $('[data-ret]', d).addEventListener('click', () => { Son.joue('touche'); fin(); }); d.fin = fin; }); }
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

@@ -167,7 +167,7 @@ const coupe = (E, n) => { const C = CHAPITRES[n - 1]; return !!(C && C.pret && E
 const nbCoupes = E => [1, 2, 3, 4, 5, 6].filter(n => coupe(E, n)).length;
 const sceneVue = (E, id) => !!E.hi[id];
 /** cette scène a-t-elle déjà eu lieu dans la partie ? */
-const sceneAtteinte = (E, id) => id === 'p' ? E.mg > 0 || nbCoupes(E) > 0 : id === 'n' ? E.nox.j > 0 || !!E.hi.n : id === 'd' ? !!E.nox.ok : coupe(E, +id[1]) || (id[0] === 'a' && !!E.hi[id]);
+const sceneAtteinte = (E, id) => id === 'p' ? EPS1.some(n => ['f', 'm', 'd', 'l'].some(c => E.ep[n][c].ok)) || nbCoupes(E) > 0 : id === 'n' ? E.nox.j > 0 || !!E.hi.n : id === 'd' ? !!E.nox.ok : coupe(E, +id[1]) || (id[0] === 'a' && !!E.hi[id]);
 /** les scènes qui attendent le joueur, dans l'ordre ; celle d'avant le match de nuit se lance avec le match */
 const scenesDues = E => ORDRE.filter(id => id !== 'n' && !sceneVue(E, id) && sceneAtteinte(E, id));
 /** le match de nuit s'ouvre avec les six coupes, quand on a vu le rendez-vous */
@@ -200,4 +200,4 @@ function questionsNuit(E, r = tirage()) {
 const derniereQuestion = (E, deja, r = tirage()) => { const ch = r.de([2, 3, 4, 5, 6]); return choisit(E, r.mel(epsDe(ch).flatMap(n => Q[n + 'd'])).filter(q => !deja.includes(q.id)), 1, r)[0]; };
 /** ce que dit Gégé quand la dernière question résiste */
 const ENCORE = ['Raté ? Alors on recommence. C’est ici que les autres s’arrêtent.', 'Lis la correction, respire, et reprends le ballon. Je ne bouge pas.', 'Encore une. Tu n’as jamais été aussi près.', 'Prends une feuille, écris chaque étape. On a toute la nuit.'];
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

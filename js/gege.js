@@ -63,18 +63,23 @@ async function arrivee(s) {
     const L = [[null, `C’est moi, Gégé ! La dernière fois, je suis parti trop vite : un bug. C’est réparé.`], ['.jour .fl', 'Ta flamme grandit chaque jour où tu joues un match, ou le défi du jour juste à côté.'], ['.jour .gg', 'Touche ma tête quand tu veux : je t’explique le jeu et les objets.'], ...(sceneAtteinte(E, 'p') ? [[null, 'Et maintenant, assieds-toi. Je ne t’ai jamais raconté comment tout a commencé.']] : [])];
     if (!(await gegeMontre(L, ecran.s))) return; E.nouv = 9; garde(); if (ici() && scenesDues(E).length) vaHistoire(scenesDues(E)); return;
   }
+  if (E.montre.includes('gg:visite') && E.nouv === 9) { // il connaît la version 9 : la saison 2 arrive
+    const ouv = episodeOuvert(E, 27), L = [[null, `${nomJoueur()}, grande nouvelle : la saison 2 commence ! Fini les nombres, place au terrain.`], [null, 'Tu deviens meneur de jeu. Tes passes, tu les traces avec le doigt, et le ballon suit ta flèche.'], ['.titre [data-ch="1"]', ouv ? 'Elle est ouverte. Va jusqu’au bout avec cette flèche, après le chapitre 6.' : 'Elle est au bout de cette flèche, après le chapitre 6. Elle s’ouvre quand tu gagnes le Moyen de l’épisode 26. Ton coach peut aussi te l’ouvrir plus tôt.']];
+    if (!(await gegeMontre(ecran.arg === 7 || E.chv === 7 ? L.slice(0, 2) : L, ecran.s))) return; E.nouv = 10; garde(); return;
+  }
   if (!E.montre.includes('gg:visite')) {
     const debut = !E.tirs && !E.ep[1].vu; if (!debut && E.nouv < 7) { await nouveautes_(); if (!ici()) return; } const n = E.fl.n, f = n > 1 ? `Tes ${n} derniers jours d’affilée comptent déjà.` : 'Joue un peu aujourd’hui pour l’allumer.';
-    const vu = await gegeMontre(debut ? [
+    const C0 = CHAPITRES[E.chv - 1]; const vu = await gegeMontre(debut ? [
       [null, `Salut ${nomJoueur()} ! Moi, c’est Tonton Gégé. Je garde le but du premier match, et je suis ton entraîneur.`], ['.noeud[data-n="0"]', 'Chaque joueur, c’est un épisode : une vidéo, puis des matchs. Chaque bonne réponse est une action réussie.'],
-      ['.nav', 'Tes buts rapportent des pièces. Au vestiaire, tu les échanges contre des maillots, des ballons et des célébrations.'], ['.jour .fl', 'Ça, c’est ta flamme. Elle grandit chaque jour où tu joues un match.'], ['.jour .gg', 'Et si tu es perdu, touche ma tête. Allez, commence par l’épisode 1 !']
+      ['.nav', 'Tes buts rapportent des pièces. Au vestiaire, tu les échanges contre des maillots, des ballons et des célébrations.'], ['.jour .fl', 'Ça, c’est ta flamme. Elle grandit chaque jour où tu joues un match.'], ['.jour .gg', 'Et si tu es perdu, touche ma tête. Allez, commence par l’épisode ' + C0.eps[0] + ' !']
     ] : [
       [null, `Salut ${nomJoueur()} ! Tu me reconnais ? Tonton Gégé. À partir d’aujourd’hui, je suis ton entraîneur.`], ['.jour .fl', `Voici ta flamme. Elle grandit chaque jour où tu joues. ${f}`],
       ['.jour .def', 'Le défi du jour : cinq questions, trois minutes. Tes anciennes erreurs y reviennent, pour que tu les battes.'], ['.jour .gg', 'Perdu ? Touche ma tête. Je t’explique le jeu, et je te dis comment gagner chaque objet.'],
       ...(sceneAtteinte(E, 'p') ? [[null, 'Et maintenant, assieds-toi. Je ne t’ai jamais raconté comment tout a commencé.']] : [])
     ], ecran.s);
-    if (!vu) return; E.montre.push('gg:visite'); E.nouv = 9; garde(); if (!debut && ici() && scenesDues(E).length) vaHistoire(scenesDues(E)); return;
+    if (!vu) return; E.montre.push('gg:visite'); E.nouv = 10; garde(); if (!debut && ici() && scenesDues(E).length) vaHistoire(scenesDues(E)); return;
   }
+  if (E.chv === 7 && episodeOuvert(E, 27) && !E.montre.includes('gg:saison2')) { if (await gegeMontre([[null, 'Bienvenue dans la saison 2 : la géométrie. Ici, le terrain est vu du ciel, et c’est toi qui distribues le jeu.'], ['.noeud[data-n="0"]', 'Commence par la vidéo de l’épisode 27. Ensuite, trois actions sur cinq se jouent en traçant une passe.']], ecran.s)) { E.montre.push('gg:saison2'); garde(); } return; }
   if (!sceneVue(E, 'p') && sceneAtteinte(E, 'p')) return void vaHistoire(['p']); // après la première victoire
   if (nouvelleFlamme) { const b = nouvelleFlamme; nouvelleFlamme = null; if (ici()) { bulle(b, 6500); $('#bulle').style.bottom = boite.getBoundingClientRect().bottom - $('.jour', s).getBoundingClientRect().top + 8 + 'px'; } }
 }
@@ -152,6 +157,7 @@ ECRANS.semaine = s => {
 const COMMENT = [
   ['Un épisode', 'Une vidéo, une fiche, puis des matchs. Regarde la vidéo, et le premier match s’ouvre. Le niveau Moyen ouvre l’épisode suivant.'],
   ['Un match', 'Chaque question est une action. Bonne réponse : but, passe ou arrêt réussi. Mauvaise réponse : raté, et parfois un but contre toi. La correction s’affiche toujours.'],
+  ['Tracer une passe', 'En saison 2, pose ton doigt sur le ballon et tire la flèche. Elle s’accroche aux cases : pas besoin d’être précis. Tu peux la corriger tant que tu n’as pas validé.'],
   ['Les niveaux', 'Facile, Moyen, Difficile, et Légende. Le Difficile ressemble à un contrôle. Le Légende s’ouvre quand ton coach a validé ta copie.'],
   ['Le geste parfait', 'Pendant l’action, deux cercles apparaissent. Touche l’écran quand ils se rejoignent : une pièce de plus. Ça ne change jamais le résultat.'],
   ['Les pièces', `Chaque bonne réponse en rapporte : ${VALEUR.f} en Facile, ${VALEUR.m} en Moyen, ${VALEUR.d} en Difficile, ${VALEUR.l} en Légende. Un match gagné pour la première fois donne une prime.`],
@@ -168,7 +174,7 @@ function menuGege() {
   const P = {
     jouer: () => page('Comment jouer', COMMENT.map(([t, x], i) => `<section class="pan bloc q${i ? '' : ' on'}"><button data-q="${i}" aria-expanded="${!i}">${t}<em></em></button><p>${x}</p></section>`).join('')),
     objets: () => { const L = objetsProches(E, 7); page('Les objets', `<section class="pan bloc"><p>Il y a ${COLLECTION.length} objets. Certains s’achètent avec tes pièces. Les autres se gagnent avec un exploit, jamais au hasard. Voici les plus proches de toi.</p></section>${L.map(([r, o], i) => { const v = o.va && o.va(E), n = o.prix ? o.prix - pieces(E) : 0; return `<button class="pan decra objp" data-obj="${i}">${imgIcone(RAYONS[r].ic, 1.3)}<span><b>${o.nom}</b><small>${o.prix ? (n > 0 ? `Il te manque ${pluriel(n, 'pièce')} sur ${o.prix}` : `Tu peux l’acheter : ${pluriel(o.prix, 'pièce')}`) : o.si}</small>${v && v[1] > 1 ? `<i class="bar"><u style="width:${v[0] / v[1] * 100}%"></u></i>` : ''}</span><em>${v && v[1] > 1 ? `${v[0]}/${v[1]}` : '▶'}</em></button>`; }).join('')}<section class="pan bloc"><p>Au vestiaire, touche n’importe quel objet fermé : je te dis comment l’avoir.</p></section>`); d.L = L; },
-    but: () => { const O = objectif(E), S = sujetsARevoir(E, 3); page('Mon objectif', `<section class="pan bloc obj"><h2>${O.ti}</h2><p>${O.t}</p>${bouton(O.bt, 'or', 'data-but')}</section>${S.length ? `<section class="pan bloc"><h2>Ce qui te freine</h2><ul class="errs">${S.map(x => `<li><span>${x.no}<small>${nomEp(x.ep)}, ${pluriel(x.n, 'erreur')}</small></span>${bouton('Revoir', 'bleu mini', `data-va="video:${BONUS[x.ep] ? x.ep : cleVideo(x.ep)}"`)}</li>`).join('')}</ul></section>` : ''}<section class="pan bloc"><h2>Où tu en es</h2><ul class="errs">${PRETS.filter(C => C.n === 1 || episodeOuvert(E, C.eps[0])).map(C => `<li><span>Chapitre ${C.n}<small>${C.titre}</small></span><em>${pourcent(E, C.n)} %</em></li>`).join('')}</ul></section>`); d.O = O; }
+    but: () => { const O = objectif(E), S = sujetsARevoir(E, 3); page('Mon objectif', `<section class="pan bloc obj"><h2>${O.ti}</h2><p>${O.t}</p>${bouton(O.bt, 'or', 'data-but')}</section>${S.length ? `<section class="pan bloc"><h2>Ce qui te freine</h2><ul class="errs">${S.map(x => `<li><span>${x.no}<small>${nomEp(x.ep)}, ${pluriel(x.n, 'erreur')}</small></span>${bouton('Revoir', 'bleu mini', `data-va="video:${BONUS[x.ep] ? x.ep : cleVideo(x.ep)}"`)}</li>`).join('')}</ul></section>` : ''}<section class="pan bloc"><h2>Où tu en es</h2><ul class="errs">${PRETS.filter(C => C.n === 1 || episodeOuvert(E, C.eps[0])).map(C => `<li><span>${nomCh(C)}<small>${C.titre}</small></span><em>${pourcent(E, C.n)} %</em></li>`).join('')}</ul></section>`); d.O = O; }
   };
   d.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.dataset.va) return fin(); Son.joue('touche'); if ('non' in b.dataset) return fin(); if ('ret' in b.dataset) { vue = accueil; return accueil(); }
@@ -183,4 +189,4 @@ function menuGege() {
 function blocPause() {
   const f = E.fl, j = jourDe(), p = enPause(E, j); return `<section class="pan bloc"><h2>La flamme</h2><p>${pluriel(f.n, 'jour')} d’affilée, record ${f.m}. ${p ? `En pause jusqu’au ${jf(f.pb)} compris : les jours sans jouer ne comptent pas.` : 'Vacances, maladie, semaine de contrôles ? Mets-la en pause : les jours sans jouer ne compteront pas.'}</p>${p ? bouton('Arrêter la pause', 'vert', 'data-pause="0"') : `<div class="rang">${[3, 7, 14].map(n => bouton(`${n} jours`, 'petit', `data-pause="${n}"`)).join('')}</div>`}</section>`;
 }
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

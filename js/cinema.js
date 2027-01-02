@@ -51,7 +51,7 @@ class Cinema {
   arrete() { this.vie = false; clearTimeout(this.carton); clearInterval(this.frappe); clearTimeout(this.att); document.removeEventListener('keydown', this.touches); this.d.removeEventListener('click', this.clic); }
   finit(x) { if (!this.vie) return; this.arrete(); this.ok(x); }
   prepare() {
-    const p = PX(), T = $('.scene', this.d); this.p = p; this.W = Math.ceil(LJ() / p); this.H = Math.ceil(HJ() / p); this.sol = Math.round(Math.min(this.H * .63, this.H - 212 / p)); this.yb = this.sol - 26; T.width = this.W * FIN; T.height = this.H * FIN; T.style.width = this.W * p + 'px'; T.style.height = this.H * p + 'px'; this.g = T.getContext('2d'); this.g.imageSmoothingEnabled = false; this.fonds.clear(); this.cache.clear(); this.e = Math.min(1.72, Math.max(1.2, this.sol / 128)); this.fondNu = null;
+    const p = PX(), T = $('.scene', this.d); this.p = p; this.W = Math.ceil(LJ() / p); this.H = Math.ceil(HJ() / p); this.u = Math.max(1, Math.round(p * (window.devicePixelRatio || 1) / FIN)); this.K = this.S.L.some(s => s.cam) ? Math.min(4, this.u) : 1; /* les scènes avec un zoom sont dessinées plus finement : les pixels restent réguliers */ this.sol = Math.round(Math.min(this.H * .63, this.H - 212 / p)); this.yb = this.sol - 26; T.width = this.W * FIN * this.K; T.height = this.H * FIN * this.K; T.style.width = this.W * p + 'px'; T.style.height = this.H * p + 'px'; this.g = T.getContext('2d'); this.g.imageSmoothingEnabled = false; this.fonds.clear(); this.cache.clear(); this.e = Math.min(1.72, Math.max(1.2, this.sol / 128)); this.fondNu = null;
   }
   redim() { this.prepare(); const s = this.S.L[Math.max(0, this.n)]; if (s && s.pap) this.montrePapier(s); }
   /** les projecteurs allumés au début d'un décor du club */
@@ -77,7 +77,7 @@ class Cinema {
     if (!this.vie) return; const c = $('.carton', this.d); if (c) { clearTimeout(this.carton); c.remove(); return this.pas(); } if (this.occupe) return; if (this.frappe) return this.toutDire(); if ($('.reps', this.d)) return; Son.joue('tic', .5); this.pas();
   }
   pas() {
-    this.n++; const s = this.S.L[this.n]; if (!s) return this.carteFin(); this.decor(s); this.acteurs(s); if (s.cam !== undefined) this.camV = s.cam ? { x: s.cam[0], y: s.cam[1], z: s.cam[2] } : { x: 0, y: 0, z: 1 }; if (s.noir !== undefined) this.noirV = s.noir; if (this.noirV) Son.ambiance(null); $('.papiers', this.d).textContent = ''; if (s.s) Son.joue(s.s, s.s === 'hymne' ? .7 : .85);
+    this.n++; const s = this.S.L[this.n]; if (!s) return this.carteFin(); this.decor(s); this.acteurs(s); if (s.cam !== undefined) this.camV = s.cam ? { x: s.cam[0], y: s.cam[1], z: Math.max(1, Math.round(s.cam[2] * this.u) / this.u) } : { x: 0, y: 0, z: 1 }; if (s.noir !== undefined) this.noirV = s.noir; if (this.noirV) Son.ambiance(null); $('.papiers', this.d).textContent = ''; if (s.s) Son.joue(s.s, s.s === 'hymne' ? .7 : .85);
     if (s.allume) this.allumage(s.allume); if (s.eteint) this.extinction(); if (s.pap) return this.montrePapier(s, 1); if (s.c) return this.choix(s); this.dit(s.q, s.t || s.n);
   }
   /** les lampes s'éteignent une par une */
@@ -97,9 +97,9 @@ class Cinema {
   /* ---- le dessin ---- */
   image(k, o) { let v = this.cache.get(k); if (!v) { const f = figure(o); if (o.sil) silhouette(f.b); v = { c: f.b.toile(), ox: f.ox, oy: f.oy }; this.cache.set(k, v); if (this.cache.size > 90) this.cache.delete(this.cache.keys().next().value); } return v; }
   rend(t, dt) {
-    if (!this.F) return; const g = this.g, W = this.W, cx = W / 2, calme = window.__calme, k = calme ? 1 : 1 - Math.pow(.004, dt); for (const c of ['x', 'y', 'z']) this.cam[c] += (this.camV[c] - this.cam[c]) * k; this.noir += (this.noirV - this.noir) * k; const C = this.cam, q = C.z > 1.001 ? 1 : 0, z = C.z, f = (z - 1) / Math.max(.001, Math.max(this.camV.z, z) - 1) * q;
+    if (!this.F) return; const g = this.g, W = this.W, cx = W / 2, calme = window.__calme, k = calme ? 1 : 1 - Math.pow(.004, dt); for (const c of ['x', 'y', 'z']) { const e = this.camV[c] - this.cam[c]; this.cam[c] = Math.abs(e) < (c === 'z' ? .004 : .2) ? this.camV[c] : this.cam[c] + e * k; } this.noir += (this.noirV - this.noir) * k; const C = this.cam, q = C.z > 1.001 ? 1 : 0, z = C.z, f = (z - 1) / Math.max(.001, Math.max(this.camV.z, z) - 1) * q;
     const px = cx + C.x, py = this.sol + C.y, ox = Math.min(0, Math.max(W - W * z, (cx - px * z) * f + (1 - f) * (cx - cx * z))), oy = Math.min(0, Math.max(this.H - this.H * z, (this.sol - 40 - py * z) * f + (1 - f) * (this.sol - this.sol * z)));
-    g.setTransform(z, 0, 0, z, Math.round(ox * FIN), Math.round(oy * FIN)); g.drawImage(this.fond(), 0, 0); if (this.noir > .01) { g.fillStyle = `rgba(14,10,34,${.74 * this.noir})`; g.fillRect(0, 0, W * FIN, this.H * FIN); }
+    const K_ = this.K; g.setTransform(z * K_, 0, 0, z * K_, Math.round(ox * FIN * K_), Math.round(oy * FIN * K_)); g.drawImage(this.fond(), 0, 0); if (this.noir > .01) { g.fillStyle = `rgba(14,10,34,${.74 * this.noir})`; g.fillRect(0, 0, W * FIN, this.H * FIN); }
     const L = Object.entries(this.A).map(([id, a]) => { a.t += dt; const u = a.d ? Math.min(1, a.t / a.d) : 1; a.x_ = a.x0 + (a.x - a.x0) * u; a.y_ = a.y0 + (a.y - a.y0) * u; a.va = u < 1; return [id, a]; }).sort((a, b) => a[1].y_ - b[1].y_);
     for (const [id, a] of L) {
       const X = cx + a.x_, Y = this.sol + a.y_; if (Math.abs(a.x_) > W / 2 + 40) continue; if (id === 'balle') { const c = this.image2('balle', () => { const b = new Buf(16, 16); dessineBallon(b, 8, 8, 5.4, .5, trouve(BALLONS, 'nox')); return b; }); this.ombre(X, Y, 6); g.drawImage(c, Math.round((X - 8) * FIN), Math.round((Y - 13) * FIN)); continue; }
@@ -158,4 +158,4 @@ ECRANS.histoire = s => {
 function rappelHistoire() {
   const D = scenesDues(E), n = nuitAJouer(E); if (!D.length && !n) return null; const d = document.createElement('button'); d.className = 'pan decra histo'; d.innerHTML = `<span class="tn"></span><span><b>${D.length ? 'La suite de l’histoire' : 'Le match de nuit'}</b><small>${D.length ? pluriel(D.length, 'scène') + ' à voir' : 'Quelqu’un t’attend au club'}</small></span><em>▶</em>`; $('.tn', d).append(poseToile(portraitNox(fissures(E), 1.9))); d.addEventListener('click', () => { Son.joue('touche'); va('histoire'); }); return d;
 }
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

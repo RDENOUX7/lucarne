@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="img/icone-32.png">
 <link rel="apple-touch-icon" href="img/icone-180.png">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <canvas id="dehors" aria-hidden="true"></canvas>
@@ -27,42 +27,45 @@
 </main>
 <noscript>Lucarne a besoin de JavaScript pour fonctionner.</noscript>
 <script>
-window.INDEX_V=9;
+window.INDEX_V=10;
 // si un fichier n’arrive pas (connexion coupée pendant une mise à jour), on le dit et on propose de recommencer
 window.souci=function(){if(document.body.classList.contains("pret"))return;document.getElementById("attente").innerHTML="<p>Le jeu n’a pas fini de se charger. Vérifie ta connexion, puis touche l’écran.</p>";document.getElementById("attente").onclick=function(){location.reload()}};
 setTimeout(window.souci,15000);
 </script>
-<script src="js/pixel.js?v=9" onerror="souci()"></script>
-<script src="js/joueurs.js?v=9" onerror="souci()"></script>
-<script src="js/stades.js?v=9" onerror="souci()"></script>
-<script src="js/fetes.js?v=9" onerror="souci()"></script>
-<script src="js/scene.js?v=9" onerror="souci()"></script>
-<script src="js/actions.js?v=9" onerror="souci()"></script>
-<script src="js/terrain.js?v=9" onerror="souci()"></script>
-<script src="js/decor.js?v=9" onerror="souci()"></script>
-<script src="js/questions.js?v=9" onerror="souci()"></script>
-<script src="js/saison1.js?v=9" onerror="souci()"></script>
-<script src="js/chapitre2.js?v=9" onerror="souci()"></script>
-<script src="js/chapitre3.js?v=9" onerror="souci()"></script>
-<script src="js/chapitre4.js?v=9" onerror="souci()"></script>
-<script src="js/chapitre5.js?v=9" onerror="souci()"></script>
-<script src="js/chapitre6.js?v=9" onerror="souci()"></script>
-<script src="js/sous-titres.js?v=9" onerror="souci()"></script>
-<script src="js/bonus.js?v=9" onerror="souci()"></script>
-<script src="js/droite.js?v=9" onerror="souci()"></script>
-<script src="js/dessins.js?v=9" onerror="souci()"></script>
-<script src="js/equipes.js?v=9" onerror="souci()"></script>
-<script src="js/objets.js?v=9" onerror="souci()"></script>
-<script src="js/etat.js?v=9" onerror="souci()"></script>
-<script src="js/jour.js?v=9" onerror="souci()"></script>
-<script src="js/histoire.js?v=9" onerror="souci()"></script>
-<script src="js/sons.js?v=9" onerror="souci()"></script>
-<script src="js/jeu.js?v=9" onerror="souci()"></script>
-<script src="js/match.js?v=9" onerror="souci()"></script>
-<script src="js/finale.js?v=9" onerror="souci()"></script>
-<script src="js/coach.js?v=9" onerror="souci()"></script>
-<script src="js/gege.js?v=9" onerror="souci()"></script>
-<script src="js/cinema.js?v=9" onerror="souci()"></script>
-<script src="js/depart.js?v=9" onerror="souci()"></script>
+<script src="js/pixel.js?v=10" onerror="souci()"></script>
+<script src="js/joueurs.js?v=10" onerror="souci()"></script>
+<script src="js/stades.js?v=10" onerror="souci()"></script>
+<script src="js/beauce.js?v=10" onerror="souci()"></script>
+<script src="js/fetes.js?v=10" onerror="souci()"></script>
+<script src="js/scene.js?v=10" onerror="souci()"></script>
+<script src="js/actions.js?v=10" onerror="souci()"></script>
+<script src="js/terrain.js?v=10" onerror="souci()"></script>
+<script src="js/decor.js?v=10" onerror="souci()"></script>
+<script src="js/questions.js?v=10" onerror="souci()"></script>
+<script src="js/saison1.js?v=10" onerror="souci()"></script>
+<script src="js/chapitre2.js?v=10" onerror="souci()"></script>
+<script src="js/chapitre3.js?v=10" onerror="souci()"></script>
+<script src="js/chapitre4.js?v=10" onerror="souci()"></script>
+<script src="js/chapitre5.js?v=10" onerror="souci()"></script>
+<script src="js/chapitre6.js?v=10" onerror="souci()"></script>
+<script src="js/chapitre7.js?v=10" onerror="souci()"></script>
+<script src="js/sous-titres.js?v=10" onerror="souci()"></script>
+<script src="js/bonus.js?v=10" onerror="souci()"></script>
+<script src="js/droite.js?v=10" onerror="souci()"></script>
+<script src="js/dessins.js?v=10" onerror="souci()"></script>
+<script src="js/equipes.js?v=10" onerror="souci()"></script>
+<script src="js/objets.js?v=10" onerror="souci()"></script>
+<script src="js/etat.js?v=10" onerror="souci()"></script>
+<script src="js/jour.js?v=10" onerror="souci()"></script>
+<script src="js/histoire.js?v=10" onerror="souci()"></script>
+<script src="js/sons.js?v=10" onerror="souci()"></script>
+<script src="js/jeu.js?v=10" onerror="souci()"></script>
+<script src="js/meneur.js?v=10" onerror="souci()"></script>
+<script src="js/match.js?v=10" onerror="souci()"></script>
+<script src="js/finale.js?v=10" onerror="souci()"></script>
+<script src="js/coach.js?v=10" onerror="souci()"></script>
+<script src="js/gege.js?v=10" onerror="souci()"></script>
+<script src="js/cinema.js?v=10" onerror="souci()"></script>
+<script src="js/depart.js?v=10" onerror="souci()"></script>
 </body>
 </html>

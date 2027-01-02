@@ -8,22 +8,27 @@ const plusJours = (j, n) => { const [a, m, d] = j.split('-').map(Number); return
 
 /* ---------- les chapitres prêts ---------- */
 const PRETS = CHAPITRES.filter(c => c.pret), EPS = EPISODES.map(e => e.n);
+/** les saisons : la première a six chapitres ; ce qui se compte « sur la saison » ne regarde qu'elle */
+const saisonDe = C => C.sai || 1, S1 = PRETS.filter(C => saisonDe(C) === 1), EPS1 = EPISODES.filter(e => saisonDe(CHAPITRES[e.ch - 1]) === 1).map(e => e.n), AVEC_FIN = PRETS.filter(C => C.fin);
+/** « Chapitre 3 », ou « Saison 2, chapitre 1 » */
+const nomCh = C => saisonDe(C) === 1 ? `Chapitre ${C.n}` : `Saison ${C.sai}, chapitre ${C.no}`, nomChDans = C => saisonDe(C) === 1 ? `chapitre ${C.n}` : `chapitre ${C.no} de la saison ${C.sai}`;
 const epsDe = ch => (CHAPITRES[ch - 1] && CHAPITRES[ch - 1].eps) || [];
 const chDe = ep => EPISODES[ep - 1].ch;
 /** chapitre d'une finale ('x', 'y', 'z') ou d'une copie de chapitre ('F', 'G', 'H') ; 0 sinon */
 const chFin = c => { const C = PRETS.find(k => k.fin === c || k.cop === c); return C ? C.n : 0; };
 /** chapitre d'un entraînement avant revanche ('ex', 'ey', 'ez') ; 0 sinon */
 const chEntr = c => /^e[a-z]$/.test(c) ? chFin(c[1]) : 0;
-const CLES_COPIES = PRETS.flatMap(c => [...c.eps.map(String), c.cop]), FINS = PRETS.map(c => c.fin);
+const CLES_COPIES = PRETS.flatMap(c => [...c.eps.map(String), ...(c.cop ? [c.cop] : [])]), FINS = AVEC_FIN.map(c => c.fin);
 /** la première lettre d'un code de copie : le chiffre de l'épisode jusqu'à 9, puis une lettre ; les chapitres gardent la leur (F, G, H…) */
-const LETTRES_EP = 'MNPQRSTUVWXYZABCD', lettreCopie = k => +k >= 10 ? LETTRES_EP[k - 10] : String(k), copieDe = l => /\d/.test(l) || CLES_COPIES.includes(l) ? l : String(LETTRES_EP.indexOf(l) + 10);
+const LETTRES_EP = 'MNPQRSTUVWXYZABCD', LETTRES_S2 = 'ABCDEFGHJKLM'; // à partir de la saison 2 : un 2, puis la lettre de l'épisode (27 : A)
+const lettreCopie = k => +k >= 27 ? '2' + LETTRES_S2[k - 27] : +k >= 10 ? LETTRES_EP[k - 10] : String(k), copieDe = l => l.length === 2 ? String(LETTRES_S2.indexOf(l[1]) + 27) : /\d/.test(l) || CLES_COPIES.includes(l) ? l : String(LETTRES_EP.indexOf(l) + 10);
 
 /* ---------- la partie ---------- */
 const nivVide = () => ({ j: 0, m: 0, ok: 0 }); // matchs joués, meilleur score, gagné
 const epVide = () => ({ vu: 0, seg: '', f: nivVide(), m: nivVide(), d: nivVide(), l: nivVide() });
 const partieVide = () => ({
-  v: 9, joueur: null, ep: { ...Object.fromEntries(EPS.map(n => [n, epVide()])), ...Object.fromEntries(Object.keys(BONUS).map(n => [n, { vu: 0, seg: '', a: nivVide() }])) }, ...Object.fromEntries(FINS.map(c => [c, nivVide()])), copies: {}, q: {}, rev: {}, tro: {}, jours: [],
-  serie: 0, serieMax: 0, buts: 0, tirs: 0, deca: { j: '', parfait: 0 }, perdu: {}, montre: [], reg: { son: 1, musique: 1 }, libre: 0, p: 0, ach: {}, chv: 1, nouv: 9,
+  v: 10, joueur: null, ep: { ...Object.fromEntries(EPS.map(n => [n, epVide()])), ...Object.fromEntries(Object.keys(BONUS).map(n => [n, { vu: 0, seg: '', a: nivVide() }])) }, ...Object.fromEntries(FINS.map(c => [c, nivVide()])), copies: {}, q: {}, rev: {}, tro: {}, jours: [],
+  serie: 0, serieMax: 0, buts: 0, tirs: 0, deca: { j: '', parfait: 0 }, perdu: {}, montre: [], reg: { son: 1, musique: 1 }, libre: 0, p: 0, ach: {}, chv: 1, nouv: 10,
   // depuis la version 3 : actions réussies par genre, gestes parfaits, victoires, équipes battues, équipe choisie, enjeux et bons du coach…
   st: {}, gp: 0, mg: 0, vs: 0, vsMax: 0, cs: 0, csl: 0, rem: 0, rem1: 0, ret: 0, si: 0, fsi: 0, b5: 0, tab: 0, rvf: 0, bat: {}, adv: [], act: [], eq: EQUIPE0.slice(), enjeu: {}, bons: [], entr: {}, une: {},
   // depuis la version 8 : la flamme, le défi du jour, l'histoire jour par jour, les erreurs battues, les calculs déjà posés, le dernier épisode joué
@@ -51,7 +56,7 @@ function repare(p) {
   for (const k of EPS) { const e = (p.ep || {})[k] || {}; b.ep[k] = { vu: e.vu ? 1 : 0, seg: typeof e.seg === 'string' ? e.seg.slice(0, 200) : '', f: niv(e.f), m: niv(e.m), d: niv(e.d), l: niv(e.l) }; }
   for (const k in BONUS) { const e = (p.ep || {})[k] || {}; b.ep[k] = { vu: e.vu ? 1 : 0, seg: typeof e.seg === 'string' ? e.seg.slice(0, 200) : '', a: niv(e.a) }; }
   for (const c of FINS) b[c] = niv(p[c]);
-  for (const k of CLES_COPIES) { const c = (p.copies || {})[k]; if (c && typeof c.code === 'string') b.copies[k] = { code: c.code.slice(0, 4), s: n(c.s), ok: c.ok ? 1 : 0, r: n(c.r) }; }
+  for (const k of CLES_COPIES) { const c = (p.copies || {})[k]; if (c && typeof c.code === 'string') b.copies[k] = { code: c.code.slice(0, 5), s: n(c.s), ok: c.ok ? 1 : 0, r: n(c.r) }; }
   for (const k in p.q || {}) if (ID_Q.test(k) && Array.isArray(p.q[k])) b.q[k] = [n(p.q[k][0]), n(p.q[k][1])];
   for (const k in p.rev || {}) if (ID_Q.test(k) && p.rev[k]) b.rev[k] = { b: n(p.rev[k].b), d: jour(p.rev[k].d) ? p.rev[k].d : jourDe() };
   for (const k in p.tro || {}) if (/^[a-z]+$/.test(k)) b.tro[k] = String(p.tro[k]).slice(0, 10);
@@ -63,11 +68,11 @@ function repare(p) {
   for (const k in p.bat || {}) if (EQUIPES[k] && Array.isArray(p.bat[k])) b.bat[k] = [n(p.bat[k][0]), n(p.bat[k][1])];
   for (const k of ['adv', 'act']) if (Array.isArray(p[k])) b[k] = p[k].filter(x => /^[a-z]+$/.test(x)).slice(-14);
   if (Array.isArray(p.eq)) b.eq = p.eq.filter(x => VEDETTES[x]).slice(0, 3);
-  for (const C of PRETS) { const c = C.fin; if (p.enjeu && p.enjeu[c]) b.enjeu[c] = texteCoach(p.enjeu[c]); if (p.entr && Array.isArray(p.entr[c])) b.entr[c] = p.entr[c].filter(x => /^\d+[fmdl]\d+$/.test(x)).slice(0, 10); const u = p.une && p.une[c]; if (u && typeof u === 'object') b.une[c] = { n: n(u.n), e: n(u.e), j: jour(u.j) ? u.j : jourDe(), tab: u.tab ? 1 : 0, h: n(u.h), ok: n(u.ok), t: texteCoach(u.t), b: Array.isArray(u.b) ? u.b.slice(0, 12).map(x => [String(x[0]).slice(0, 8), String(x[1]).replace(/[<>&]/g, '').slice(0, 40), x[2] ? 1 : 0]) : [] }; }
+  for (const C of AVEC_FIN) { const c = C.fin; if (p.enjeu && p.enjeu[c]) b.enjeu[c] = texteCoach(p.enjeu[c]); if (p.entr && Array.isArray(p.entr[c])) b.entr[c] = p.entr[c].filter(x => /^\d+[fmdl]\d+$/.test(x)).slice(0, 10); const u = p.une && p.une[c]; if (u && typeof u === 'object') b.une[c] = { n: n(u.n), e: n(u.e), j: jour(u.j) ? u.j : jourDe(), tab: u.tab ? 1 : 0, h: n(u.h), ok: n(u.ok), t: texteCoach(u.t), b: Array.isArray(u.b) ? u.b.slice(0, 12).map(x => [String(x[0]).slice(0, 8), String(x[1]).replace(/[<>&]/g, '').slice(0, 40), x[2] ? 1 : 0]) : [] }; }
   if (Array.isArray(p.bons)) b.bons = p.bons.filter(x => x && x.t).slice(-12).map(x => ({ c: String(x.c).slice(0, 2), t: texteCoach(x.t), j: jour(x.j) ? x.j : jourDe(), r: x.r ? 1 : 0 }));
   if (p.deca) b.deca = { j: String(p.deca.j || ''), parfait: n(p.deca.parfait) };
   if (p.reg) b.reg = { son: p.reg.son ? 1 : 0, musique: p.reg.musique ? 1 : 0 };
-  b.libre = n(p.libre) | 0; b.chv = CHAPITRES[n(p.chv, 1) - 1] ? n(p.chv, 1) : 1; b.nouv = p.joueur && p.joueur.nom ? n(p.nouv, 1) : 9;
+  b.libre = n(p.libre) | 0; b.chv = CHAPITRES[n(p.chv, 1) - 1] ? n(p.chv, 1) : 1; b.nouv = p.joueur && p.joueur.nom ? n(p.nouv, 1) : 10;
   { const f = p.fl, z = b.fl; if (f && typeof f === 'object') { for (const k of ['n', 'm', 'c', 'u']) z[k] = Math.max(0, n(f[k]) | 0); z.r = Math.min(2, Math.max(0, n(f.r, 1) | 0)); for (const k of ['d', 't', 'pa', 'pb']) z[k] = jour(f[k]) ? f[k] : ''; if (!z.t) z.t = z.d; z.rem = Array.isArray(f.rem) ? f.rem.filter(jour).slice(-30) : []; } else b.fl = flammeDepuis(b.jours); }
   if (p.defi && typeof p.defi === 'object') b.defi = { j: jour(p.defi.j) ? p.defi.j : '', n: n(p.defi.n), p: n(p.defi.p), dim: n(p.defi.dim) };
   for (const k of Object.keys(p.h || {}).filter(jour).sort().slice(-70)) { b.h[k] = jourVide(); for (const c in b.h[k]) b.h[k][c] = Math.max(0, n(p.h[k] && p.h[k][c])); }
@@ -90,7 +95,7 @@ const copieOk = (E, k) => !!(E.copies[k] && E.copies[k].ok);
 const nbCopies = E => CLES_COPIES.filter(k => copieOk(E, k)).length;
 const libre = (E, ch) => !!(E.libre & (1 << (ch - 1)));
 const episodeOuvert = (E, n) => n === 1 || !!E.ep[n - 1].m.ok || libre(E, chDe(n));
-const finaleOuverte = (E, ch = 1) => epsDe(ch).every(n => E.ep[n].m.ok);
+const finaleOuverte = (E, ch = 1) => !!CHAPITRES[ch - 1].fin && epsDe(ch).every(n => E.ep[n].m.ok);
 function ouvert(E, ep, c) {
   const F = chFin(c); if (F) return c === CHAPITRES[F - 1].fin ? finaleOuverte(E, F) : !!E[CHAPITRES[F - 1].fin].ok;
   if (!episodeOuvert(E, ep)) return false; const e = E.ep[ep], L = libre(E, chDe(ep));
@@ -105,9 +110,9 @@ const pointsNiv = (E, ep, c) => POIDS[c] * ((E.ep[ep][c].ok ? .6 : 0) + .4 * reu
 const pointsEp = (E, ep) => (E.ep[ep].vu ? POIDS.v : 0) + ['f', 'm', 'd', 'l'].reduce((s, c) => s + pointsNiv(E, ep, c), 0) + (copieOk(E, ep) ? POIDS.c : 0);
 const arrondi = (p, t) => p >= t - 1e-6 ? 100 : Math.min(99, Math.floor(p / t * 100 + 1e-6));
 const pourcentEp = (E, ep) => arrondi(pointsEp(E, ep), 100);
-function pourcent(E, ch = 1) { const C = CHAPITRES[ch - 1]; if (!C || !C.pret) return 0; return arrondi(C.eps.reduce((s, n) => s + pointsEp(E, n), 0) + (E[C.fin].ok ? POIDS_X : 0) + (copieOk(E, C.cop) ? POIDS_F : 0), C.eps.length * 100 + POIDS_X + POIDS_F); }
-const statistiques = E => CHAPITRES.map(c => ({ k: c.stat, v: c.pret ? 50 + Math.floor(49 * pourcent(E, c.n) / 100) : 50, pret: !!c.pret, titre: c.titre }));
-const noteDe = E => Math.round(statistiques(E).reduce((s, x) => s + x.v, 0) / CHAPITRES.length);
+function pourcent(E, ch = 1) { const C = CHAPITRES[ch - 1]; if (!C || !C.pret) return 0; return arrondi(C.eps.reduce((s, n) => s + pointsEp(E, n), 0) + (C.fin && E[C.fin].ok ? POIDS_X : 0) + (C.cop && copieOk(E, C.cop) ? POIDS_F : 0), (C.prevu || C.eps.length) * 100 + POIDS_X + POIDS_F); } // prevu : un chapitre en cours d'écriture compte déjà tous ses épisodes
+const statistiques = E => S1.map(c => ({ k: c.stat, v: c.pret ? 50 + Math.floor(49 * pourcent(E, c.n) / 100) : 50, pret: !!c.pret, titre: c.titre }));
+const noteDe = E => Math.round(statistiques(E).reduce((s, x) => s + x.v, 0) / S1.length);
 
 /* ---------- choisir les questions d'un match ---------- */
 /** d'abord celles qu'il n'a jamais réussies, puis celles qu'il a ratées, puis les autres ; et on varie les sujets */
@@ -125,7 +130,11 @@ function questionsMatch(E, ep, c, r = tirage()) {
     else for (const n of L) { m.push(...choisit(E, Q[n + 'm'], 1, r)); d.push(...choisit(E, Q[n + 'd'], 1, r)); }
     return [...r.mel(m), ...r.mel(d)];
   }
-  const L = choisit(E, Q[ep + c], NIV[c].tirs, r); if (c === 'f') { const i = L.findIndex(q => { const t = q.f(tirage()).t; return t === 'but'; }); if (i > 0) L.unshift(L.splice(i, 1)[0]); } // on commence par viser le but
+  const liste = Q[ep + c], plans = liste.filter(q => q.pl), n = NIV[c].tirs;
+  if (plans.length) { // le meneur de jeu : trois passes à tracer, et deux actions classiques ; on commence toujours par une passe
+    const A = choisit(E, plans, 3, r), B = choisit(E, liste.filter(q => !q.pl), n - 3, r), un = c === 'f' && plans.find(q => q.un && !E.q[q.id]), [a, ...R] = un ? [un, ...A.filter(q => q !== un)].slice(0, 3) : A, S = r.mel([...R, ...B]); return [a, ...S];
+  }
+  const L = choisit(E, liste, n, r); if (c === 'f') { const i = L.findIndex(q => { const t = q.f(tirage()).t; return t === 'but'; }); if (i > 0) L.unshift(L.splice(i, 1)[0]); } // on commence par viser le but
   return L;
 }
 const niveauDe = id => /[fmdl]/.exec(id)[0];
@@ -192,7 +201,7 @@ function trophees(E, T, j) {
 /** instantané de ce qui est ouvert, pour annoncer les nouveautés */
 function photo(E) {
   const o = {}; for (const n of EPS) { o['e' + n] = episodeOuvert(E, n); for (const c of ['f', 'm', 'd', 'c', 'l']) o[n + c] = ouvert(E, n, c); }
-  for (const C of PRETS) { o['z' + C.fin] = finaleOuverte(E, C.n); o['z' + C.cop] = !!E[C.fin].ok; }
+  for (const C of AVEC_FIN) { o['z' + C.fin] = finaleOuverte(E, C.n); o['z' + C.cop] = !!E[C.fin].ok; }
   for (const [r, x] of COLLECTION) if (x.ok) o[r + ':' + x.id] = possede(E, r, x);
   o.pc = PRETS.map(c => pourcent(E, c.n)); o.note = noteDe(E); o.stat = statistiques(E).map(s => s.v); o.p = E.p; return o;
 }
@@ -244,7 +253,7 @@ const PIN = 2575422828211603; // empreinte du code du coach, pas le code
 const pinOk = p => hache('banc de touche|' + p) === PIN;
 function nouvelleCopie(E, k, r = tirage()) { const n = COPIES[k].sujets.length, a = E.copies[k], s = a ? (a.s + 1) % n : 0; E.copies[k] = { code: lettreCopie(k) + 'ABCD'[s] + r.de([...LETTRES]) + r.de([...LETTRES]), s, ok: 0, r: a ? a.r : 0 }; return E.copies[k]; }
 /** lit un code de copie tapé par le coach ; null s'il est mal formé */
-function litCopie(c) { c = String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''); const m = /^([1-9A-Z])([ABCD])([A-Z2-9]{2})$/.exec(c), k = m && copieDe(m[1]); if (!m || !CLES_COPIES.includes(k) || !COPIES[k].sujets['ABCD'.indexOf(m[2])]) return null; return { code: c, k, s: 'ABCD'.indexOf(m[2]) }; }
+function litCopie(c) { c = String(c).toUpperCase().replace(/[^A-Z0-9]/g, ''); const m = /^(2[A-HJ-M]|[1-9A-Z])([ABCD])([A-Z2-9]{2})$/.exec(c), k = m && copieDe(m[1]); if (!m || !CLES_COPIES.includes(k) || !COPIES[k].sujets['ABCD'.indexOf(m[2])]) return null; return { code: c, k, s: 'ABCD'.indexOf(m[2]) }; }
 function valideCopie(E, k, j = jourDe()) {
   const avant = photo(E), T = []; if (!E.copies[k]) nouvelleCopie(E, k); if (!E.copies[k].ok) E.p += /\d/.test(k) ? PRIME_COPIE : PRIME_CH; E.copies[k].ok = 1; donne(E, 'stylo', T, j); if (String(k) === '2') donne(E, 'cqfd', T, j); if (String(k) === '5') donne(E, 'sherlock', T, j); if (String(k) === '11') donne(E, 'preuve', T, j); if (String(k) === '17') donne(E, 'isole', T, j); if (String(k) === '22') donne(E, 'traducteur', T, j); trophees(E, T, j);
   const apres = photo(E); return { avant, apres, trophees: T, ouvre: nouveautes(avant, apres), pieces: apres.p - avant.p };
@@ -256,13 +265,13 @@ const verdict = (grille, coches) => grille.every((g, i) => !g.e || coches[i]) &&
 function sujetsARevoir(E, max = 4) { const S = {}; for (const q of Object.values(Q).flat()) { const s = E.q[q.id]; if (s && (E.rev[q.id] || s[0] === 0)) { const k = /^b?\d+/.exec(q.id)[0] + '|' + q.no; S[k] = (S[k] || 0) + s[1]; } } return Object.entries(S).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, max).map(([k, n]) => { const [e, no] = k.split('|'); return { ep: BONUS[e] ? e : +e, no, n }; }); }
 function bilanTexte(E, j = jourDe()) {
   const nt = Object.keys(E.tro).length, L = [`LUCARNE, bilan de ${E.joueur && E.joueur.nom || 'mon joueur'} le ${j.split('-').reverse().join('/')}`], commence = C => C.n === 1 || C.eps.some(n => E.ep[n].vu || E.ep[n].f.j);
-  for (const C of PRETS.filter(commence)) L.push(`Chapitre ${C.n} : ${pourcent(E, C.n)} %, note ${statistiques(E)[C.n - 1].v} sur 99`);
+  for (const C of PRETS.filter(commence)) L.push(`${nomCh(C)} : ${pourcent(E, C.n)} %${C.n <= S1.length ? `, note ${statistiques(E)[C.n - 1].v} sur 99` : ''}`);
   L.push(`${E.buts} action${E.buts > 1 ? 's' : ''} réussie${E.buts > 1 ? 's' : ''} sur ${E.tirs}, ${E.jours.length} jour${E.jours.length > 1 ? 's' : ''} de jeu, ${nt} trophée${nt > 1 ? 's' : ''}`);
   L.push(`Flamme : ${E.fl.n} jour${E.fl.n > 1 ? 's' : ''} (record ${E.fl.m}), ${E.defi.n} défi${E.defi.n > 1 ? 's' : ''} du jour, ${E.ebn} erreur${E.ebn > 1 ? 's' : ''} battue${E.ebn > 1 ? 's' : ''}`);
   for (const C of PRETS.filter(commence)) {
-    L.push('', `CHAPITRE ${C.n}, ${C.titre}`);
+    L.push('', `${nomCh(C).toUpperCase()}, ${C.titre}`);
     for (const e of EPISODES.filter(e => e.ch === C.n)) { const p = E.ep[e.n], c = E.copies[e.n]; if (!p.vu && !p.f.j && C.n > 1) continue; L.push(`Épisode ${e.n}, ${e.titre} : ${p.vu ? 'vidéo vue' : 'vidéo pas encore vue'}`); const t = NIVEAUX.filter(n => p[n.c].j).map(n => `${n.nom} ${p[n.c].m}/${n.tirs}${p[n.c].ok ? '' : ' (pas encore gagné)'}`); if (t.length) L.push('  ' + t.join(', ')); if (c) L.push(`  Copie ${c.code} : ${c.ok ? 'validée' : 'à corriger'}`); }
-    const X = E[C.fin], F = E.copies[C.cop]; if (X.j) L.push(`Finale : ${X.m}/${FINALE.tirs}${X.ok ? '' : ' (pas encore gagnée)'}`); if (F) L.push(`Copie du chapitre ${F.code} : ${F.ok ? 'validée' : 'à corriger'}`);
+    const X = C.fin ? E[C.fin] : {}, F = E.copies[C.cop]; if (X.j) L.push(`Finale : ${X.m}/${FINALE.tirs}${X.ok ? '' : ' (pas encore gagnée)'}`); if (F) L.push(`Copie du chapitre ${F.code} : ${F.ok ? 'validée' : 'à corriger'}`);
   }
   const S = sujetsARevoir(E, 6); if (S.length) L.push('', 'À revoir ensemble :', ...S.map(s => `- ${s.no} (${BONUS[s.ep] ? 'bonus' : 'épisode ' + s.ep}), ${s.n} raté${s.n > 1 ? 's' : ''}`));
   return L.join('\n');
@@ -278,7 +287,7 @@ let memoireOk = true;
 function charge() {
   try {
     const t = localStorage.getItem(CLE_SAUVE); localStorage.setItem(CLE_SAUVE + '.test', '1'); localStorage.removeItem(CLE_SAUVE + '.test'); if (!t) return partieVide(); const p = JSON.parse(t);
-    const v = p.v || 1; if (v < 9) { try { localStorage.setItem(CLE_SAUVE + '.v' + v, t); } catch (e) { /* pas grave */ } } return repare(p);
+    const v = p.v || 1; if (v < 10) { try { localStorage.setItem(CLE_SAUVE + '.v' + v, t); } catch (e) { /* pas grave */ } } return repare(p);
   } catch (e) { memoireOk = false; return partieVide(); }
 }
 /** Safari oublie ce qu'une page encadrée enregistre dès qu'on le ferme (règle de WebKit sur les pages tierces) */
@@ -286,4 +295,4 @@ const partieFragile = () => { if (!memoireOk) return true; try { const u = navig
 function sauve(E) { try { localStorage.setItem(CLE_SAUVE, JSON.stringify(E)); memoireOk = true; } catch (e) { memoireOk = false; } return memoireOk; }
 
 if (typeof module !== 'undefined') module.exports = { scenario, choisitActions, noteAction, questionsTab, questionsEntrainement, chEntr, partieVide, repare, ouvert, episodeOuvert, finaleOuverte, pourcent, pourcentEp, statistiques, noteDe, questionsMatch, questionsDecrassage, noteTir, finMatch, photo, codeOk, pinOk, hache, nouvelleCopie, litCopie, valideCopie, verdict, bilanTexte, sujetsARevoir, exporte, importe, jourDe, plusJours, reussies, JOUEUR0, pieces, achete };
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

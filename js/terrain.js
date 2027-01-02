@@ -45,7 +45,8 @@ const THEMES = {
   3: { abords: '#dcbf86', a: '#e4c88e', b: '#ecd3a0', craie: '#2b6fc0', fonce: .4, nuit: '#2a2340', plage: 1 },
   4: { abords: '#2a1a58', a: '#4a358c', b: '#523c98', craie: '#7ff0e0', fonce: .5, nuit: '#1c1240', ville: 1 },
   5: { abords: '#d3a062', a: '#e2b678', b: '#eac389', craie: '#fffaf0', fonce: .4, nuit: '#3a2415', desert: 1 },
-  6: { abords: '#7c2c30', a: '#a43f3c', b: '#b04a44', craie: '#fff4e2', fonce: .5, nuit: '#2e1428', londres: 1 }
+  6: { abords: '#7c2c30', a: '#a43f3c', b: '#b04a44', craie: '#fff4e2', fonce: .5, nuit: '#2e1428', londres: 1 },
+  7: { abords: '#dcae4c', a: '#55a84c', b: '#61b456', craie: '#fffdf2', fonce: .4, nuit: '#2a3a5a', beauce: 1 }
 };
 /** les coéquipiers, un par épisode */
 const COPAINS = [
@@ -62,7 +63,7 @@ class Carte {
     this.P = (u, v) => { const k = v * a / (1 + (a - 1) * v), y = yt + (yb - yt) * k, w = wt + (wb - wt) * k; return [cx + u * w, y, .6 + .42 * k]; };
     const B = new Buf(W, H), g = graine(41), kit = joueur.tenue, P = this.P, cr = TH.craie;
     // tribune du fond et des côtés ; ou le bord de mer
-    if (TH.plage) this.merDuFond(B, W, yt); else if (TH.ville) this.villeDuFond(B, W, yt); else if (TH.desert) this.desertDuFond(B, W, yt); else if (TH.londres) this.londresDuFond(B, W, yt); else { B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: TH.fonce, nuit: TH.nuit, idx: 0, exc: 0 });
+    if (TH.plage) this.merDuFond(B, W, yt); else if (TH.ville) this.villeDuFond(B, W, yt); else if (TH.desert) this.desertDuFond(B, W, yt); else if (TH.londres) this.londresDuFond(B, W, yt); else if (TH.beauce) fondBeauce(B, W, yt, 'SAISON 2'); else { B.rect(0, 0, W, H, '#2a3550'); foule(B, 0, W, -4, Math.ceil((yt - 10) / 5) + 1, graine(5), { plein: .97, allee: 44, tenues: [kit.c1, kit.c2, kit.c1, kit.c2, '#f4efe0', '#2c3444', '#e0412f'], gradin: ['#6f7a8a', '#5f6a7a'], fonce: TH.fonce, nuit: TH.nuit, idx: 0, exc: 0 });
     panneaux(B, W, yt - 17, 9, [['CHAPITRE ' + chapitre, '#e0412f', '#fffdf2'], ['BUVETTE', '#fffdf2', '#1a2233'], ['LUCARNE', '#1a2233', '#ffd23e'], ['GARAGE MARTINEZ', '#2b5fd9', '#fffdf2']], graine(9)); }
     // abords puis terrain tondu en bandes
     B.rect(0, yt - 8, W, H, TH.abords); const n = 9;
@@ -75,6 +76,10 @@ class Carte {
       for (let i = 0; i < 70; i++) { const x = g() * W, y = yt + 4 + g() * (H - yt), k = 1 + (y - yt) / (H - yt) * 1.6, l = 6 * k + g() * 7 * k; for (let q = 0; q < l; q += .5) { const d = Math.sin(q / l * 3.14) * .8 * k; B.rect(x + q, y - d, .5, .5, '#cf9d5e'); B.rect(x + q, y - d - .5, .5, .5, '#f6dcae'); } }
       const p = P(0, .5), R = W * .15, q = .44, car = (d, r, c) => B.poly([0, 1, 2, 3].map(i => { const n = d + i * Math.PI / 2; return [p[0] + Math.cos(n) * r, p[1] + Math.sin(n) * r * q]; }), c); for (const [r, c] of [[1, '#1c8a9a'], [.86, '#f2c14e'], [.76, '#14507a'], [.4, '#f2c14e'], [.3, '#1c8a9a']]) { car(0, R * r, c); car(Math.PI / 4, R * r, c); }
       for (let i = 0; i < 8; i++) { const n = i * Math.PI / 4 + Math.PI / 8; B.ell(p[0] + Math.cos(n) * R * 1.12, p[1] + Math.sin(n) * R * 1.12 * q, 1.4, .8, '#c2364a'); }
+    }
+    if (TH.beauce) { // du blé tout autour ; sur la pelouse, deux flèches égales
+      for (let i = 0; i < 620; i++) { const v = -.04 + g() * 1.1, [x0] = P(-1, v), [x1, y] = P(1, v), k = .6 + Math.max(0, v) * .8, d = g() < .5; const x = d ? g() * (x0 - 1) : x1 + 1 + g() * (W - x1); if (x < 0 || x > W) continue; B.rect(x, y - 4 * k, .5, 4 * k, g() < .5 ? '#b97f28' : '#f9e2a0'); B.rect(x - .5, y - 5.4 * k, 1.5, 1.6 * k, '#fbe6a8'); if (g() < .05) B.disc(x, y - 4 * k, 1.1 * k, '#e0332a'); }
+      flecheAuSol(B, P, -.42, .6, -.04, .46, '#ffd23e'); flecheAuSol(B, P, .06, .56, .44, .42, '#8fe8ff');
     }
     if (TH.londres) { // un sol de briques rouges ; au milieu, les deux signes de Harriot
       for (let i = 0; i < 26; i++) { const v = i / 26, A = P(-1, v), C = P(1, v); for (let x = A[0] + 1; x < C[0]; x += .5) if (g() < .5) B.rect(x, A[1], .5, .5, '#8c3233'); } for (const [u, v, r, c] of [[-.7, .16, 60, '#ffc48a'], [.7, .2, 60, '#ffc48a'], [0, .6, 90, '#ff9a86']]) { const p = P(u, v); B.halo(p[0], p[1], r, c, .26, 1); }
@@ -146,9 +151,9 @@ class Carte {
   rend(t) {
     const g = this.g, J = this.joueur, { S, etat } = this; if (!S) return; g.drawImage(this.fond, 0, 0);
     // gardien de la finale
-    const E = GARDIENS[this.boss], u = Math.round((.5 - .5 * Math.cos(t * 4)) * 3) / 3, e = this.sprite('eu' + u, { ...E, s: .5, pose: melangePose(POSES.garde, POSES.garde2, u) }); this.ombre(this.W / 2 + Math.sin(t) * 4, this.yt, 7); this.im(e.c, this.W / 2 - e.ox + Math.sin(t) * 4, this.yt - e.oy);
+    if (this.boss) { const E = GARDIENS[this.boss], u = Math.round((.5 - .5 * Math.cos(t * 4)) * 3) / 3, e = this.sprite('eu' + u, { ...E, s: .5, pose: melangePose(POSES.garde, POSES.garde2, u) }); this.ombre(this.W / 2 + Math.sin(t) * 4, this.yt, 7); this.im(e.c, this.W / 2 - e.ox + Math.sin(t) * 4, this.yt - e.oy); }
     S.forEach((p, i) => {
-      if (this.noeuds[i].finale) return; const ici = i === this.courant, m = COPAINS[(this.noeuds[i].ep - 1) % COPAINS.length], s = Math.max(.62, p[2]) * (S.length > 4 ? .7 : .78), P = etat[i] === 0 ? 'bras' : ici ? 'hanches' : 'debout', w = ici ? Math.round((.5 - .5 * Math.cos(t * 2.6)) * 2) / 2 : 0, A = POSES[P];
+      if (this.noeuds[i].finale) return; const ici = i === this.courant, m = COPAINS[((this.noeuds[i].ep || this.noeuds[i].n) - 1) % COPAINS.length], s = Math.max(.62, p[2]) * (S.length > 4 ? .7 : .78), P = etat[i] === 0 ? 'bras' : ici ? 'hanches' : 'debout', w = ici ? Math.round((.5 - .5 * Math.cos(t * 2.6)) * 2) / 2 : 0, A = POSES[P];
       const f = this.sprite(i + P + w + (ici ? 'J' : '') + etat[i], { s, pose: { ...A, cou: [A.cou[0], A.cou[1] + w * .8], tete: [A.tete[0], A.tete[1] + w * .9] }, ...(etat[i] === 0 ? { tenue: { c1: '#9aa4b0', c2: '#7f8a97', m: 'uni', short: '#8a94a1', bas: '#9aa4b0', pieds: '#5d6775', ecusson: false, sponsor: false }, peau: '#a3a7ad', coiffe: { s: m.coiffe.s, c: '#59616d' } } : ici ? { ...optsJoueur(J) } : { ...m, tenue: J.tenue.toge ? tenueDe('domicile') : J.tenue }), humeur: etat[i] === 2 ? 'content' : '' });
       this.ombre(p[0], p[1], 9 * s); this.im(f.c, p[0] - f.ox, p[1] - f.oy + .5);
     });
@@ -414,4 +419,4 @@ function peintTrophee(id, ok) {
   if (!ok) for (let i = 0; i < B.d.length; i++) if (B.d[i]) B.d[i] = B.d[i] === K(ENCRE) ? K('#4a5673') : K('#36415c');
   return B.toile();
 }
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

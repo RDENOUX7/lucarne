@@ -254,6 +254,12 @@ class Scene {
     [[.1, '#c86af0', .55, 0], [.36, '#3fd0e8', .42, 2.1], [.64, '#ff5aa8', .48, 4], [.9, '#7ff0e0', .38, 1.2]].forEach(([u, c, v, p]) => { const x = u * W, a = Math.sin(t * v + p) * .5; g.fillStyle = c; for (const [l, o] of [[.085, .13], [.04, .16]]) { g.globalAlpha = o; g.beginPath(); g.moveTo(x - 3, y0); g.lineTo(x + Math.tan(a - l) * L, y0 - L); g.lineTo(x + Math.tan(a + l) * L, y0 - L); g.lineTo(x + 3, y0); g.fill(); } });
     [['#c86af0', .5, 0], ['#3fd0e8', .37, 3]].forEach(([c, v, p]) => { g.globalAlpha = .13; g.fillStyle = c; g.beginPath(); g.ellipse((.5 + Math.sin(t * v + p) * .36) * W, (this.yg + 44 + Math.cos(t * v * .7 + p) * 20) * F, 34 * F, 11 * F, 0, 0, 6.3); g.fill(); }); g.globalAlpha = 1;
   }
+  /** les lasers : des lignes droites qui balaient le ciel, toutes parallèles dans un même éventail */
+  lasers(t) {
+    if (window.__calme) t = 1.4; const g = this.g, F = FIN, W = this.W * F, y0 = (this.yb - 104) * F, L = y0 + 30; g.lineWidth = 2;
+    [[.08, '#5fffb0', .5, 0], [.92, '#ff6ad0', .44, 1.9], [.5, '#6fd4ff', .36, 3.6]].forEach(([u, c, v, p]) => { const a = Math.sin(t * v + p) * .62; g.strokeStyle = c; for (let i = -3; i <= 3; i++) for (const [e, o] of [[6, .1], [2, .55]]) { g.lineWidth = e; g.globalAlpha = o; const x = u * W + i * 11; g.beginPath(); g.moveTo(Math.round(x), y0); g.lineTo(Math.round(x + Math.tan(a) * L), y0 - L); g.stroke(); } });
+    g.globalAlpha = 1;
+  }
   /** le vent de sable : des filets qui passent de gauche à droite, par rafales */
   ventDeSable(t, dt) {
     const g = this.g, W = this.W * FIN, H = this.H * FIN; if (!this.meteo) this.meteo = Array.from({ length: 74 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .5 + Math.random() * .8, p: Math.random() * 6, c: ['#ffeec4', '#f2cf94', '#d9a765'][(Math.random() * 3) | 0] }));
@@ -288,7 +294,7 @@ class Scene {
   }
   /** la pluie, la neige : quelques traits qui tombent devant tout le reste */
   dessineMeteo(t, dt) {
-    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t); if (m === 'aurore') return this.aurores(t); if (m === 'confettis') return this.confettisDuCiel(t, dt); if (m === 'fumees') return this.fumees(t); if (m === 'braises') return this.braises(t, dt);
+    const m = STADES[this.niv].meteo; if (m === 'artifice') return this.artifices(t); if (m === 'faisceaux') return this.faisceaux(t); if (m === 'lasers') return this.lasers(t); if (m === 'feuilles') return this.feuilles(t, dt); if (m === 'sable') return this.ventDeSable(t, dt); if (m === 'lumieres') return this.lumieres(t); if (m === 'aurore') return this.aurores(t); if (m === 'confettis') return this.confettisDuCiel(t, dt); if (m === 'fumees') return this.fumees(t); if (m === 'braises') return this.braises(t, dt);
     const g = this.g, W = this.W * FIN, H = this.H * FIN, neige = m === 'neige'; if (m === 'orage') this.eclair(t); if (!this.meteo) this.meteo = Array.from({ length: neige ? 90 : 110 }, () => ({ x: Math.random() * W, y: Math.random() * H, v: .6 + Math.random() * .6, p: Math.random() * 6 }));
     if (window.__calme) dt = 0; g.fillStyle = neige ? '#ffffff' : '#cfe4f2'; for (const p of this.meteo) { if (neige) { p.y += p.v * 62 * dt; p.x += (Math.sin(t * 1.3 + p.p) * 20 + 6) * dt; g.globalAlpha = .55 + p.v * .35; const s = p.v > .95 ? 3 : 2; g.fillRect(p.x | 0, p.y | 0, s, s); } else { p.y += p.v * 860 * dt; p.x -= p.v * 130 * dt; g.globalAlpha = .2 + p.v * .22; const L = Math.round(p.v * 15); for (let i = 0; i < 3; i++) g.fillRect(Math.round(p.x) - i, Math.round(p.y) + i * L / 3 | 0, 1, Math.ceil(L / 3)); } if (p.y > H) { p.y = -10; p.x = Math.random() * W * 1.15; } if (p.x < -4) p.x += W + 8; if (p.x > W + 60) p.x -= W + 60; } g.globalAlpha = 1;
   }
@@ -317,4 +323,4 @@ class Vedette {
   }
   arrete() { this.actif = false; }
 }
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);

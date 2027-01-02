@@ -900,4 +900,4 @@ Object.assign(REPERES, {
 });
 
 if (typeof module !== 'undefined') module.exports = { pu, sci, norme, plein, sortCarre, rac };
-(window.LV = window.LV || []).push(9);
+(window.LV = window.LV || []).push(10);
